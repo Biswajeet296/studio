@@ -23,7 +23,6 @@ export function Header() {
 
     const getTitle = () => {
         if (pathname === '/') return 'Dashboard';
-        if (pathname === '/ai-trainer') return 'AI Trainer';
         const name = pathname.split('/')[1];
         if (!name) return 'HomeFit';
         return name.charAt(0).toUpperCase() + name.slice(1);

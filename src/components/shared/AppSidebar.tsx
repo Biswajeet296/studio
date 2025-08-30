@@ -20,7 +20,6 @@ import {
   LogOut,
   LogIn,
   Music,
-  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -32,7 +31,6 @@ const menuItems = [
   { href: "/workouts", label: "Workouts", icon: Dumbbell },
   { href: "/progress", label: "Progress", icon: LineChart },
   { href: "/music", label: "Music", icon: Music },
-  { href: "/ai-trainer", label: "AI Trainer", icon: Sparkles },
   { href: "/admin", label: "Admin", icon: Shield, adminOnly: true },
 ];
 
