@@ -115,15 +115,17 @@ export default function SubscriptionPage() {
   };
 
   const handleUpgrade = () => {
+    setIsLoading(true);
     if (!user) {
       router.push("/login?redirect=/subscription");
+      setIsLoading(false);
       return;
     }
-    if (!process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID === 'rzp_test_XXXXXXXXXXXXXX') {
+    if (!process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID) {
         toast({
             variant: "destructive",
             title: "Configuration Error",
-            description: "Razorpay is not configured. Please provide your Key ID in the .env file.",
+            description: "Razorpay Key ID is not configured. Please contact support.",
         });
         setIsLoading(false);
         return;
