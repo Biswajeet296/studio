@@ -23,6 +23,7 @@ import {
   Bot,
   Sparkles,
   LifeBuoy,
+  Calculator,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -34,6 +35,7 @@ const menuItems = [
   { href: "/workouts", label: "Workouts", icon: Dumbbell },
   { href: "/progress", label: "Progress", icon: LineChart },
   { href: "/ai-trainer", label: "AI Trainer", icon: Bot },
+  { href: "/calculator", label: "Calculator", icon: Calculator },
   { href: "/music", label: "Music", icon: Music },
   { href: "/profile", label: "Profile", icon: User },
   { href: "/support", label: "Support", icon: LifeBuoy },
