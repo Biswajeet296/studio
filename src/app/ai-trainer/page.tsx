@@ -168,7 +168,7 @@ export default function AITrainerPage() {
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select your experience" />
-                          </SelectTrigger>
+                          </Trigger>
                         </FormControl>
                         <SelectContent>
                           <SelectItem value="beginner">Beginner</SelectItem>
