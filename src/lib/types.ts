@@ -1,3 +1,4 @@
+
 export type Exercise = {
   name: string;
   description: string;
@@ -14,4 +15,11 @@ export type WorkoutCategory = {
   name: string;
   slug: string;
   icon: React.ElementType;
+};
+
+export type User = {
+  email: string;
+  isAdmin: boolean;
+  gender?: 'boy' | 'girl';
+  plan: 'free' | 'premium';
 };

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -21,7 +21,6 @@ import {
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -35,23 +34,80 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Bot, Loader2, Sparkles, AlertCircle } from "lucide-react";
+import { Bot, Loader2, Sparkles, AlertCircle, Lock } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
+import { useUserSession } from "@/hooks/use-user-session";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { z } from "zod";
 
-const formSchema = {
-  fitnessLevel: "beginner",
-  goal: "strength",
-  duration: "30",
-};
+const formSchema = z.object({
+    fitnessLevel: z.enum(['beginner', 'intermediate', 'advanced']),
+    goal: z.enum(['strength', 'hypertrophy', 'endurance', 'fat-loss']),
+    duration: z.enum(['15', '30', '45', '60']),
+});
 
 export default function AiTrainerPage() {
   const [workout, setWorkout] = useState<GenerateWorkoutOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { user, loading } = useUserSession();
+  const router = useRouter();
 
   const form = useForm<GenerateWorkoutInput>({
-    defaultValues: formSchema,
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      fitnessLevel: "beginner",
+      goal: "strength",
+      duration: "30",
+    },
   });
+
+  useEffect(() => {
+    if (!loading && !user) {
+      router.replace("/login");
+    }
+  }, [user, loading, router]);
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-full">
+        <Loader2 className="h-16 w-16 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return null;
+  }
+  
+  if (user.plan === 'free') {
+    return (
+        <Card className="max-w-md mx-auto text-center">
+            <CardHeader>
+                <div className="mx-auto bg-primary/10 text-primary p-3 rounded-full mb-4 w-fit">
+                    <Lock className="h-8 w-8" />
+                </div>
+                <CardTitle className="font-headline text-2xl">Upgrade to Premium</CardTitle>
+                <CardDescription>
+                    You need a premium subscription to access the AI Personal Trainer.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <p>Unlock personalized workout plans, track your progress, and get the best results with HomeFit Premium.</p>
+            </CardContent>
+            <CardFooter>
+                <Button className="w-full" asChild>
+                    <Link href="/subscription">
+                        <Sparkles className="mr-2 h-4 w-4" />
+                        Upgrade Now
+                    </Link>
+                </Button>
+            </CardFooter>
+        </Card>
+    )
+  }
+
 
   async function onSubmit(values: GenerateWorkoutInput) {
     setIsLoading(true);

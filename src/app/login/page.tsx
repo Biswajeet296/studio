@@ -42,7 +42,7 @@ export default function LoginPage() {
   };
   
   const handleGenderSelect = (gender: "boy" | "girl") => {
-    const updatedUser = updateUserSession({ gender });
+    const updatedUser = updateUserSession({ gender, plan: 'free' });
     setShowGenderDialog(false);
 
     if (updatedUser) {

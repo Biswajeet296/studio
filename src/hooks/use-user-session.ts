@@ -1,12 +1,8 @@
+
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-
-export type User = {
-  email: string;
-  isAdmin: boolean;
-  gender?: 'boy' | 'girl';
-};
+import type { User } from '@/lib/types';
 
 const USER_SESSION_KEY = 'homefit_user_session';
 const ADMIN_EMAIL = 'bablubehera67@gmail.com';
@@ -31,7 +27,7 @@ export function useUserSession() {
 
   const login = useCallback((email: string) => {
     const isAdmin = email === ADMIN_EMAIL;
-    const userData: User = { email, isAdmin };
+    const userData: User = { email, isAdmin, plan: 'free' };
     try {
       localStorage.setItem(USER_SESSION_KEY, JSON.stringify(userData));
       setUser(userData);
@@ -54,7 +50,7 @@ export function useUserSession() {
   const updateUserSession = useCallback((data: Partial<User>) => {
     if (!user && !(data.email)) return null;
 
-    const currentUser = user || { email: data.email!, isAdmin: data.email === ADMIN_EMAIL };
+    const currentUser = user || { email: data.email!, isAdmin: data.email === ADMIN_EMAIL, plan: 'free' };
 
     const updatedUser: User = { ...currentUser, ...data };
     try {
