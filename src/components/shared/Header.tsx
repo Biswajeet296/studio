@@ -4,7 +4,7 @@
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useUserSession } from "@/hooks/use-user-session";
 import { Button } from "@/components/ui/button";
-import { HeartPulse, User, RefreshCw, Calculator, UtensilsCrossed } from "lucide-react";
+import { HeartPulse, User, RefreshCw, UtensilsCrossed, Flame } from "lucide-react";
 import { ThemeToggleButton } from "@/components/theme/ThemeToggleButton";
 import Link from "next/link";
 
@@ -27,12 +27,20 @@ export function Header() {
             HomeFit
           </h1>
         </Link>
-        <Button variant="outline" size="icon" asChild className="hidden md:flex">
-            <Link href="/calculator">
-                <UtensilsCrossed className="h-5 w-5" />
-                <span className="sr-only">Calculator</span>
-            </Link>
-        </Button>
+        <div className="hidden md:flex items-center gap-2">
+            <Button variant="outline" size="icon" asChild>
+                <Link href="/calculator">
+                    <UtensilsCrossed className="h-5 w-5" />
+                    <span className="sr-only">Calculator</span>
+                </Link>
+            </Button>
+            <Button variant="outline" size="icon" asChild>
+                <Link href="/progress">
+                    <Flame className="h-5 w-5" />
+                    <span className="sr-only">Streak</span>
+                </Link>
+            </Button>
+        </div>
       </div>
 
       <div className="ml-auto flex items-center gap-2">
