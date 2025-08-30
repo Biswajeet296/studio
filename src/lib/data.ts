@@ -13,7 +13,7 @@ export const exercises: Exercise[] = [
       'Strive to eventually reach parallel, meaning your hips are in line with your knees.',
       'Press into your heels and straighten your legs to return to a standing upright position.',
     ],
-    media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'squat exercise' },
+    media: { url: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4', type: 'video', aiHint: 'squat exercise' },
     category: 'Legs',
   },
   {
@@ -64,6 +64,18 @@ export const exercises: Exercise[] = [
       'Push through your heels to return to the starting position.',
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'goblet squat' },
+    category: 'Legs',
+  },
+    {
+    name: 'Jumping Jacks',
+    description: 'A full-body exercise that you can do anywhere. It’s a great cardio workout.',
+    instructions: [
+      'Stand upright with your legs together, arms at your sides.',
+      'Bend your knees slightly, and jump into the air.',
+      'As you jump, spread your legs to be about shoulder-width apart. Stretch your arms out and over your head.',
+      'Jump back to starting position.',
+    ],
+    media: { url: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4', type: 'video', aiHint: 'jumping jacks' },
     category: 'Legs',
   },
 
@@ -128,6 +140,18 @@ export const exercises: Exercise[] = [
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'bicycle crunch' },
     category: 'Abs',
   },
+  {
+    name: 'Mountain Climbers',
+    description: 'A high-intensity exercise that works your abs, shoulders, and legs.',
+    instructions: [
+        'Start in a plank position.',
+        'Bring your right knee towards your chest, then return it.',
+        'Bring your left knee towards your chest, then return it.',
+        'Continue alternating legs as if you are running in place.',
+    ],
+    media: { url: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4', type: 'video', aiHint: 'mountain climbers' },
+    category: 'Abs',
+  },
 
   // Biceps
   {
@@ -178,6 +202,18 @@ export const exercises: Exercise[] = [
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'concentration curl' },
     category: 'Biceps',
   },
+    {
+    name: 'Resistance Band Curls',
+    description: 'A great alternative to dumbbells that provides constant tension on the muscle.',
+    instructions: [
+      'Stand on the middle of a resistance band.',
+      'Hold the handles with an underhand grip.',
+      'Curl your hands up towards your shoulders, keeping your elbows stationary.',
+      'Slowly return to the starting position.',
+    ],
+    media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'band curl' },
+    category: 'Biceps',
+  },
 
   // Triceps
   {
@@ -226,6 +262,18 @@ export const exercises: Exercise[] = [
       'Slowly return to the starting position.',
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'tricep kickback' },
+    category: 'Triceps',
+  },
+  {
+    name: 'Band Pushdowns',
+    description: 'A resistance band exercise that effectively isolates the triceps muscles.',
+    instructions: [
+        'Secure a resistance band to a high anchor point.',
+        'Grip the band with both hands and pull down until your arms are fully extended.',
+        'Keep your elbows close to your body.',
+        'Slowly return to the starting position.',
+    ],
+    media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'band pushdown' },
     category: 'Triceps',
   },
 
@@ -280,6 +328,17 @@ export const exercises: Exercise[] = [
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'bent over row' },
     category: 'Back',
   },
+    {
+    name: 'Good Mornings',
+    description: 'A great exercise for strengthening the lower back, hamstrings, and glutes.',
+    instructions: [
+      'Stand with your feet shoulder-width apart and a light dumbbell or just your hands behind your head.',
+      'Keeping your back straight, hinge at your hips and lower your torso until it’s parallel to the floor.',
+      'Return to the starting position by engaging your glutes and hamstrings.',
+    ],
+    media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'good morning' },
+    category: 'Back',
+  },
 
   // Shoulders
   {
@@ -328,6 +387,17 @@ export const exercises: Exercise[] = [
       'Lower the dumbbells slowly back to the starting position.',
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'upright row' },
+    category: 'Shoulders',
+  },
+  {
+    name: 'Pike Push-Ups',
+    description: 'A bodyweight exercise that puts more emphasis on the shoulders than a regular push-up.',
+    instructions: [
+        'Get into a downward dog position with your hands and feet on the floor and your hips high.',
+        'Lower the top of your head towards the floor by bending your elbows.',
+        'Push back up to the starting position.',
+    ],
+    media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'pike pushup' },
     category: 'Shoulders',
   },
 
@@ -381,4 +451,18 @@ export const exercises: Exercise[] = [
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'decline pushup' },
     category: 'Chest',
   },
+  {
+    name: 'Dumbbell Flyes',
+    description: 'An isolation exercise that targets the pectoral muscles, stretching them under tension.',
+    instructions: [
+      'Lie on a flat bench with a dumbbell in each hand, palms facing each other.',
+      'Extend your arms above your chest with a slight bend in your elbows.',
+      'Lower the dumbbells out to your sides in a wide arc.',
+      'Return to the starting position by squeezing your chest muscles.',
+    ],
+    media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'dumbbell flye' },
+    category: 'Chest',
+  },
 ];
+
+    
