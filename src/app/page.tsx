@@ -1,11 +1,16 @@
 
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dumbbell, LineChart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useUserSession } from "@/hooks/use-user-session";
 
 export default function Home() {
+  const { user } = useUserSession();
+
   return (
     <div className="flex flex-col gap-8">
       <div className="relative rounded-xl overflow-hidden">
@@ -19,7 +24,7 @@ export default function Home() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
         <div className="absolute bottom-0 left-0 p-8">
-          <h1 className="font-headline text-4xl md:text-6xl font-bold text-white mb-2">Welcome to HomeFit</h1>
+          <h1 className="font-headline text-4xl md:text-6xl font-bold text-white mb-2">Welcome to HomeFit, {user?.name || user?.email}!</h1>
           <p className="text-lg md:text-xl text-white/90 max-w-2xl">Your personal home fitness companion. Get ready to transform your body and mind.</p>
         </div>
       </div>
