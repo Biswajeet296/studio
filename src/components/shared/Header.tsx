@@ -4,7 +4,7 @@
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useUserSession } from "@/hooks/use-user-session";
 import { Button } from "@/components/ui/button";
-import { HeartPulse, User, RefreshCw, Calculator } from "lucide-react";
+import { HeartPulse, User, RefreshCw, Calculator, UtensilsCrossed } from "lucide-react";
 import { ThemeToggleButton } from "@/components/theme/ThemeToggleButton";
 import Link from "next/link";
 
@@ -29,7 +29,7 @@ export function Header() {
         </Link>
         <Button variant="outline" size="icon" asChild className="hidden md:flex">
             <Link href="/calculator">
-                <Calculator className="h-5 w-5" />
+                <UtensilsCrossed className="h-5 w-5" />
                 <span className="sr-only">Calculator</span>
             </Link>
         </Button>

@@ -31,8 +31,9 @@ import {
 } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Input } from "@/components/ui/input";
-import { Calculator, Flame } from "lucide-react";
+import { Calculator, Flame, UtensilsCrossed, Loader2, Sparkles, AlertCircle } from "lucide-react";
 import { useUserSession } from "@/hooks/use-user-session";
+import { getFoodCalories, type FoodCalorieOutput } from "@/ai/flows/food-calorie-flow";
 
 const formSchema = z.object({
   gender: z.enum(["male", "female"]),
@@ -62,6 +63,11 @@ export default function CalculatorPage() {
   const { user } = useUserSession();
   const [dailyCalories, setDailyCalories] = useState<number | null>(null);
 
+  const [foodQuery, setFoodQuery] = useState("");
+  const [foodResult, setFoodResult] = useState<FoodCalorieOutput | null>(null);
+  const [isFetchingFood, setIsFetchingFood] = useState(false);
+  const [foodError, setFoodError] = useState<string | null>(null);
+
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -87,13 +93,32 @@ export default function CalculatorPage() {
     setDailyCalories(Math.round(tdee));
   }
 
+  async function handleFoodLookup() {
+    if (!foodQuery.trim()) return;
+
+    setIsFetchingFood(true);
+    setFoodError(null);
+    setFoodResult(null);
+
+    try {
+      const result = await getFoodCalories({ foodQuery });
+      setFoodResult(result);
+    } catch (e) {
+      console.error(e);
+      setFoodError("Could not fetch calorie information. Please try again.");
+    } finally {
+      setIsFetchingFood(false);
+    }
+  }
+
+
   return (
-    <div className="container mx-auto max-w-2xl">
+    <div className="container mx-auto max-w-2xl space-y-8">
       <Card>
         <CardHeader>
           <CardTitle className="font-headline text-3xl flex items-center gap-2">
             <Calculator className="h-8 w-8 text-primary" />
-            Calorie Calculator
+            Daily Calorie Calculator
           </CardTitle>
           <CardDescription>
             Estimate your daily calorie needs to maintain your current weight.
@@ -216,29 +241,75 @@ export default function CalculatorPage() {
             </form>
           </Form>
         </CardContent>
-      </Card>
-      
-      {dailyCalories !== null && (
-          <Card className="mt-6 animate-in fade-in-50">
-              <CardHeader className="text-center">
-                  <CardTitle className="font-headline text-2xl">Your Estimated Daily Calorie Needs</CardTitle>
-                  <CardDescription>This is the amount of calories you need to consume daily to maintain your current weight.</CardDescription>
-              </CardHeader>
-              <CardContent className="text-center">
-                  <div className="flex items-center justify-center gap-2 text-5xl font-bold text-primary">
+         {dailyCalories !== null && (
+              <CardFooter className="flex-col items-center p-6 border-t">
+                  <div className="text-center">
+                    <CardTitle className="font-headline text-2xl">Your Estimated Daily Calorie Needs</CardTitle>
+                    <CardDescription>This is the amount of calories you need to consume daily to maintain your current weight.</CardDescription>
+                  </div>
+                  <div className="flex items-center justify-center gap-2 text-5xl font-bold text-primary mt-4">
                     <Flame className="h-12 w-12" />
                     <span>{dailyCalories}</span>
                   </div>
                   <p className="text-muted-foreground mt-1">kcal / day</p>
-              </CardContent>
-               <CardFooter>
-                    <p className="text-xs text-muted-foreground text-center w-full">
+                    <p className="text-xs text-muted-foreground text-center w-full mt-4">
                         This is an estimate. For weight loss, consume slightly fewer calories. For weight gain, consume slightly more. Consult a professional for personalized advice.
                     </p>
-                </CardFooter>
-          </Card>
-      )}
-
+              </CardFooter>
+          )}
+      </Card>
+      
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-headline text-3xl flex items-center gap-2">
+            <UtensilsCrossed className="h-8 w-8 text-primary" />
+            Food Calorie Lookup
+          </CardTitle>
+          <CardDescription>
+            Use AI to get calorie information for a specific food item.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+            <div className="flex gap-2">
+              <Input 
+                placeholder="e.g., '100g of chicken breast' or 'one apple'"
+                value={foodQuery}
+                onChange={(e) => setFoodQuery(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleFoodLookup()}
+                disabled={isFetchingFood}
+              />
+              <Button onClick={handleFoodLookup} disabled={isFetchingFood || !foodQuery.trim()}>
+                {isFetchingFood ? <Loader2 className="animate-spin"/> : <Sparkles />}
+                <span className="sr-only">Get Calories</span>
+              </Button>
+            </div>
+        </CardContent>
+        {isFetchingFood && (
+            <div className="flex justify-center items-center p-6">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
+        )}
+        {foodError && (
+          <CardFooter>
+            <Card className="w-full border-destructive">
+              <CardHeader className="flex-row items-center gap-2">
+                <AlertCircle className="h-6 w-6 text-destructive" />
+                <CardTitle className="text-destructive">Error</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p>{foodError}</p>
+              </CardContent>
+            </Card>
+          </CardFooter>
+        )}
+        {foodResult && (
+          <CardFooter className="flex-col items-start animate-in fade-in-50">
+              <h3 className="font-headline text-xl capitalize">{foodResult.foodName} ({foodResult.quantity})</h3>
+              <p className="text-4xl font-bold text-primary my-2">{foodResult.calories} kcal</p>
+              <p className="text-sm text-muted-foreground">{foodResult.description}</p>
+          </CardFooter>
+        )}
+      </Card>
     </div>
   );
 }
