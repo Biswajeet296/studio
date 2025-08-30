@@ -122,9 +122,14 @@ export default function AiTrainerPage() {
   }
 
   if (!user) {
-    return null; // Redirect is handled by the useEffect hook
+    // This is a fallback while the redirect from useEffect is happening.
+    return (
+      <div className="flex justify-center items-center h-full">
+        <Loader2 className="h-16 w-16 animate-spin text-primary" />
+      </div>
+    );
   }
-  
+
   if (user.plan !== 'premium') {
     return (
         <div className="flex justify-center items-center h-full">
