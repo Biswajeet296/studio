@@ -39,12 +39,12 @@ export default function AdminPage() {
 
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [allUsers, setAllUsers] = useState<User[]>([]);
-  const [isMounted, setIsMounted] = useState(false);
+  const [isClient, setIsClient] = useState(false);
   const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   
   useEffect(() => {
-    setIsMounted(true);
+    setIsClient(true);
     try {
         const storedExercises = localStorage.getItem('exercises');
         if (storedExercises) {
@@ -84,7 +84,7 @@ export default function AdminPage() {
   };
 
 
-  if (!isMounted || loading) {
+  if (loading || !isClient) {
     return (
       <div className="flex justify-center items-center h-full">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />
