@@ -31,7 +31,7 @@ import { useSidebar } from "@/components/ui/sidebar";
 const menuItems = [
   { href: "/", label: "Dashboard", icon: Home },
   { href: "/workouts", label: "Workouts", icon: Dumbbell },
-  { href: "/ai-coach", label: "AI Coach", icon: Bot },
+  { href: "/ai-coach", label: "AI Coach", icon: Bot, userOnly: true },
   { href: "/progress", label: "Progress", icon: LineChart },
   { href: "/music", label: "Music", icon: Music },
   { href: "/subscription", label: "Subscription", icon: Crown, userOnly: true },
