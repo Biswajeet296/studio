@@ -64,7 +64,7 @@ export default function AiTrainerPage() {
   const [workout, setWorkout] = useState<GenerateWorkoutOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { user, loading, updateUserSession, isAdmin } = useUserSession();
+  const { user, loading, updateUserSession } = useUserSession();
   const router = useRouter();
 
   const form = useForm<GenerateWorkoutInput>({
@@ -125,7 +125,7 @@ export default function AiTrainerPage() {
     return null; // Redirect is handled by the useEffect hook
   }
 
-  if (user.plan !== 'premium' && !isAdmin) {
+  if (user.plan !== 'premium') {
     return (
         <Card className="max-w-md mx-auto text-center">
             <CardHeader>
@@ -428,5 +428,3 @@ export default function AiTrainerPage() {
     </div>
   );
 }
-
-    
