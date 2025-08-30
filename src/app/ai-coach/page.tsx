@@ -29,7 +29,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Bot, Loader2, Sparkles } from "lucide-react";
+import { Bot, Loader2, Sparkles, Utensils } from "lucide-react";
+import { useUserSession } from "@/hooks/use-user-session";
 
 const formSchema = z.object({
   fitnessGoals: z.enum(["weight-loss", "muscle-gain", "endurance", "general-fitness"]),
@@ -56,9 +57,11 @@ const equipmentOptions = [
 
 export default function AiCoachPage() {
   const [suggestion, setSuggestion] = useState<string | null>(null);
+  const [dietPlan, setDietPlan] = useState<string | null>(null);
   const [audio, setAudio] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { user } = useUserSession();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -70,15 +73,27 @@ export default function AiCoachPage() {
   });
 
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
+    if (!user?.gender) {
+        setError("Please select a gender from the user menu in the header first.");
+        return;
+    }
     setIsLoading(true);
     setSuggestion(null);
+    setDietPlan(null);
     setAudio(null);
     setError(null);
-    const result = await getWorkoutSuggestion(data);
+    
+    const input = {
+        ...data,
+        gender: user.gender,
+    };
+    
+    const result = await getWorkoutSuggestion(input);
     setIsLoading(false);
 
     if (result.success) {
       setSuggestion(result.suggestion);
+      setDietPlan(result.dietPlan);
       setAudio(result.audio);
     } else {
       setError(result.error);
@@ -95,7 +110,7 @@ export default function AiCoachPage() {
           </CardTitle>
           <CardDescription>
             Tell us about yourself, and our AI will create a personalized
-            workout plan just for you.
+            workout and diet plan just for you.
           </CardDescription>
         </CardHeader>
         <Form {...form}>
@@ -169,7 +184,7 @@ export default function AiCoachPage() {
               />
             </CardContent>
             <CardFooter>
-              <Button type="submit" disabled={isLoading} className="w-full">
+              <Button type="submit" disabled={isLoading || !user} className="w-full">
                 {isLoading ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -178,7 +193,7 @@ export default function AiCoachPage() {
                 ) : (
                   <>
                    <Sparkles className="mr-2 h-4 w-4" />
-                    Generate Workout
+                    Generate Plan
                   </>
                 )}
               </Button>
@@ -187,20 +202,35 @@ export default function AiCoachPage() {
         </Form>
       </Card>
 
-      {suggestion && (
+      {(suggestion || dietPlan) && (
         <Card className="mt-8">
-          <CardHeader>
-            <CardTitle className="font-headline text-2xl">Your Personalized Workout</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
+          {suggestion && (
+             <CardHeader>
+                <CardTitle className="font-headline text-2xl">Your Personalized Workout</CardTitle>
+            </CardHeader>
+          )}
+          <CardContent className="space-y-4 pt-6">
             {audio && (
               <audio controls autoPlay className="w-full">
                 <source src={audio} type="audio/wav" />
                 Your browser does not support the audio element.
               </audio>
             )}
-            <p className="text-lg leading-relaxed">{suggestion}</p>
+            {suggestion && <p className="text-lg leading-relaxed">{suggestion}</p>}
           </CardContent>
+          {dietPlan && (
+            <>
+            <CardHeader>
+                <CardTitle className="font-headline text-2xl flex items-center gap-2">
+                    <Utensils className="h-7 w-7 text-primary" />
+                    Your Personalized Diet Plan
+                </CardTitle>
+            </CardHeader>
+            <CardContent>
+                <p className="text-lg leading-relaxed">{dietPlan}</p>
+            </CardContent>
+            </>
+          )}
         </Card>
       )}
 

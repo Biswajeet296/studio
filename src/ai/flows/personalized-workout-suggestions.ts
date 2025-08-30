@@ -14,6 +14,7 @@ import wav from 'wav';
 import {googleAI} from '@genkit-ai/googleai';
 
 const PersonalizedWorkoutSuggestionsInputSchema = z.object({
+  gender: z.string().describe("The user's gender (e.g., 'boy', 'girl')."),
   fitnessGoals: z
     .string()
     .describe('The user fitness goals, e.g., weight loss, muscle gain, endurance.'),
@@ -33,6 +34,9 @@ const PersonalizedWorkoutSuggestionsOutputSchema = z.object({
   suggestedWorkout: z
     .string()
     .describe('A personalized workout suggestion based on the user input.'),
+  dietPlan: z
+    .string()
+    .describe('A personalized diet plan to complement the workout.'),
   audio: z.string().describe('The personalized workout suggestion as a base64 encoded WAV audio file.'),
 });
 
@@ -49,16 +53,20 @@ export async function personalizedWorkoutSuggestions(
 const textPrompt = ai.definePrompt({
   name: 'personalizedWorkoutSuggestionsTextPrompt',
   input: {schema: PersonalizedWorkoutSuggestionsInputSchema},
-  output: {schema: z.object({suggestedWorkout: z.string()})},
-  prompt: `You are a personal trainer who provides personalized workout suggestions based on the user's fitness goals, experience level, and available equipment.
+  output: {schema: z.object({suggestedWorkout: z.string(), dietPlan: z.string()})},
+  prompt: `You are a personal trainer who provides personalized workout and diet suggestions based on the user's gender, fitness goals, experience level, and available equipment.
 
+  Gender: {{{gender}}}
   Fitness Goals: {{{fitnessGoals}}}
   Experience Level: {{{experienceLevel}}}
   Available Equipment: {{{availableEquipment}}}
 
   Provide a detailed workout suggestion that is tailored to the user's specific needs and constraints.
   Your suggestion should be encouraging and motivational.
-  Format the output as a paragraph.
+  Format the workout as a paragraph.
+
+  Also, provide a complementary diet plan that is suitable for the user's gender and goals.
+  Format the diet plan as a separate paragraph.
   `,
 });
 
@@ -97,10 +105,10 @@ const personalizedWorkoutSuggestionsFlow = ai.defineFlow(
   },
   async input => {
     const {output: textOutput} = await textPrompt(input);
-    if (!textOutput?.suggestedWorkout) {
+    if (!textOutput?.suggestedWorkout || !textOutput.dietPlan) {
       throw new Error('Failed to generate workout suggestion text.');
     }
-    const suggestedWorkout = textOutput.suggestedWorkout;
+    const {suggestedWorkout, dietPlan} = textOutput;
 
     const {media} = await ai.generate({
       model: googleAI.model('gemini-2.5-flash-preview-tts'),
@@ -126,6 +134,7 @@ const personalizedWorkoutSuggestionsFlow = ai.defineFlow(
 
     return {
       suggestedWorkout,
+      dietPlan,
       audio: 'data:audio/wav;base64,' + wavAudio,
     };
   }
