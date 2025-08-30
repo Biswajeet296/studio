@@ -13,9 +13,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { HeartPulse, User } from "lucide-react";
+import { HeartPulse, User, Gem } from "lucide-react";
 import { ThemeToggleButton } from "@/components/theme/ThemeToggleButton";
 import Link from "next/link";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 export function Header() {
     const { user, updateUserSession } = useUserSession();
@@ -41,6 +42,19 @@ export function Header() {
       </div>
 
       <div className="ml-auto flex items-center gap-2">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button variant="outline" size="icon" asChild>
+              <Link href="/subscription">
+                <Gem className="h-5 w-5 text-accent" />
+                <span className="sr-only">Upgrade Plan</span>
+              </Link>
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>
+            <p>Upgrade Plan</p>
+          </TooltipContent>
+        </Tooltip>
         <ThemeToggleButton />
         {user && (
            <DropdownMenu>
