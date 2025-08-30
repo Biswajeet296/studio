@@ -17,8 +17,8 @@ import { useRouter } from "next/navigation";
 const plans = [
   {
     name: "Basic",
-    price: "₹9",
-    period: "/ year",
+    price: "Free",
+    period: "",
     description: "Get started with our basic features.",
     features: [
       "Access to all workouts",
