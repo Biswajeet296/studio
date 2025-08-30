@@ -71,6 +71,7 @@ export default function AiCoachPage() {
   });
 
   const hasPremiumAccess = user?.subscription === 'premium';
+  const canAccess = user?.isAdmin || hasPremiumAccess;
 
   async function onSubmit(values: FormValues) {
     if (!user?.gender) {
@@ -108,7 +109,7 @@ export default function AiCoachPage() {
     }
   }
   
-  if (!user || user.isAdmin) {
+  if (!user) {
     return (
       <div className="container mx-auto max-w-2xl">
         <Card className="text-center">
@@ -120,12 +121,12 @@ export default function AiCoachPage() {
           </CardHeader>
           <CardContent>
             <p className="text-lg text-muted-foreground">
-              This feature is available for users with an active subscription.
+              Please log in to use the AI Coach.
             </p>
           </CardContent>
            <CardFooter className="flex justify-center">
             <Button asChild>
-              <Link href="/subscription">View Subscription Plans</Link>
+              <Link href="/login">Log In</Link>
             </Button>
           </CardFooter>
         </Card>
@@ -133,7 +134,7 @@ export default function AiCoachPage() {
     );
   }
   
-  if (!hasPremiumAccess) {
+  if (!canAccess) {
     return (
       <div className="container mx-auto max-w-2xl">
         <Card className="text-center">
