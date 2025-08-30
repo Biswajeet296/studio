@@ -59,7 +59,7 @@ export default function AITrainerPage() {
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      fitnessGoal: "",
+      fitnessGoal: "Build muscle",
       experienceLevel: "beginner",
       weeklyFrequency: 3,
       dietaryPreference: "Balanced",
@@ -134,16 +134,27 @@ export default function AITrainerPage() {
                 control={form.control}
                 name="fitnessGoal"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Primary Fitness Goal</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., Build muscle, lose weight, improve cardio" {...field} />
-                    </FormControl>
-                    <FormDescription>
-                      What is the main goal you want to achieve?
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
+                    <FormItem>
+                      <FormLabel>Primary Fitness Goal</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select your fitness goal" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                            <SelectItem value="Build muscle">Build muscle</SelectItem>
+                            <SelectItem value="Lose weight">Lose weight</SelectItem>
+                            <SelectItem value="Improve cardio">Improve cardio</SelectItem>
+                            <SelectItem value="Increase flexibility">Increase flexibility</SelectItem>
+                            <SelectItem value="General fitness">General fitness</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormDescription>
+                        What is the main goal you want to achieve?
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
                 )}
               />
 
@@ -176,9 +187,22 @@ export default function AITrainerPage() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Workouts per week</FormLabel>
-                      <FormControl>
-                        <Input type="number" min="1" max="7" {...field} />
-                      </FormControl>
+                      <Select onValueChange={(value) => field.onChange(Number(value))} defaultValue={String(field.value)}>
+                         <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select frequency" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                            <SelectItem value="1">1</SelectItem>
+                            <SelectItem value="2">2</SelectItem>
+                            <SelectItem value="3">3</SelectItem>
+                            <SelectItem value="4">4</SelectItem>
+                            <SelectItem value="5">5</SelectItem>
+                            <SelectItem value="6">6</SelectItem>
+                            <SelectItem value="7">7</SelectItem>
+                        </SelectContent>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -191,9 +215,21 @@ export default function AITrainerPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Dietary Preference</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., Balanced, Low-carb, Vegan" {...field} />
-                    </FormControl>
+                     <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select your dietary preference" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                            <SelectItem value="Balanced">Balanced</SelectItem>
+                            <SelectItem value="Low-carb">Low-carb</SelectItem>
+                            <SelectItem value="High-protein">High-protein</SelectItem>
+                            <SelectItem value="Vegan">Vegan</SelectItem>
+                            <SelectItem value="Vegetarian">Vegetarian</SelectItem>
+                            <SelectItem value="Gluten-Free">Gluten-Free</SelectItem>
+                        </SelectContent>
+                      </Select>
                      <FormDescription>
                       Any dietary needs or preferences?
                     </FormDescription>
