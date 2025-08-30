@@ -1,0 +1,17 @@
+export type Exercise = {
+  name: string;
+  description: string;
+  instructions: string[];
+  media: {
+    url: string;
+    type: 'image' | 'video';
+    aiHint: string;
+  };
+  category: string;
+};
+
+export type WorkoutCategory = {
+  name: string;
+  slug: string;
+  icon: React.ElementType;
+};

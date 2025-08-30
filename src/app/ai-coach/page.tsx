@@ -1,0 +1,184 @@
+"use client";
+
+import { useState } from "react";
+import { useForm, type SubmitHandler } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { getWorkoutSuggestion } from "./actions";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Bot, Loader2, Sparkles } from "lucide-react";
+
+const formSchema = z.object({
+  fitnessGoals: z.string().min(3, "Please describe your goals."),
+  experienceLevel: z.enum(["beginner", "intermediate", "advanced"]),
+  availableEquipment: z.string().min(3, "List your available equipment."),
+});
+
+type FormValues = z.infer<typeof formSchema>;
+
+export default function AiCoachPage() {
+  const [suggestion, setSuggestion] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const form = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      fitnessGoals: "",
+      experienceLevel: "beginner",
+      availableEquipment: "Bodyweight only",
+    },
+  });
+
+  const onSubmit: SubmitHandler<FormValues> = async (data) => {
+    setIsLoading(true);
+    setSuggestion(null);
+    setError(null);
+    const result = await getWorkoutSuggestion(data);
+    setIsLoading(false);
+
+    if (result.success) {
+      setSuggestion(result.suggestion);
+    } else {
+      setError(result.error);
+    }
+  };
+
+  return (
+    <div className="container mx-auto max-w-2xl">
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-headline text-3xl flex items-center gap-2">
+            <Bot className="h-8 w-8 text-primary" />
+            AI-Powered Workout Coach
+          </CardTitle>
+          <CardDescription>
+            Tell us about yourself, and our AI will create a personalized
+            workout plan just for you.
+          </CardDescription>
+        </CardHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
+            <CardContent className="space-y-6">
+              <FormField
+                control={form.control}
+                name="fitnessGoals"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>What are your fitness goals?</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="e.g., lose weight, build muscle"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="experienceLevel"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>What is your experience level?</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select your experience level" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="beginner">Beginner</SelectItem>
+                        <SelectItem value="intermediate">Intermediate</SelectItem>
+                        <SelectItem value="advanced">Advanced</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="availableEquipment"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>What equipment do you have?</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="e.g., dumbbells, resistance bands"
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </CardContent>
+            <CardFooter>
+              <Button type="submit" disabled={isLoading} className="w-full">
+                {isLoading ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Generating...
+                  </>
+                ) : (
+                  <>
+                   <Sparkles className="mr-2 h-4 w-4" />
+                    Generate Workout
+                  </>
+                )}
+              </Button>
+            </CardFooter>
+          </form>
+        </Form>
+      </Card>
+
+      {suggestion && (
+        <Card className="mt-8">
+          <CardHeader>
+            <CardTitle className="font-headline text-2xl">Your Personalized Workout</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-lg leading-relaxed">{suggestion}</p>
+          </CardContent>
+        </Card>
+      )}
+
+      {error && (
+        <Card className="mt-8 border-destructive">
+          <CardHeader>
+            <CardTitle className="text-destructive">An Error Occurred</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p>{error}</p>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}
