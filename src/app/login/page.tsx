@@ -22,6 +22,22 @@ import type { User } from "@/lib/types";
 
 const ALL_USERS_KEY = 'homefit_users';
 
+// Helper function to manage the list of all users in localStorage
+const manageAllUsers = (userToAdd: User) => {
+    try {
+        const allUsersStr = localStorage.getItem(ALL_USERS_KEY);
+        const allUsers: User[] = allUsersStr ? JSON.parse(allUsersStr) : [];
+        
+        // Add user if they don't already exist
+        if (!allUsers.find(u => u.email === userToAdd.email)) {
+            allUsers.push(userToAdd);
+            localStorage.setItem(ALL_USERS_KEY, JSON.stringify(allUsers));
+        }
+    } catch (error) {
+        console.error("Failed to update all users list in localStorage", error);
+    }
+};
+
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -33,7 +49,7 @@ export default function LoginPage() {
   const [isSignUpFlow, setIsSignUpFlow] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showGenderDialog, setShowGenderDialog] = useState(false);
-  const { login, updateUserSession, user, loading, isAdmin } = useUserSession();
+  const { login, updateUserSession, user, loading } = useUserSession();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -47,51 +63,38 @@ export default function LoginPage() {
   const handleSuccessfulLogin = (isSignUp: boolean, loggedInUser: User) => {
     toast({
       title: isSignUp ? "Account Created" : "Login Successful",
-      description: `Welcome, ${loggedInUser.name || loggedInUser.email}!`,
+      description: `Welcome back, ${loggedInUser.name || loggedInUser.email}!`,
     });
     
     setIsSignUpFlow(isSignUp);
 
-    if (loggedInUser.gender) {
-        if (loggedInUser.isAdmin) {
-             router.replace("/admin");
-        } else if (isSignUp) {
-            router.replace("/subscription");
-        } else {
-            router.replace("/");
-        }
-    } else {
+    // If it's a new signup, add them to the master list immediately.
+    // For existing users, this ensures their data is in the master list if they were somehow missed.
+    if (isSignUp) {
+        manageAllUsers(loggedInUser);
+    }
+    
+    // If gender is missing, prompt for it. Otherwise, proceed.
+    if (!loggedInUser.gender) {
        setShowGenderDialog(true);
+    } else {
+        router.replace(loggedInUser.isAdmin ? "/admin" : "/");
     }
   };
   
   const handleGenderSelect = (gender: "boy" | "girl") => {
-    const updatedUser = updateUserSession({ gender, plan: 'free' });
+    const updatedUser = updateUserSession({ gender }); // Update current user session
     setShowGenderDialog(false);
 
-    if (isSignUpFlow) {
-        // If it's a new signup, also add the user to the "all users" list
-        if (updatedUser) {
-            try {
-                const allUsersStr = localStorage.getItem(ALL_USERS_KEY);
-                const allUsers: User[] = allUsersStr ? JSON.parse(allUsersStr) : [];
-                
-                // Avoid adding duplicates
-                if (!allUsers.find(u => u.email === updatedUser.email)) {
-                    allUsers.push(updatedUser);
-                    localStorage.setItem(ALL_USERS_KEY, JSON.stringify(allUsers));
-                }
-            } catch (error) {
-                console.error("Failed to update all users list in localStorage", error);
-            }
+    if (updatedUser) {
+        // Ensure the user with the new gender info is in the master list
+        manageAllUsers(updatedUser);
+
+        if (isSignUpFlow) {
+            router.replace("/subscription");
+        } else {
+            router.replace(updatedUser.isAdmin ? "/admin" : "/");
         }
-        router.replace("/subscription");
-    } else if (updatedUser) {
-       if (updatedUser.isAdmin) {
-         router.replace("/admin");
-       } else {
-         router.replace("/");
-       }
     } else {
       router.replace("/"); // Fallback
     }
@@ -102,6 +105,7 @@ export default function LoginPage() {
     setIsLoading(true);
 
     setTimeout(() => {
+      // Create user details object for sign up
       const userDetails = isSignUp ? { 
         name, 
         age: parseInt(age) || undefined, 
@@ -113,13 +117,14 @@ export default function LoginPage() {
       
       const result = login(email, userDetails);
       setIsLoading(false);
+
       if (result.success && result.user) {
         handleSuccessfulLogin(isSignUp, result.user);
       } else {
         toast({
           variant: "destructive",
           title: "Action Failed",
-          description: "Could not sign you up or log you in. Please try again.",
+          description: result.message || "Could not sign you up or log you in. Please try again.",
         });
       }
     }, 1000);

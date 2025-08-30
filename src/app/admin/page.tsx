@@ -43,26 +43,26 @@ export default function AdminPage() {
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   
   useEffect(() => {
-    // This effect runs only on the client
+    // This effect runs on the client when the component mounts or the user session changes.
+    // It ensures we have the latest user data after login.
     if (isAdmin) {
         try {
+            // Load exercises from localStorage or use defaults
             const storedExercises = localStorage.getItem('exercises');
-            if (storedExercises) {
-                setExercises(JSON.parse(storedExercises));
-            } else {
-                setExercises(defaultExercises);
-            }
+            setExercises(storedExercises ? JSON.parse(storedExercises) : defaultExercises);
 
+            // Load all users from localStorage
             const storedUsers = localStorage.getItem('homefit_users');
-            if (storedUsers) {
-                setAllUsers(JSON.parse(storedUsers));
-            }
+            setAllUsers(storedUsers ? JSON.parse(storedUsers) : []);
+
         } catch (error) {
             console.error("Failed to parse data from localStorage", error);
             setExercises(defaultExercises);
+            setAllUsers([]);
+            toast({ variant: "destructive", title: "Error", description: "Could not load app data." });
         }
     }
-  }, [isAdmin]);
+  }, [isAdmin, user, toast]); // Re-run when `user` changes to get latest data after login
   
   const handleEditClick = (exercise: Exercise) => {
     setSelectedExercise(exercise);
@@ -84,8 +84,7 @@ export default function AdminPage() {
     setIsEditDialogOpen(false);
   };
 
-  // The main layout handles the generic loading state.
-  // We only need to handle the case where the user is not an admin.
+  // Let the root layout handle the main loading spinner.
   if (loading) {
     return (
         <div className="flex justify-center items-center h-full">
@@ -94,6 +93,7 @@ export default function AdminPage() {
     );
   }
 
+  // If loading is finished and user is not an admin, show access denied.
   if (!isAdmin) {
     return (
         <div className="flex flex-col items-center justify-center h-full text-center">
@@ -147,18 +147,26 @@ export default function AdminPage() {
                         </TableRow>
                     </TableHeader>
                     <TableBody>
-                        {allUsers.map((user) => (
-                            <TableRow key={user.email}>
-                                <TableCell className="font-medium">{user.name || 'N/A'}</TableCell>
-                                <TableCell>{user.email}</TableCell>
-                                <TableCell>
-                                    <Badge variant={user.plan === 'premium' ? 'default' : 'outline'} className={user.plan === 'premium' ? 'bg-green-500/20 text-green-700 border-green-500/50' : ''}>
-                                        {user.plan === 'premium' ? <Star className="mr-2 h-4 w-4" /> : <CheckCircle className="mr-2 h-4 w-4"/>}
-                                        {user.plan}
-                                    </Badge>
+                        {allUsers.length > 0 ? (
+                            allUsers.map((u) => (
+                                <TableRow key={u.email}>
+                                    <TableCell className="font-medium">{u.name || 'N/A'}</TableCell>
+                                    <TableCell>{u.email}</TableCell>
+                                    <TableCell>
+                                        <Badge variant={u.plan === 'premium' ? 'default' : 'outline'} className={u.plan === 'premium' ? 'bg-green-500/20 text-green-700 border-green-500/50' : ''}>
+                                            {u.plan === 'premium' ? <Star className="mr-2 h-4 w-4" /> : <CheckCircle className="mr-2 h-4 w-4"/>}
+                                            {u.plan}
+                                        </Badge>
+                                    </TableCell>
+                                </TableRow>
+                            ))
+                        ) : (
+                           <TableRow>
+                                <TableCell colSpan={3} className="text-center text-muted-foreground py-8">
+                                    No customer data found. New users will appear here after they sign up.
                                 </TableCell>
                             </TableRow>
-                        ))}
+                        )}
                     </TableBody>
                 </Table>
             </CardContent>
