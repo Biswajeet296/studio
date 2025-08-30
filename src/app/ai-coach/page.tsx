@@ -216,7 +216,7 @@ export default function AiCoachPage() {
                 Your browser does not support the audio element.
               </audio>
             )}
-            {suggestion && <p className="text-lg leading-relaxed">{suggestion}</p>}
+            {suggestion && <div className="prose prose-blue max-w-none" dangerouslySetInnerHTML={{ __html: suggestion }} />}
           </CardContent>
           {dietPlan && (
             <>

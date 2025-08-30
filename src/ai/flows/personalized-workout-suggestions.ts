@@ -12,6 +12,7 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import wav from 'wav';
 import {googleAI} from '@genkit-ai/googleai';
+import { marked } from 'marked';
 
 const PersonalizedWorkoutSuggestionsInputSchema = z.object({
   gender: z.string().describe("The user's gender (e.g., 'boy', 'girl')."),
@@ -33,7 +34,7 @@ export type PersonalizedWorkoutSuggestionsInput = z.infer<
 const PersonalizedWorkoutSuggestionsOutputSchema = z.object({
   suggestedWorkout: z
     .string()
-    .describe('A personalized workout suggestion based on the user input.'),
+    .describe('A personalized workout suggestion based on the user input, formatted as HTML.'),
   dietPlan: z
     .string()
     .describe('A personalized diet plan to complement the workout.'),
@@ -63,7 +64,7 @@ const textPrompt = ai.definePrompt({
 
   Provide a detailed workout suggestion that is tailored to the user's specific needs and constraints.
   Your suggestion should be encouraging and motivational.
-  Format the workout as a paragraph.
+  Format the workout as a markdown bulleted list.
 
   Also, provide a complementary diet plan that is suitable for the user's gender and goals.
   Format the diet plan as a separate paragraph.
@@ -122,7 +123,7 @@ const personalizedWorkoutSuggestionsFlow = ai.defineFlow(
           },
         },
       },
-      prompt: suggestedWorkout,
+      prompt: suggestedWorkout.replace(/<\/?[^>]+(>|$)/g, ""), // Strip HTML for TTS
     });
 
     if (!media) {
@@ -133,9 +134,11 @@ const personalizedWorkoutSuggestionsFlow = ai.defineFlow(
       'base64'
     );
     const wavAudio = await toWav(audioBuffer);
+    
+    const htmlWorkout = marked(suggestedWorkout) as string;
 
     return {
-      suggestedWorkout,
+      suggestedWorkout: htmlWorkout,
       dietPlan,
       audio: 'data:audio/wav;base64,' + wavAudio,
     };
