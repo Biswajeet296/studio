@@ -20,25 +20,26 @@ import {
   HeartPulse,
   LogOut,
   LogIn,
+  Music,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useUserSession } from "@/hooks/use-user-session";
 import { useSidebar } from "@/components/ui/sidebar";
-import { Button } from "../ui/button";
 
 const menuItems = [
   { href: "/", label: "Dashboard", icon: Home },
   { href: "/workouts", label: "Workouts", icon: Dumbbell },
   { href: "/ai-coach", label: "AI Coach", icon: Bot },
   { href: "/progress", label: "Progress", icon: LineChart },
+  { href: "/music", label: "Music", icon: Music },
   { href: "/admin", label: "Admin", icon: Shield, adminOnly: true },
 ];
 
 export function AppSidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { state } = useSidebar();
+  const { state, open } = useSidebar();
   const { user, logout, isAdmin, loading } = useUserSession();
 
   const isActive = (href: string) => {
@@ -84,7 +85,7 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter className="p-2 border-t border-sidebar-border">
-        {loading ? null : user ? (
+         {loading ? null : user ? (
            <SidebarMenu>
             <SidebarMenuItem>
                 <SidebarMenuButton tooltip={user.email} className="justify-start">
@@ -109,4 +110,3 @@ export function AppSidebar() {
     </Sidebar>
   );
 }
-
