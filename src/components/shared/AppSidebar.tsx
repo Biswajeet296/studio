@@ -22,6 +22,7 @@ import {
   Music,
   Bot,
   Sparkles,
+  LifeBuoy,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -35,6 +36,7 @@ const menuItems = [
   { href: "/ai-trainer", label: "AI Trainer", icon: Bot },
   { href: "/music", label: "Music", icon: Music },
   { href: "/profile", label: "Profile", icon: User },
+  { href: "/support", label: "Support", icon: LifeBuoy },
   { href: "/admin", label: "Admin", icon: Shield, adminOnly: true },
 ];
 
