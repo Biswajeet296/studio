@@ -7,7 +7,6 @@ export type User = {
   email: string;
   isAdmin: boolean;
   gender?: 'boy' | 'girl';
-  subscription?: 'basic' | 'premium';
 };
 
 const USER_SESSION_KEY = 'homefit_user_session';
@@ -33,7 +32,6 @@ export function useUserSession() {
 
   const login = useCallback((email: string) => {
     const isAdmin = email === ADMIN_EMAIL;
-    // For a new user, we won't set gender or subscription yet.
     const userData: User = { email, isAdmin };
     try {
       localStorage.setItem(USER_SESSION_KEY, JSON.stringify(userData));

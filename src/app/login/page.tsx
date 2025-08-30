@@ -23,7 +23,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [showGenderDialog, setShowGenderDialog] = useState(false);
-  const { login, updateUserSession, user } = useUserSession();
+  const { login, updateUserSession } = useUserSession();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -45,13 +45,9 @@ export default function LoginPage() {
     const updatedUser = updateUserSession({ gender });
     setShowGenderDialog(false);
 
-    // After gender selection, decide where to go.
-    // If they don't have a subscription, send them to the subscription page.
     if (updatedUser) {
        if (updatedUser.isAdmin) {
          router.push("/admin");
-       } else if (!updatedUser.subscription) {
-         router.push("/subscription");
        } else {
          router.push("/");
        }

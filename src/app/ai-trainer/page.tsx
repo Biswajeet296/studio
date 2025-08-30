@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -33,7 +32,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Sparkles, Gem } from "lucide-react";
+import { Loader2, Sparkles, Crown } from "lucide-react";
 import { useUserSession } from "@/hooks/use-user-session";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useRouter } from "next/navigation";
@@ -66,6 +65,8 @@ export default function AITrainerPage() {
     },
   });
 
+  const canAccessTrainer = isAdmin || user?.subscription === "premium";
+
   async function onSubmit(values: FormData) {
     if (!user) {
         toast({
@@ -75,16 +76,15 @@ export default function AITrainerPage() {
         });
         return;
     }
-     if (user.subscription !== 'premium' && !isAdmin) {
+
+    if (!canAccessTrainer) {
         toast({
             variant: "destructive",
             title: "Premium Feature",
-            description: "You must have a Premium subscription to use the AI Trainer.",
+            description: "You must upgrade to the Premium plan to use the AI Trainer.",
         });
-        router.push('/subscription');
         return;
     }
-
 
     setIsLoading(true);
     setResult(null);
@@ -124,19 +124,17 @@ export default function AITrainerPage() {
       )
   }
 
-  if (user.subscription !== 'premium' && !isAdmin) {
-    return (
-      <div className="flex flex-col items-center justify-center h-full text-center">
-        <Gem className="w-16 h-16 text-primary mb-4" />
-        <h1 className="text-3xl font-bold mb-2">Upgrade to Premium</h1>
-        <p className="text-muted-foreground max-w-md">
-          The AI Trainer is a premium feature. Please upgrade your plan to get personalized workout and diet suggestions.
-        </p>
-        <Button onClick={() => router.push('/subscription')} className="mt-4">
-          View Subscription Plans
-        </Button>
-      </div>
-    );
+  if (!canAccessTrainer) {
+       return (
+          <div className="flex flex-col items-center justify-center h-full text-center">
+              <Crown className="w-16 h-16 text-yellow-500 mb-4" />
+              <h1 className="text-3xl font-bold mb-2">Upgrade to Premium</h1>
+              <p className="text-muted-foreground max-w-md">The AI Trainer is a premium feature. Please upgrade your plan to get personalized workout and diet plans.</p>
+              <Button onClick={() => router.push('/subscription')} className="mt-4">
+                Upgrade Now
+              </Button>
+          </div>
+      )
   }
 
 
@@ -216,7 +214,7 @@ export default function AITrainerPage() {
                          <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select frequency" />
-                          </SelectTrigger>
+                          </Trigger>
                         </FormControl>
                         <SelectContent>
                             <SelectItem value="1">1</SelectItem>
