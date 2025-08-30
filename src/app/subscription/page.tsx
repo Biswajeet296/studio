@@ -18,36 +18,34 @@ import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 
 const plans = [
-  {
-    name: "Monthly",
-    price: "$9.99",
-    period: "/month",
-    features: [
-      "Unlimited AI-powered workouts",
-      "Personalized workout plans",
-      "Track your progress",
-      "Email support",
-    ],
-    cta: "Upgrade to Monthly",
-    popular: false,
-  },
-  {
-    name: "Yearly",
-    price: "$99.99",
-    period: "/year",
-    features: [
-        "All features from Monthly",
-        "Save 20% with annual billing",
-        "Priority support",
-        "Early access to new features",
-    ],
-    cta: "Upgrade to Yearly",
-    popular: true,
-  },
+    {
+        name: "Free",
+        price: "$0",
+        period: "/year",
+        features: [
+            "Access to all basic workouts",
+            "Track your progress",
+            "Community support",
+        ],
+        cta: "Current Plan",
+        current: true,
+    },
+    {
+        name: "Premium",
+        price: "$29",
+        period: "/year",
+        features: [
+            "Unlimited AI-powered workouts",
+            "Personalized workout plans",
+            "Early access to new features",
+            "Priority support",
+        ],
+        cta: "Upgrade to Premium",
+        current: false,
+    },
 ];
 
 export default function SubscriptionPage() {
-  const [selectedPlan, setSelectedPlan] = useState("Yearly");
   const { user, updateUserSession } = useUserSession();
   const router = useRouter();
   const { toast } = useToast();
@@ -74,21 +72,20 @@ export default function SubscriptionPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
         {plans.map((plan) => (
           <Card
             key={plan.name}
             className={cn(
               "flex flex-col",
-              selectedPlan === plan.name && "border-primary ring-2 ring-primary"
+              plan.name === 'Premium' && "border-primary ring-2 ring-primary"
             )}
-            onClick={() => setSelectedPlan(plan.name)}
           >
             <CardHeader className="relative">
-              {plan.popular && (
+              {plan.name === 'Premium' && (
                 <div className="absolute top-0 right-4 -mt-4 bg-primary text-primary-foreground px-3 py-1 text-xs font-bold rounded-full flex items-center gap-1">
                     <Star className="w-4 h-4" />
-                    MOST POPULAR
+                    BEST VALUE
                 </div>
               )}
               <CardTitle className="font-headline text-2xl">{plan.name}</CardTitle>
@@ -111,8 +108,9 @@ export default function SubscriptionPage() {
               <Button
                 className="w-full"
                 onClick={handleUpgrade}
-                disabled={selectedPlan !== plan.name}
+                disabled={plan.current}
               >
+                 {plan.name === 'Premium' && <Sparkles className="mr-2 h-4 w-4" />}
                 {plan.cta}
               </Button>
             </CardFooter>
