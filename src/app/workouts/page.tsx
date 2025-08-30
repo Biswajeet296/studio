@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -5,25 +6,31 @@ import { exercises } from "@/lib/data";
 import { ExerciseCard } from "@/components/workouts/ExerciseCard";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Search } from "lucide-react";
+import { Search, ChevronRight } from "lucide-react";
+import { Separator } from "@/components/ui/separator";
 
 const categories = [
-  "All",
   ...Array.from(new Set(exercises.map((e) => e.category))),
 ];
 
 export default function WorkoutsPage() {
   const [searchTerm, setSearchTerm] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
 
   const filteredExercises = exercises.filter((exercise) => {
-    const matchesCategory =
-      selectedCategory === "All" || exercise.category === selectedCategory;
-    const matchesSearch = exercise.name
+    return exercise.name
       .toLowerCase()
       .includes(searchTerm.toLowerCase());
-    return matchesCategory && matchesSearch;
   });
+  
+  const exercisesByCategory = categories.reduce((acc, category) => {
+    acc[category] = filteredExercises.filter(ex => ex.category === category);
+    return acc;
+  }, {} as Record<string, typeof exercises>);
+
+  const handleViewAll = (category: string) => {
+      setExpandedCategory(current => current === category ? null : category);
+  }
 
   return (
     <div className="container mx-auto">
@@ -38,28 +45,51 @@ export default function WorkoutsPage() {
             onChange={(e) => setSearchTerm(e.target.value)}
           />
         </div>
-        <div className="flex flex-wrap gap-2">
-          {categories.map((category) => (
-            <Button
-              key={category}
-              variant={selectedCategory === category ? "default" : "outline"}
-              onClick={() => setSelectedCategory(category)}
-            >
-              {category}
-            </Button>
-          ))}
-        </div>
       </div>
 
-      {filteredExercises.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredExercises.map((exercise) => (
-            <ExerciseCard key={exercise.name} exercise={exercise} />
-          ))}
-        </div>
+      {searchTerm ? (
+         <>
+          {filteredExercises.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredExercises.map((exercise) => (
+                <ExerciseCard key={exercise.name} exercise={exercise} />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-16">
+              <p className="text-lg text-muted-foreground">No exercises found. Try a different search.</p>
+            </div>
+          )}
+         </>
       ) : (
-        <div className="text-center py-16">
-          <p className="text-lg text-muted-foreground">No exercises found. Try a different search or filter.</p>
+        <div className="space-y-12">
+            {categories.map(category => {
+                const categoryExercises = exercisesByCategory[category];
+                if (categoryExercises.length === 0) return null;
+                
+                const isExpanded = expandedCategory === category;
+                const displayCount = isExpanded ? categoryExercises.length : 3;
+                const hasMore = categoryExercises.length > 3;
+
+                return (
+                    <div key={category}>
+                        <div className="flex items-center justify-between mb-6">
+                            <h2 className="font-headline text-3xl">{category}</h2>
+                            {hasMore && (
+                                <Button variant="link" onClick={() => handleViewAll(category)}>
+                                    {isExpanded ? 'Show Less' : 'View All'} 
+                                    <ChevronRight className={`w-4 h-4 ml-1 transition-transform ${isExpanded ? 'rotate-90' : ''}`} />
+                                </Button>
+                            )}
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {categoryExercises.slice(0, displayCount).map(exercise => (
+                                <ExerciseCard key={exercise.name} exercise={exercise} />
+                            ))}
+                        </div>
+                    </div>
+                )
+            })}
         </div>
       )}
     </div>
