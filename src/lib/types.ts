@@ -20,6 +20,10 @@ export type WorkoutCategory = {
 export type User = {
   email: string;
   isAdmin: boolean;
+  name?: string;
+  age?: number;
+  weight?: number;
+  height?: number;
   gender?: 'boy' | 'girl';
   plan: 'free' | 'premium';
   equipment: string[];

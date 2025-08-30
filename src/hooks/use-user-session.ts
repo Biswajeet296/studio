@@ -25,9 +25,15 @@ export function useUserSession() {
     }
   }, []);
 
-  const login = useCallback((email: string) => {
+  const login = useCallback((email: string, details?: Partial<User>) => {
     const isAdmin = email === ADMIN_EMAIL;
-    const userData: User = { email, isAdmin, plan: 'free', equipment: ['bodyweight'] };
+    const userData: User = { 
+        email, 
+        isAdmin, 
+        plan: 'free', 
+        equipment: ['bodyweight'],
+        ...details
+    };
     try {
       localStorage.setItem(USER_SESSION_KEY, JSON.stringify(userData));
       setUser(userData);

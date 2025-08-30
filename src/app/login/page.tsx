@@ -22,6 +22,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
+  const [age, setAge] = useState("");
+  const [weight, setWeight] = useState("");
+  const [height, setHeight] = useState("");
+
   const [isLoading, setIsLoading] = useState(false);
   const [showGenderDialog, setShowGenderDialog] = useState(false);
   const { login, updateUserSession } = useUserSession();
@@ -31,7 +36,7 @@ export default function LoginPage() {
   const handleSuccessfulLogin = (isSignUp: boolean) => {
     toast({
       title: isSignUp ? "Account Created" : "Login Successful",
-      description: `Welcome, ${email}!`,
+      description: `Welcome, ${name || email}!`,
     });
     // Check if gender is already set
     const currentUser = JSON.parse(localStorage.getItem('homefit_user_session') || '{}');
@@ -61,10 +66,15 @@ export default function LoginPage() {
     e.preventDefault();
     setIsLoading(true);
 
-    // In a real app, you'd validate credentials against a backend.
-    // Here, we just simulate it.
     setTimeout(() => {
-      const result = login(email);
+      const userDetails = isSignUp ? { 
+        name, 
+        age: parseInt(age), 
+        weight: parseInt(weight), 
+        height: parseInt(height) 
+      } : {};
+      
+      const result = login(email, userDetails);
       setIsLoading(false);
       if (result.success) {
         handleSuccessfulLogin(isSignUp);
@@ -78,44 +88,9 @@ export default function LoginPage() {
     }, 1000);
   };
 
-  const formContent = (isSignUp: boolean) => (
-    <form className="space-y-4" onSubmit={handleSubmit(isSignUp)}>
-      <div className="space-y-2">
-        <Label htmlFor={`email-${isSignUp ? 'signup' : 'login'}`}>Email</Label>
-        <Input
-          id={`email-${isSignUp ? 'signup' : 'login'}`}
-          type="email"
-          placeholder="m@example.com"
-          required
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          disabled={isLoading}
-        />
-      </div>
-      <div className="space-y-2">
-        <Label htmlFor={`password-${isSignUp ? 'signup' : 'login'}`}>Password</Label>
-        <Input
-          id={`password-${isSignUp ? 'signup' : 'login'}`}
-          type="password"
-          required
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          disabled={isLoading}
-        />
-      </div>
-      <Button type="submit" className="w-full" disabled={isLoading}>
-        {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-        {isSignUp ? "Create Account" : "Log In"}
-      </Button>
-       {!isSignUp && <Button variant="link" className="w-full" type="button" disabled={isLoading}>
-        Forgot password?
-      </Button>}
-    </form>
-  );
-
   return (
     <>
-      <div className="flex items-center justify-center min-h-[calc(100vh-10rem)]">
+      <div className="flex items-center justify-center min-h-[calc(100vh-10rem)] py-12">
         <Card className="w-full max-w-sm">
           <CardHeader className="text-center">
             <div className="flex justify-center mb-4">
@@ -131,10 +106,87 @@ export default function LoginPage() {
                 <TabsTrigger value="signup">Sign Up</TabsTrigger>
               </TabsList>
               <TabsContent value="login" className="pt-4">
-                {formContent(false)}
+                 <form className="space-y-4" onSubmit={handleSubmit(false)}>
+                    <div className="space-y-2">
+                        <Label htmlFor="email-login">Email</Label>
+                        <Input
+                        id="email-login"
+                        type="email"
+                        placeholder="m@example.com"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        disabled={isLoading}
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="password-login">Password</Label>
+                        <Input
+                        id="password-login"
+                        type="password"
+                        required
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        disabled={isLoading}
+                        />
+                    </div>
+                    <Button type="submit" className="w-full" disabled={isLoading}>
+                        {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        Log In
+                    </Button>
+                    <Button variant="link" className="w-full" type="button" disabled={isLoading}>
+                        Forgot password?
+                    </Button>
+                </form>
               </TabsContent>
               <TabsContent value="signup" className="pt-4">
-                {formContent(true)}
+                 <form className="space-y-4" onSubmit={handleSubmit(true)}>
+                    <div className="space-y-2">
+                        <Label htmlFor="name-signup">Name</Label>
+                        <Input id="name-signup" placeholder="John Doe" required value={name} onChange={e => setName(e.target.value)} disabled={isLoading} />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                            <Label htmlFor="age-signup">Age</Label>
+                            <Input id="age-signup" type="number" placeholder="25" required value={age} onChange={e => setAge(e.target.value)} disabled={isLoading} />
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="weight-signup">Weight (kg)</Label>
+                            <Input id="weight-signup" type="number" placeholder="70" required value={weight} onChange={e => setWeight(e.target.value)} disabled={isLoading} />
+                        </div>
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="height-signup">Height (cm)</Label>
+                        <Input id="height-signup" type="number" placeholder="180" required value={height} onChange={e => setHeight(e.target.value)} disabled={isLoading} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="email-signup">Email</Label>
+                        <Input
+                        id="email-signup"
+                        type="email"
+                        placeholder="m@example.com"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        disabled={isLoading}
+                        />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="password-signup">Password</Label>
+                        <Input
+                        id="password-signup"
+                        type="password"
+                        required
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        disabled={isLoading}
+                        />
+                    </div>
+                    <Button type="submit" className="w-full" disabled={isLoading}>
+                        {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        Create Account
+                    </Button>
+                </form>
               </TabsContent>
             </Tabs>
           </CardContent>
