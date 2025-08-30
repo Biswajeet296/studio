@@ -1,10 +1,10 @@
 
 "use client";
 
-import { useState, useMemo } from "react";
-import { useForm, type SubmitHandler } from "react-hook-form";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
+import * as z from "zod";
 import { getWorkoutSuggestion } from "./actions";
 import { Button } from "@/components/ui/button";
 import {
@@ -18,6 +18,7 @@ import {
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -30,116 +31,98 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Bot, Loader2, Sparkles, Utensils, Crown } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
 import { useUserSession } from "@/hooks/use-user-session";
+import { Bot, Loader2, Sparkles, AlertTriangle, Play } from "lucide-react";
 import Link from "next/link";
+import { useToast } from "@/hooks/use-toast";
 import { marked } from "marked";
 
 const formSchema = z.object({
-  fitnessGoals: z.enum(["weight-loss", "muscle-gain", "endurance", "general-fitness"]),
+  fitnessGoals: z.string().min(1, "Please tell us your fitness goals."),
   experienceLevel: z.enum(["beginner", "intermediate", "advanced"]),
-  availableEquipment: z.enum(["bodyweight", "dumbbells", "resistance-bands", "full-gym"]),
+  availableEquipment: z
+    .string()
+    .min(1, "Please list your available equipment."),
 });
 
 type FormValues = z.infer<typeof formSchema>;
 
-const goalOptions = [
-    { value: "weight-loss", label: "Weight Loss" },
-    { value: "muscle-gain", label: "Muscle Gain" },
-    { value: "endurance", label: "Improve Endurance" },
-    { value: "general-fitness", label: "General Fitness" },
-];
-
-const equipmentOptions = [
-    { value: "bodyweight", label: "Bodyweight Only" },
-    { value: "dumbbells", label: "Dumbbells" },
-    { value: "resistance-bands", label: "Resistance Bands" },
-    { value: "full-gym", label: "Full Gym Access" },
-];
-
-
 export default function AiCoachPage() {
+  const { user } = useUserSession();
+  const { toast } = useToast();
+  const [isLoading, setIsLoading] = useState(false);
   const [suggestion, setSuggestion] = useState<string | null>(null);
   const [dietPlan, setDietPlan] = useState<string | null>(null);
   const [audio, setAudio] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const { user, isAdmin, loading } = useUserSession();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      fitnessGoals: "general-fitness",
+      fitnessGoals: "",
       experienceLevel: "beginner",
-      availableEquipment: "bodyweight",
+      availableEquipment: "Bodyweight",
     },
   });
 
-  const onSubmit: SubmitHandler<FormValues> = async (data) => {
+  const hasPremiumAccess = user?.subscription === 'premium';
+
+  async function onSubmit(values: FormValues) {
     if (!user?.gender) {
-        setError("Please select a gender from the user menu in the header first.");
-        return;
+      toast({
+        variant: "destructive",
+        title: "Gender not set",
+        description: "Please select a gender in the header to get a personalized plan."
+      });
+      return;
     }
+
     setIsLoading(true);
     setSuggestion(null);
     setDietPlan(null);
     setAudio(null);
-    setError(null);
     
     const input = {
-        ...data,
-        gender: user.gender,
+      ...values,
+      gender: user.gender,
     };
-    
+
     const result = await getWorkoutSuggestion(input);
     setIsLoading(false);
 
-    if (result.success) {
+    if (result.success && result.suggestion && result.audio && result.dietPlan) {
       setSuggestion(result.suggestion);
       setDietPlan(result.dietPlan);
       setAudio(result.audio);
     } else {
-      setError(result.error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: result.error || "Failed to get a suggestion. Please try again.",
+      });
     }
-  };
-
-  const hasPremiumAccess = isAdmin || user?.subscription === 'premium';
-  
-  const parsedSuggestion = useMemo(() => {
-    if (!suggestion) return null;
-    return marked(suggestion);
-  }, [suggestion]);
-
-
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center h-full">
-        <Loader2 className="h-16 w-16 animate-spin text-primary" />
-      </div>
-    );
   }
   
   if (!hasPremiumAccess) {
     return (
       <div className="container mx-auto max-w-2xl">
         <Card className="text-center">
-            <CardHeader>
-                <div className="flex justify-center mb-4">
-                    <Crown className="w-16 h-16 text-accent" />
-                </div>
-                <CardTitle className="font-headline text-3xl">Premium Feature</CardTitle>
-                <CardDescription>
-                The AI-powered coach is available exclusively for our premium members.
-                </CardDescription>
-            </CardHeader>
-            <CardContent>
-                <p>Upgrade your plan to get personalized workout and diet suggestions tailored just for you.</p>
-            </CardContent>
-            <CardFooter>
-                <Button asChild className="w-full">
-                    <Link href="/subscription">View Subscription Plans</Link>
-                </Button>
-            </CardFooter>
+          <CardHeader>
+            <CardTitle className="font-headline text-3xl flex items-center justify-center gap-2">
+              <AlertTriangle className="h-8 w-8 text-amber-500" />
+              Premium Feature
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-lg text-muted-foreground">
+              The AI Coach is a premium feature. Please subscribe to unlock personalized workout and diet plans.
+            </p>
+          </CardContent>
+          <CardFooter className="flex justify-center">
+            <Button asChild>
+              <Link href="/subscription">View Subscription Plans</Link>
+            </Button>
+          </CardFooter>
         </Card>
       </div>
     );
@@ -151,38 +134,33 @@ export default function AiCoachPage() {
         <CardHeader>
           <CardTitle className="font-headline text-3xl flex items-center gap-2">
             <Bot className="h-8 w-8 text-primary" />
-            AI-Powered Workout Coach
+            AI Coach
           </CardTitle>
           <CardDescription>
-            Tell us about yourself, and our AI will create a personalized
-            workout and diet plan just for you.
+            Get a personalized workout and diet plan generated just for you by our AI.
           </CardDescription>
         </CardHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
-            <CardContent className="space-y-6">
+
+        <CardContent>
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <FormField
                 control={form.control}
                 name="fitnessGoals"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>What are your fitness goals?</FormLabel>
-                     <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select your fitness goal" />
-                        </Trigger>
-                      </FormControl>
-                      <SelectContent>
-                        {goalOptions.map(option => (
-                            <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <FormControl>
+                      <Textarea
+                        placeholder="e.g., build muscle, lose weight, improve cardio"
+                        {...field}
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
+
               <FormField
                 control={form.control}
                 name="experienceLevel"
@@ -193,7 +171,7 @@ export default function AiCoachPage() {
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select your experience level" />
-                        </Trigger>
+                        </SelectTrigger>
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="beginner">Beginner</SelectItem>
@@ -205,87 +183,71 @@ export default function AiCoachPage() {
                   </FormItem>
                 )}
               />
+
               <FormField
                 control={form.control}
                 name="availableEquipment"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>What equipment do you have?</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Select your available equipment" />
-                            </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                            {equipmentOptions.map(option => (
-                                <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
+                    <FormLabel>What equipment do you have available?</FormLabel>
+                    <FormControl>
+                      <Textarea
+                        placeholder="e.g., Dumbbells, resistance bands, pull-up bar, bodyweight"
+                        {...field}
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-            </CardContent>
-            <CardFooter>
-              <Button type="submit" disabled={isLoading || !user} className="w-full">
-                {isLoading ? (
-                  <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Generating...
-                  </>
-                ) : (
-                  <>
-                   <Sparkles className="mr-2 h-4 w-4" />
-                    Generate Plan
-                  </>
-                )}
-              </Button>
-            </CardFooter>
-          </form>
-        </Form>
-      </Card>
 
-      {(suggestion || dietPlan) && (
-        <Card className="mt-8">
-          {suggestion && (
-             <CardHeader>
-                <CardTitle className="font-headline text-2xl">Your Personalized Workout</CardTitle>
-            </CardHeader>
-          )}
-          <CardContent className="space-y-4 pt-6">
-            {audio && (
-              <audio controls autoPlay className="w-full">
-                <source src={audio} type="audio/wav" />
-                Your browser does not support the audio element.
-              </audio>
-            )}
-            {parsedSuggestion && <div className="prose prose-blue max-w-none" dangerouslySetInnerHTML={{ __html: parsedSuggestion as string }} />}
-          </CardContent>
-          {dietPlan && (
-            <>
-            <CardHeader>
-                <CardTitle className="font-headline text-2xl flex items-center gap-2">
-                    <Utensils className="h-7 w-7 text-primary" />
-                    Your Personalized Diet Plan
-                </CardTitle>
-            </CardHeader>
-            <CardContent>
-                <p className="text-lg leading-relaxed">{dietPlan}</p>
+              <Button type="submit" disabled={isLoading} className="w-full">
+                {isLoading ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Sparkles className="mr-2 h-4 w-4" />
+                )}
+                Generate My Plan
+              </Button>
+            </form>
+          </Form>
+        </CardContent>
+      </Card>
+      
+      {isLoading && (
+        <Card className="mt-8 text-center">
+            <CardContent className="p-6">
+                <div className="flex justify-center items-center gap-4">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                    <p className="text-lg">Generating your personalized plan... this may take a moment.</p>
+                </div>
             </CardContent>
-            </>
-          )}
         </Card>
       )}
 
-      {error && (
-        <Card className="mt-8 border-destructive">
+      {suggestion && dietPlan && audio && (
+        <Card className="mt-8">
           <CardHeader>
-            <CardTitle className="text-destructive">An Error Occurred</CardTitle>
+            <CardTitle className="font-headline text-2xl">Your Personalized Plan</CardTitle>
           </CardHeader>
-          <CardContent>
-            <p>{error}</p>
+          <CardContent className="space-y-6">
+            <div>
+              <h3 className="font-semibold text-xl mb-2">Workout Suggestion</h3>
+              <div
+                className="prose prose-sm dark:prose-invert"
+                dangerouslySetInnerHTML={{ __html: marked(suggestion) }}
+              />
+            </div>
+             <div>
+              <h3 className="font-semibold text-xl mb-2">Diet Plan</h3>
+              <p className="text-muted-foreground">{dietPlan}</p>
+            </div>
+            <div>
+              <h3 className="font-semibold text-xl mb-2">Audio Guide</h3>
+              <audio controls src={audio} className="w-full">
+                Your browser does not support the audio element.
+              </audio>
+            </div>
           </CardContent>
         </Card>
       )}
