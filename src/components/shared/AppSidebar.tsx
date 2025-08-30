@@ -34,6 +34,7 @@ const menuItems = [
   { href: "/progress", label: "Progress", icon: LineChart },
   { href: "/ai-trainer", label: "AI Trainer", icon: Bot },
   { href: "/music", label: "Music", icon: Music },
+  { href: "/profile", label: "Profile", icon: User },
   { href: "/admin", label: "Admin", icon: Shield, adminOnly: true },
 ];
 
@@ -54,6 +55,7 @@ export function AppSidebar() {
 
   const visibleMenuItems = menuItems.filter(item => {
     if (loading) return false;
+    if (item.label === 'Profile' && !user) return false;
     if (item.adminOnly) return isAdmin;
     return true;
   });
@@ -87,7 +89,7 @@ export function AppSidebar() {
               </SidebarMenuButton>
             </SidebarMenuItem>
           ))}
-           {user?.plan === 'free' && (
+           {user && user.plan === 'free' && (
             <SidebarMenuItem>
                 <SidebarMenuButton
                     as={Link}
@@ -106,12 +108,6 @@ export function AppSidebar() {
       <SidebarFooter className="p-2 border-t border-sidebar-border">
          {loading ? null : user ? (
            <SidebarMenu>
-            <SidebarMenuItem>
-                <SidebarMenuButton tooltip={user.email} className="justify-start">
-                    <User />
-                    <span className="truncate">{user.email}</span>
-                </SidebarMenuButton>
-            </SidebarMenuItem>
              <SidebarMenuItem>
                 <SidebarMenuButton tooltip="Logout" onClick={handleLogout}>
                     <LogOut />
