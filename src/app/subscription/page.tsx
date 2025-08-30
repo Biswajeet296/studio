@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useUserSession } from "@/hooks/use-user-session";
 import { Button } from "@/components/ui/button";
@@ -58,18 +58,20 @@ export default function SubscriptionPage() {
   const { user, updateUserSession } = useUserSession();
   const router = useRouter();
   const { toast } = useToast();
-  const [isLoading, setIsLoading] = useState(false);
+  const paymentButtonRef = useRef<HTMLButtonElement>(null);
+
 
   const handlePayment = async () => {
-    // In a real app, you would make an API call to your server to create an order.
-    // This is a simplified, simulated order creation.
-    const orderAmount = 2900; // Amount in paisa (e.g., ₹29.00)
-    const orderCurrency = "INR";
-    
+    if (paymentButtonRef.current) {
+        paymentButtonRef.current.disabled = true;
+        const buttonContent = paymentButtonRef.current.innerHTML;
+        paymentButtonRef.current.innerHTML = `<span class="flex items-center justify-center"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" class="mr-2 h-4 w-4 animate-spin" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2ZM12 4C16.4183 4 20 7.58172 20 12C20 16.4183 16.4183 20 12 20C7.58172 20 4 16.4183 4 12C4 7.58172 7.58172 4 12 4Z" fill-opacity="0.2"></path><path d="M12 2C17.5228 2 22 6.47715 22 12C22 13.8291 21.4887 15.5489 20.5901 17.0142L19.4142 15.8384C20.0333 14.7824 20.3636 13.5613 20.3636 12.2727C20.3636 7.91574 16.7479 4.36364 12.2727 4.36364C7.91574 4.36364 4.36364 7.91574 4.36364 12.2727C4.36364 16.6297 7.91574 20.1818 12.2727 20.1818C13.5613 20.1818 14.7824 19.8515 15.8384 19.2324L17.0142 20.4082C15.5489 21.3068 13.8291 21.8182 12 21.8182C6.58172 21.8182 2.18182 17.4183 2.18182 12C2.18182 6.58172 6.58172 2.18182 12 2.18182Z"></path></svg>Upgrading...</span>`;
+    }
+
     const simulatedOrder = {
         id: "order_" + Math.random().toString(36).substr(2, 9),
-        amount: orderAmount,
-        currency: orderCurrency,
+        amount: 2900,
+        currency: "INR",
     }
 
     const options = {
@@ -86,7 +88,7 @@ export default function SubscriptionPage() {
                 title: "Upgrade Successful!",
                 description: "Welcome to HomeFit Premium. You now have access to all features.",
             });
-            setIsLoading(false);
+            if (paymentButtonRef.current) paymentButtonRef.current.disabled = false;
             router.push("/ai-trainer");
         },
         prefill: {
@@ -98,7 +100,10 @@ export default function SubscriptionPage() {
         },
         modal: {
             ondismiss: function() {
-                setIsLoading(false);
+                if (paymentButtonRef.current) {
+                    paymentButtonRef.current.disabled = false;
+                    paymentButtonRef.current.innerHTML = `<span class="flex items-center justify-center"><svg stroke="currentColor" fill="currentColor" stroke-width="0" viewBox="0 0 24 24" class="mr-2 h-4 w-4" height="1em" width="1em" xmlns="http://www.w3.org/2000/svg"><path d="M12.0001 2.00004C17.5229 2.00004 22.0001 6.4772 22.0001 12C22.0001 17.5229 17.5229 22 12.0001 22C6.4772 22 2.00006 17.5229 2.00006 12C2.00006 6.4772 6.4772 2.00004 12.0001 2.00004ZM11.0001 16L18.0711 8.92896L16.6569 7.51475L11.0001 13.1716L8.17163 10.3432L6.75742 11.7574L11.0001 16Z"></path></svg> Complete Payment</span>`;
+                }
                 toast({
                     variant: "destructive",
                     title: "Payment Cancelled",
@@ -113,7 +118,7 @@ export default function SubscriptionPage() {
   };
 
   const handleUpgrade = () => {
-    if (isLoading) return;
+    if (paymentButtonRef.current?.disabled) return;
     
     if (!user) {
       router.push("/login?redirect=/subscription");
@@ -138,7 +143,6 @@ export default function SubscriptionPage() {
         return;
     }
     
-    setIsLoading(true);
     handlePayment();
   };
 
@@ -188,10 +192,11 @@ export default function SubscriptionPage() {
                 </ul>
               </CardContent>
               <CardFooter>
-                <Button
+                 <Button
+                  ref={paymentButtonRef}
                   className="w-full"
                   onClick={isPremiumPlan ? handleUpgrade : undefined}
-                  disabled={isCurrentPlan || isLoading}
+                  disabled={isCurrentPlan}
                 >
                     {isCurrentPlan ? (
                         <>
@@ -200,8 +205,7 @@ export default function SubscriptionPage() {
                         </>
                     ) : (
                        <>
-                        {isPremiumPlan && isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        {isPremiumPlan && !isLoading && <Sparkles className="mr-2 h-4 w-4" />}
+                        <Sparkles className="mr-2 h-4 w-4" />
                         Complete Payment
                        </>
                     )}
@@ -219,3 +223,5 @@ export default function SubscriptionPage() {
     </div>
   );
 }
+
+    
