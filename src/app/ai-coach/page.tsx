@@ -53,7 +53,7 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>;
 
 export default function AiCoachPage() {
-  const { user, isAdmin } = useUserSession();
+  const { user } = useUserSession();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [suggestion, setSuggestion] = useState<string | null>(null);
