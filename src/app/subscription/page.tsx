@@ -61,8 +61,16 @@ export default function SubscriptionPage() {
   const [isLoading, setIsLoading] = useState(false);
 
   const handlePayment = async () => {
-    setIsLoading(true);
-    
+    if (typeof window.Razorpay === 'undefined') {
+        toast({
+            variant: "destructive",
+            title: "Payment Gateway Error",
+            description: "Razorpay script has not loaded. Please check your internet connection or refresh the page.",
+        });
+        setIsLoading(false);
+        return;
+    }
+
     // In a real app, you would make an API call to your server to create an order.
     // This is a simplified, simulated order creation.
     const orderAmount = 2900; // Amount in paisa (e.g., ₹29.00)
