@@ -2,7 +2,6 @@
 "use client";
 
 import { SidebarTrigger } from "@/components/ui/sidebar";
-import { usePathname } from "next/navigation";
 import { useUserSession } from "@/hooks/use-user-session";
 import {
   DropdownMenu,
@@ -14,19 +13,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { User } from "lucide-react";
+import { HeartPulse, User } from "lucide-react";
 import { ThemeToggleButton } from "@/components/theme/ThemeToggleButton";
+import Link from "next/link";
 
 export function Header() {
-    const pathname = usePathname();
     const { user, updateUserSession } = useUserSession();
-
-    const getTitle = () => {
-        if (pathname === '/') return 'Dashboard';
-        const name = pathname.split('/')[1];
-        if (!name) return 'HomeFit';
-        return name.charAt(0).toUpperCase() + name.slice(1);
-    }
 
     const handleGenderChange = (gender: string) => {
       if (gender === 'boy' || gender === 'girl') {
@@ -36,10 +28,18 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-background/80 backdrop-blur-sm px-4 md:px-6">
-      <div className="md:hidden">
-        <SidebarTrigger />
+      <div className="flex items-center gap-2">
+        <div className="md:hidden">
+          <SidebarTrigger />
+        </div>
+        <Link href="/" className="hidden items-center gap-2 md:flex">
+          <HeartPulse className="w-8 h-8 text-primary" />
+          <h1 className="font-headline text-2xl font-bold text-primary">
+            HomeFit
+          </h1>
+        </Link>
       </div>
-      <h1 className="font-headline text-2xl font-semibold">{getTitle()}</h1>
+
       <div className="ml-auto flex items-center gap-2">
         <ThemeToggleButton />
         {user && (
