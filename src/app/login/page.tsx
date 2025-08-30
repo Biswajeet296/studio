@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { HeartPulse, Loader2 } from "lucide-react";
 import { GenderSelectionDialog } from "@/components/auth/GenderSelectionDialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -27,10 +28,10 @@ export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  const handleSuccessfulLogin = () => {
+  const handleSuccessfulLogin = (isSignUp: boolean) => {
     toast({
-      title: "Login Successful",
-      description: `Welcome back, ${email}!`,
+      title: isSignUp ? "Account Created" : "Login Successful",
+      description: `Welcome, ${email}!`,
     });
     // Check if gender is already set
     const currentUser = JSON.parse(localStorage.getItem('homefit_user_session') || '{}');
@@ -56,7 +57,7 @@ export default function LoginPage() {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (isSignUp: boolean) => (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
 
@@ -66,16 +67,51 @@ export default function LoginPage() {
       const result = login(email);
       setIsLoading(false);
       if (result.success) {
-        handleSuccessfulLogin();
+        handleSuccessfulLogin(isSignUp);
       } else {
         toast({
           variant: "destructive",
-          title: "Login Failed",
-          description: "Could not log you in. Please try again.",
+          title: "Action Failed",
+          description: "Could not sign you up or log you in. Please try again.",
         });
       }
     }, 1000);
   };
+
+  const formContent = (isSignUp: boolean) => (
+    <form className="space-y-4" onSubmit={handleSubmit(isSignUp)}>
+      <div className="space-y-2">
+        <Label htmlFor={`email-${isSignUp ? 'signup' : 'login'}`}>Email</Label>
+        <Input
+          id={`email-${isSignUp ? 'signup' : 'login'}`}
+          type="email"
+          placeholder="m@example.com"
+          required
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          disabled={isLoading}
+        />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor={`password-${isSignUp ? 'signup' : 'login'}`}>Password</Label>
+        <Input
+          id={`password-${isSignUp ? 'signup' : 'login'}`}
+          type="password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          disabled={isLoading}
+        />
+      </div>
+      <Button type="submit" className="w-full" disabled={isLoading}>
+        {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+        {isSignUp ? "Create Account" : "Log In"}
+      </Button>
+       {!isSignUp && <Button variant="link" className="w-full" type="button" disabled={isLoading}>
+        Forgot password?
+      </Button>}
+    </form>
+  );
 
   return (
     <>
@@ -85,42 +121,22 @@ export default function LoginPage() {
             <div className="flex justify-center mb-4">
               <HeartPulse className="w-12 h-12 text-primary" />
             </div>
-            <CardTitle className="font-headline text-3xl">Welcome Back!</CardTitle>
-            <CardDescription>Log in to your HomeFit account</CardDescription>
+            <CardTitle className="font-headline text-3xl">Welcome to HomeFit</CardTitle>
+            <CardDescription>Your personal home fitness companion</CardDescription>
           </CardHeader>
           <CardContent>
-            <form className="space-y-4" onSubmit={handleSubmit}>
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="m@example.com"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  disabled={isLoading}
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
-                <Input
-                  id="password"
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  disabled={isLoading}
-                />
-              </div>
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Log In
-              </Button>
-              <Button variant="link" className="w-full" type="button" disabled={isLoading}>
-                Forgot password?
-              </Button>
-            </form>
+            <Tabs defaultValue="login" className="w-full">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="login">Log In</TabsTrigger>
+                <TabsTrigger value="signup">Sign Up</TabsTrigger>
+              </TabsList>
+              <TabsContent value="login" className="pt-4">
+                {formContent(false)}
+              </TabsContent>
+              <TabsContent value="signup" className="pt-4">
+                {formContent(true)}
+              </TabsContent>
+            </Tabs>
           </CardContent>
         </Card>
       </div>
