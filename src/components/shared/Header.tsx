@@ -47,22 +47,30 @@ export function Header() {
       <div className="ml-auto flex items-center gap-2">
         <ThemeToggleButton />
         {user && (
-           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="icon">
-                <User className="h-5 w-5" />
-                <span className="sr-only">Select Gender</span>
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuLabel>Select Gender</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuRadioGroup value={user.gender} onValueChange={handleGenderChange}>
-                <DropdownMenuRadioItem value="boy">Male</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="girl">Female</DropdownMenuRadioItem>
-              </DropdownMenuRadioGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
+            <>
+                <Button variant="outline" size="icon" asChild>
+                    <Link href="/profile">
+                        <User className="h-5 w-5" />
+                        <span className="sr-only">Profile</span>
+                    </Link>
+                </Button>
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="icon">
+                        <User className="h-5 w-5" />
+                        <span className="sr-only">Select Gender</span>
+                    </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>Select Gender</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuRadioGroup value={user.gender} onValueChange={handleGenderChange}>
+                        <DropdownMenuRadioItem value="boy">Male</DropdownMenuRadioItem>
+                        <DropdownMenuRadioItem value="girl">Female</DropdownMenuRadioItem>
+                    </DropdownMenuRadioGroup>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+            </>
         )}
         <Button variant="outline" size="icon" onClick={handleRefresh}>
             <RefreshCw className="h-5 w-5" />
