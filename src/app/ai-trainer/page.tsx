@@ -189,7 +189,7 @@ export default function AiTrainerPage() {
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select your fitness level" />
-                        </SelectTrigger>
+                        </Trigger>
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="beginner">Beginner</SelectItem>
