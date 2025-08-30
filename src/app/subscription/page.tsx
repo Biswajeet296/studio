@@ -75,7 +75,7 @@ export default function SubscriptionPage() {
         });
         if (paymentButtonRef.current) {
             paymentButtonRef.current.disabled = false;
-            paymentButtonRef.current.innerHTML = `<span class="flex items-center justify-center"><svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M4 17v4m-2-2h4m11-12v4m2-2h-4m2 12v4m2-2h-4M12 3v4m-2 2h4m-2 12v4m-2-2h4"></path></svg>Complete Payment</span>`;
+            paymentButtonRef.current.innerHTML = `<span class="flex items-center justify-center"><svg class="mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-9l3-3 3 3m-3 12a9 9 0 110-18 9 9 0 010 18z"></path></svg>Complete Payment</span>`;
         }
         return;
     }
@@ -88,7 +88,7 @@ export default function SubscriptionPage() {
         });
         if (paymentButtonRef.current) {
             paymentButtonRef.current.disabled = false;
-            paymentButtonRef.current.innerHTML = `<span class="flex items-center justify-center"><svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M4 17v4m-2-2h4m11-12v4m2-2h-4m2 12v4m2-2h-4M12 3v4m-2 2h4m-2 12v4m-2-2h4"></path></svg>Complete Payment</span>`;
+            paymentButtonRef.current.innerHTML = `<span class="flex items-center justify-center"><svg class="mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-9l3-3 3 3m-3 12a9 9 0 110-18 9 9 0 010 18z"></path></svg>Complete Payment</span>`;
         }
         return;
     }
@@ -133,8 +133,7 @@ export default function SubscriptionPage() {
                 });
                 if (paymentButtonRef.current) {
                     paymentButtonRef.current.disabled = false;
-                    paymentButtonRef.current.innerHTML = `<span class="flex items-center justify-center"><svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M4 17v4m-2-2h4m11-12v4m2-2h-4m2 12v4m2-2h-4M12
-                    3v4m-2 2h4m-2 12v4m-2-2h4"></path></svg>Complete Payment</span>`;
+                    paymentButtonRef.current.innerHTML = `<span class="flex items-center justify-center"><svg class="mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-9l3-3 3 3m-3 12a9 9 0 110-18 9 9 0 010 18z"></path></svg>Complete Payment</span>`;
                 }
             }
         }
@@ -150,7 +149,7 @@ export default function SubscriptionPage() {
             });
              if (paymentButtonRef.current) {
                 paymentButtonRef.current.disabled = false;
-                paymentButtonRef.current.innerHTML = `<span class="flex items-center justify-center"><svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M4 17v4m-2-2h4m11-12v4m2-2h-4m2 12v4m2-2h-4M12 3v4m-2 2h4m-2 12v4m-2-2h4"></path></svg>Complete Payment</span>`;
+                paymentButtonRef.current.innerHTML = `<span class="flex items-center justify-center"><svg class="mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-9l3-3 3 3m-3 12a9 9 0 110-18 9 9 0 010 18z"></path></svg>Complete Payment</span>`;
             }
         });
         rzp.open();
@@ -163,7 +162,7 @@ export default function SubscriptionPage() {
         });
         if (paymentButtonRef.current) {
             paymentButtonRef.current.disabled = false;
-            paymentButtonRef.current.innerHTML = `<span class="flex items-center justify-center"><svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M4 17v4m-2-2h4m11-12v4m2-2h-4m2 12v4m2-2h-4M12 3v4m-2 2h4m-2 12v4m-2-2h4"></path></svg>Complete Payment</span>`;
+            paymentButtonRef.current.innerHTML = `<span class="flex items-center justify-center"><svg class="mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-9l3-3 3 3m-3 12a9 9 0 110-18 9 9 0 010 18z"></path></svg>Complete Payment</span>`;
         }
     }
   };
@@ -253,3 +252,5 @@ export default function SubscriptionPage() {
     </div>
   );
 }
+
+    
