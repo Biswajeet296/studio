@@ -18,7 +18,6 @@ import {
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -33,7 +32,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useUserSession } from "@/hooks/use-user-session";
-import { Bot, Loader2, Sparkles, AlertTriangle, Play } from "lucide-react";
+import { Bot, Loader2, Sparkles, AlertTriangle } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 import { marked } from "marked";
@@ -105,7 +104,7 @@ export default function AiCoachPage() {
       });
     }
   }
-  
+
   if (!user) {
     return (
       <div className="container mx-auto max-w-2xl">
@@ -174,7 +173,7 @@ export default function AiCoachPage() {
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select your experience level" />
-                        </SelectTrigger>
+                        </Trigger>
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="beginner">Beginner</SelectItem>
