@@ -133,7 +133,7 @@ export default function CaloriesPage() {
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select your activity level" />
-                        </SelectTrigger>
+                        </Trigger>
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="sedentary">Sedentary (little to no exercise)</SelectItem>
