@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useUserSession } from "@/hooks/use-user-session";
 import { Button } from "@/components/ui/button";
@@ -49,12 +50,17 @@ const plans = [
 
 
 export default function SubscriptionPage() {
-  const { user } = useUserSession();
+  const { user, loading } = useUserSession();
   const router = useRouter();
 
-
-  if (!user) {
+  useEffect(() => {
+    if (!loading && !user) {
       router.push('/login?redirect=/subscription');
+    }
+  }, [loading, user, router]);
+
+
+  if (loading || !user) {
       return null;
   }
 
