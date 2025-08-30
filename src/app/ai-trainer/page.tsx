@@ -21,6 +21,7 @@ import {
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -34,6 +35,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Bot, Loader2, Sparkles, AlertCircle, Lock } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { useUserSession } from "@/hooks/use-user-session";
@@ -41,17 +43,28 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { z } from "zod";
 
+const equipmentItems = [
+    { id: 'bodyweight', label: 'Bodyweight' },
+    { id: 'dumbbells', label: 'Dumbbells' },
+    { id: 'resistance-bands', label: 'Resistance Bands' },
+    { id: 'kettlebells', label: 'Kettlebells' },
+] as const;
+
 const formSchema = z.object({
     fitnessLevel: z.enum(['beginner', 'intermediate', 'advanced']),
     goal: z.enum(['strength', 'hypertrophy', 'endurance', 'fat-loss']),
     duration: z.enum(['15', '30', '45', '60']),
+    gender: z.enum(['boy', 'girl']),
+    equipment: z.array(z.string()).refine((value) => value.some((item) => item), {
+        message: "You have to select at least one item.",
+    }),
 });
 
 export default function AiTrainerPage() {
   const [workout, setWorkout] = useState<GenerateWorkoutOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { user, loading } = useUserSession();
+  const { user, loading, updateUserSession } = useUserSession();
   const router = useRouter();
 
   const form = useForm<GenerateWorkoutInput>({
@@ -60,6 +73,8 @@ export default function AiTrainerPage() {
       fitnessLevel: "beginner",
       goal: "strength",
       duration: "30",
+      gender: user?.gender || "boy",
+      equipment: user?.equipment || ["bodyweight"],
     },
   });
 
@@ -68,6 +83,19 @@ export default function AiTrainerPage() {
       router.replace("/login");
     }
   }, [user, loading, router]);
+
+  useEffect(() => {
+    if (user) {
+      form.reset({
+        fitnessLevel: "beginner",
+        goal: "strength",
+        duration: "30",
+        gender: user.gender || "boy",
+        equipment: user.equipment || ["bodyweight"],
+      });
+    }
+  }, [user, form]);
+
 
   if (loading) {
     return (
@@ -114,6 +142,7 @@ export default function AiTrainerPage() {
     setError(null);
     setWorkout(null);
     try {
+      updateUserSession({ equipment: values.equipment });
       const result = await generateWorkout(values);
       setWorkout(result);
     } catch (e) {
@@ -248,6 +277,90 @@ export default function AiTrainerPage() {
                   </FormItem>
                 )}
               />
+                <FormField
+                    control={form.control}
+                    name="gender"
+                    render={({ field }) => (
+                        <FormItem className="space-y-3">
+                        <FormLabel>Gender</FormLabel>
+                        <FormControl>
+                            <RadioGroup
+                            onValueChange={field.onChange}
+                            defaultValue={field.value}
+                            className="flex items-center gap-6"
+                            disabled={isLoading}
+                            >
+                            <FormItem className="flex items-center space-x-3 space-y-0">
+                                <FormControl>
+                                <RadioGroupItem value="boy" />
+                                </FormControl>
+                                <FormLabel className="font-normal">Male</FormLabel>
+                            </FormItem>
+                            <FormItem className="flex items-center space-x-3 space-y-0">
+                                <FormControl>
+                                <RadioGroupItem value="girl" />
+                                </FormControl>
+                                <FormLabel className="font-normal">Female</FormLabel>
+                            </FormItem>
+                            </RadioGroup>
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+
+                <FormField
+                    control={form.control}
+                    name="equipment"
+                    render={() => (
+                        <FormItem>
+                        <div className="mb-4">
+                            <FormLabel>What equipment do you have?</FormLabel>
+                            <FormDescription>
+                                Select all that apply. Your workout will be tailored based on your selection.
+                            </FormDescription>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                        {equipmentItems.map((item) => (
+                            <FormField
+                            key={item.id}
+                            control={form.control}
+                            name="equipment"
+                            render={({ field }) => {
+                                return (
+                                <FormItem
+                                    key={item.id}
+                                    className="flex flex-row items-start space-x-3 space-y-0"
+                                >
+                                    <FormControl>
+                                    <Checkbox
+                                        checked={field.value?.includes(item.id)}
+                                        onCheckedChange={(checked) => {
+                                        return checked
+                                            ? field.onChange([...field.value, item.id])
+                                            : field.onChange(
+                                                field.value?.filter(
+                                                (value) => value !== item.id
+                                                )
+                                            )
+                                        }}
+                                        disabled={isLoading}
+                                    />
+                                    </FormControl>
+                                    <FormLabel className="font-normal">
+                                    {item.label}
+                                    </FormLabel>
+                                </FormItem>
+                                )
+                            }}
+                            />
+                        ))}
+                        </div>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading ? (
                   <>

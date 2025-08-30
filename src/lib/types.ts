@@ -22,4 +22,5 @@ export type User = {
   isAdmin: boolean;
   gender?: 'boy' | 'girl';
   plan: 'free' | 'premium';
+  equipment: string[];
 };

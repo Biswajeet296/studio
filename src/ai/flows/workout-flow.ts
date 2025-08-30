@@ -21,6 +21,10 @@ const GenerateWorkoutInputSchema = z.object({
   duration: z
     .enum(['15', '30', '45', '60'])
     .describe('The desired duration of the workout in minutes.'),
+  gender: z.enum(['boy', 'girl']).describe("The user's gender."),
+  equipment: z
+    .array(z.enum(['bodyweight', 'dumbbells', 'resistance-bands', 'kettlebells']))
+    .describe('The equipment the user has available for the workout.'),
 });
 export type GenerateWorkoutInput = z.infer<typeof GenerateWorkoutInputSchema>;
 
@@ -51,14 +55,16 @@ const prompt = ai.definePrompt({
   name: 'generateWorkoutPrompt',
   input: { schema: GenerateWorkoutInputSchema },
   output: { schema: GenerateWorkoutOutputSchema },
-  prompt: `You are an expert personal trainer. Generate a personalized workout plan based on the user's fitness level, goal, and available time.
+  prompt: `You are an expert personal trainer. Generate a personalized workout plan based on the user's fitness level, goal, available time, gender, and equipment.
 
 The user's details are:
 - Fitness Level: {{{fitnessLevel}}}
 - Goal: {{{goal}}}
 - Desired Duration: {{{duration}}} minutes
+- Gender: {{{gender}}}
+- Available Equipment: {{#each equipment}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
 
-Create a complete workout plan including a warm-up, a list of main exercises with sets, reps, and rest times, and a cool-down. The total workout time should be approximately {{{duration}}} minutes. Make the plan creative and effective.`,
+Create a complete workout plan including a warm-up, a list of main exercises with sets, reps, and rest times, and a cool-down. The total workout time should be approximately {{{duration}}} minutes. Make the plan creative and effective, tailored to the user's gender and using only the available equipment. If 'bodyweight' is the only equipment, provide a bodyweight-only routine.`,
 });
 
 const generateWorkoutFlow = ai.defineFlow(
