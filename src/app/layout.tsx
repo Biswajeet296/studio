@@ -6,6 +6,7 @@ import { Header } from '@/components/shared/Header';
 import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from '@/components/theme/ThemeProvider';
+import Script from 'next/script';
 
 export const metadata: Metadata = {
   title: 'HomeFit',
@@ -42,6 +43,7 @@ export default function RootLayout({
           </SidebarProvider>
           <Toaster />
         </ThemeProvider>
+        <Script src="https://checkout.razorpay.com/v1/checkout.js" />
       </body>
     </html>
   );

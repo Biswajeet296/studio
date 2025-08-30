@@ -13,7 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Check, Sparkles, Star, UserCheck } from "lucide-react";
+import { Check, Sparkles, Star, UserCheck, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
@@ -48,22 +48,88 @@ const plans = [
     },
 ];
 
+declare global {
+    interface Window {
+        Razorpay: any;
+    }
+}
+
 export default function SubscriptionPage() {
   const { user, updateUserSession } = useUserSession();
   const router = useRouter();
   const { toast } = useToast();
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handlePayment = async () => {
+    setIsLoading(true);
+    
+    // Step 1: Simulate creating an order on the backend.
+    // In a real app, you would make an API call to your server.
+    const orderAmount = 2900; // Amount in paisa (e.g., ₹29.00)
+    const orderCurrency = "INR";
+    
+    // This is a simplified, simulated API call.
+    const simulatedOrder = {
+        id: "order_" + Math.random().toString(36).substr(2, 9),
+        amount: orderAmount,
+        currency: orderCurrency,
+    }
+
+    const options = {
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+        amount: simulatedOrder.amount,
+        currency: simulatedOrder.currency,
+        name: "HomeFit Premium",
+        description: "Yearly Subscription",
+        order_id: simulatedOrder.id,
+        handler: function (response: any) {
+            // Step 2: Handle successful payment
+            console.log("Payment successful", response);
+            updateUserSession({ plan: 'premium' });
+            toast({
+                title: "Upgrade Successful!",
+                description: "Welcome to HomeFit Premium. You now have access to all features.",
+            });
+            router.push("/ai-trainer");
+            setIsLoading(false);
+        },
+        prefill: {
+            name: user?.name || "",
+            email: user?.email || "",
+        },
+        theme: {
+            color: "#2563EB"
+        },
+        modal: {
+            ondismiss: function() {
+                setIsLoading(false);
+                toast({
+                    variant: "destructive",
+                    title: "Payment Cancelled",
+                    description: "Your payment process was cancelled.",
+                });
+            }
+        }
+    };
+
+    const rzp = new window.Razorpay(options);
+    rzp.open();
+  };
 
   const handleUpgrade = () => {
     if (!user) {
       router.push("/login?redirect=/subscription");
       return;
     }
-    updateUserSession({ plan: 'premium' });
-    toast({
-        title: "Upgrade Successful!",
-        description: "Welcome to HomeFit Premium. You now have access to all features.",
-    });
-    router.push("/ai-trainer");
+    if (!process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID === 'rzp_test_XXXXXXXXXXXXXX') {
+        toast({
+            variant: "destructive",
+            title: "Configuration Error",
+            description: "Razorpay is not configured. Please contact support.",
+        });
+        return;
+    }
+    handlePayment();
   };
 
   return (
@@ -78,16 +144,18 @@ export default function SubscriptionPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
         {plans.map((plan) => {
            const isCurrentPlan = user ? plan.isCurrent(user.plan) : plan.planName === 'free';
+           const isPremiumPlan = plan.name === 'Premium';
+
            return (
             <Card
               key={plan.name}
               className={cn(
                 "flex flex-col",
-                plan.name === 'Premium' && "border-primary ring-2 ring-primary"
+                isPremiumPlan && "border-primary ring-2 ring-primary"
               )}
             >
               <CardHeader className="relative">
-                {plan.name === 'Premium' && (
+                {isPremiumPlan && (
                   <div className="absolute top-0 right-4 -mt-4 bg-primary text-primary-foreground px-3 py-1 text-xs font-bold rounded-full flex items-center gap-1">
                       <Star className="w-4 h-4" />
                       BEST VALUE
@@ -112,8 +180,8 @@ export default function SubscriptionPage() {
               <CardFooter>
                 <Button
                   className="w-full"
-                  onClick={handleUpgrade}
-                  disabled={isCurrentPlan}
+                  onClick={isPremiumPlan ? handleUpgrade : undefined}
+                  disabled={isCurrentPlan || (isPremiumPlan && isLoading)}
                 >
                     {isCurrentPlan ? (
                         <>
@@ -121,10 +189,11 @@ export default function SubscriptionPage() {
                             {plan.cta}
                         </>
                     ) : (
-                        <>
-                            {plan.name === 'Premium' && <Sparkles className="mr-2 h-4 w-4" />}
-                            {plan.cta}
-                        </>
+                       <>
+                        {isPremiumPlan && isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        {isPremiumPlan && !isLoading && <Sparkles className="mr-2 h-4 w-4" />}
+                        {plan.cta}
+                       </>
                     )}
                 </Button>
               </CardFooter>
