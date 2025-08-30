@@ -43,6 +43,19 @@ const manageAllUsers = (userToAdd: User) => {
     }
 };
 
+const allowedDomains = [
+  "@gmail.com",
+  "@outlook.com",
+  "@hotmail.com",
+  "@icloud.com",
+  "@me.com",
+  "@mac.com",
+];
+
+const validateEmailDomain = (email: string) => {
+    return allowedDomains.some(domain => email.endsWith(domain));
+}
+
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -107,6 +120,16 @@ export default function LoginPage() {
   const handleSubmit = (isSignUp: boolean) => (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
+
+    if (!validateEmailDomain(email)) {
+        toast({
+            variant: "destructive",
+            title: "Invalid Email",
+            description: "Please use an official email provider (Google, Apple, Microsoft).",
+        });
+        setIsLoading(false);
+        return;
+    }
 
     setTimeout(() => {
       // Create user details object for sign up
