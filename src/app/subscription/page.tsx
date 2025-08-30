@@ -13,7 +13,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Check, Sparkles, Star, UserCheck, Loader2 } from "lucide-react";
+import { Check, Sparkles, Star, UserCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
@@ -62,10 +62,8 @@ export default function SubscriptionPage() {
 
 
   const handlePayment = async () => {
-    if (paymentButtonRef.current) {
-        paymentButtonRef.current.disabled = true;
-        paymentButtonRef.current.innerHTML = `<span class="flex items-center justify-center"><svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Processing...</span>`;
-    }
+    const paymentButton = paymentButtonRef.current;
+    if (!paymentButton) return;
 
     if (typeof window.Razorpay === 'undefined') {
         toast({
@@ -73,10 +71,6 @@ export default function SubscriptionPage() {
             title: "Payment Gateway Error",
             description: "Razorpay is not available. Please check your connection or refresh the page.",
         });
-        if (paymentButtonRef.current) {
-            paymentButtonRef.current.disabled = false;
-            paymentButtonRef.current.innerHTML = `<span class="flex items-center justify-center"><svg class="mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-9l3-3 3 3m-3 12a9 9 0 110-18 9 9 0 010 18z"></path></svg>Complete Payment</span>`;
-        }
         return;
     }
 
@@ -86,18 +80,25 @@ export default function SubscriptionPage() {
             title: "Configuration Error",
             description: "Razorpay Key ID is not configured. Please contact support.",
         });
-        if (paymentButtonRef.current) {
-            paymentButtonRef.current.disabled = false;
-            paymentButtonRef.current.innerHTML = `<span class="flex items-center justify-center"><svg class="mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-9l3-3 3 3m-3 12a9 9 0 110-18 9 9 0 010 18z"></path></svg>Complete Payment</span>`;
-        }
         return;
     }
+
+    paymentButton.disabled = true;
+    paymentButton.innerHTML = `<span class="flex items-center justify-center"><svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Processing...</span>`;
 
     const simulatedOrder = {
         id: "order_" + Math.random().toString(36).substr(2, 9),
         amount: 2900,
         currency: "INR",
     }
+    
+    const resetButton = () => {
+        if (paymentButton) {
+            paymentButton.disabled = false;
+            paymentButton.innerHTML = `<span class="flex items-center justify-center"><svg class="mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>Upgrade to Premium</span>`;
+        }
+    };
+
 
     const options = {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
@@ -114,6 +115,7 @@ export default function SubscriptionPage() {
                 description: "Welcome to HomeFit Premium. You now have access to all features.",
             });
             router.push("/ai-trainer");
+            resetButton();
         },
         prefill: {
             name: user?.name || "",
@@ -124,17 +126,12 @@ export default function SubscriptionPage() {
         },
         modal: {
             ondismiss: function() {
-                if (paymentButtonRef.current && !paymentButtonRef.current.disabled) return;
-                
                 toast({
                     variant: "destructive",
                     title: "Payment Cancelled",
                     description: "Your payment process was cancelled.",
                 });
-                if (paymentButtonRef.current) {
-                    paymentButtonRef.current.disabled = false;
-                    paymentButtonRef.current.innerHTML = `<span class="flex items-center justify-center"><svg class="mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-9l3-3 3 3m-3 12a9 9 0 110-18 9 9 0 010 18z"></path></svg>Complete Payment</span>`;
-                }
+                resetButton();
             }
         }
     };
@@ -147,10 +144,7 @@ export default function SubscriptionPage() {
                 title: "Payment Failed",
                 description: response.error.description,
             });
-             if (paymentButtonRef.current) {
-                paymentButtonRef.current.disabled = false;
-                paymentButtonRef.current.innerHTML = `<span class="flex items-center justify-center"><svg class="mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-9l3-3 3 3m-3 12a9 9 0 110-18 9 9 0 010 18z"></path></svg>Complete Payment</span>`;
-            }
+            resetButton();
         });
         rzp.open();
     } catch (error) {
@@ -160,10 +154,7 @@ export default function SubscriptionPage() {
             title: "Payment Error",
             description: "Could not open payment window. Please try again.",
         });
-        if (paymentButtonRef.current) {
-            paymentButtonRef.current.disabled = false;
-            paymentButtonRef.current.innerHTML = `<span class="flex items-center justify-center"><svg class="mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-9l3-3 3 3m-3 12a9 9 0 110-18 9 9 0 010 18z"></path></svg>Complete Payment</span>`;
-        }
+        resetButton();
     }
   };
 
@@ -252,5 +243,3 @@ export default function SubscriptionPage() {
     </div>
   );
 }
-
-    
