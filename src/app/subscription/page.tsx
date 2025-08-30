@@ -1,7 +1,6 @@
 
 "use client";
 
-import { useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useUserSession } from "@/hooks/use-user-session";
 import { Button } from "@/components/ui/button";
@@ -15,7 +14,6 @@ import {
 } from "@/components/ui/card";
 import { Check, Sparkles, Star, UserCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
 
 const plans = [
@@ -44,127 +42,21 @@ const plans = [
         ],
         cta: "Upgrade to Premium",
         isCurrent: (plan: string) => plan === 'premium',
-        planName: 'premium'
+        planName: 'premium',
+        paymentLink: "https://rzp.io/rzp/vtoAEqA"
     },
 ];
 
-declare global {
-    interface Window {
-        Razorpay: any;
-    }
-}
 
 export default function SubscriptionPage() {
-  const { user, updateUserSession } = useUserSession();
+  const { user } = useUserSession();
   const router = useRouter();
-  const { toast } = useToast();
-  const paymentButtonRef = useRef<HTMLButtonElement>(null);
 
 
-  const handlePayment = async () => {
-    const paymentButton = paymentButtonRef.current;
-    if (!paymentButton) return;
-
-    if (typeof window.Razorpay === 'undefined') {
-        toast({
-            variant: "destructive",
-            title: "Payment Gateway Error",
-            description: "Razorpay is not available. Please check your connection or refresh the page.",
-        });
-        return;
-    }
-
-    if (!process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID) {
-        toast({
-            variant: "destructive",
-            title: "Configuration Error",
-            description: "Razorpay Key ID is not configured. Please contact support.",
-        });
-        return;
-    }
-
-    paymentButton.disabled = true;
-    paymentButton.innerHTML = `<span class="flex items-center justify-center"><svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Processing...</span>`;
-
-    const simulatedOrder = {
-        id: "order_" + Math.random().toString(36).substr(2, 9),
-        amount: 2900,
-        currency: "INR",
-    }
-    
-    const resetButton = () => {
-        if (paymentButton) {
-            paymentButton.disabled = false;
-            paymentButton.innerHTML = `<span class="flex items-center justify-center"><svg class="mr-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg>Upgrade to Premium</span>`;
-        }
-    };
-
-
-    const options = {
-        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
-        amount: simulatedOrder.amount,
-        currency: simulatedOrder.currency,
-        name: "HomeFit Premium",
-        description: "Yearly Subscription",
-        order_id: simulatedOrder.id,
-        handler: function (response: any) {
-            console.log("Payment successful", response);
-            updateUserSession({ plan: 'premium' });
-            toast({
-                title: "Upgrade Successful!",
-                description: "Welcome to HomeFit Premium. You now have access to all features.",
-            });
-            router.push("/ai-trainer");
-            resetButton();
-        },
-        prefill: {
-            name: user?.name || "",
-            email: user?.email || "",
-        },
-        theme: {
-            color: "#2563EB"
-        },
-        modal: {
-            ondismiss: function() {
-                toast({
-                    variant: "destructive",
-                    title: "Payment Cancelled",
-                    description: "Your payment process was cancelled.",
-                });
-                resetButton();
-            }
-        }
-    };
-    
-    try {
-        const rzp = new window.Razorpay(options);
-        rzp.on('payment.failed', function (response: any){
-            toast({
-                variant: "destructive",
-                title: "Payment Failed",
-                description: response.error.description,
-            });
-            resetButton();
-        });
-        rzp.open();
-    } catch (error) {
-        console.error("Razorpay error", error);
-        toast({
-            variant: "destructive",
-            title: "Payment Error",
-            description: "Could not open payment window. Please try again.",
-        });
-        resetButton();
-    }
-  };
-
-  const handleUpgrade = () => {
-    if (!user) {
-      router.push("/login?redirect=/subscription");
-      return;
-    }
-    handlePayment();
-  };
+  if (!user) {
+      router.push('/login?redirect=/subscription');
+      return null;
+  }
 
   return (
     <div className="container mx-auto max-w-4xl py-12">
@@ -212,24 +104,22 @@ export default function SubscriptionPage() {
                 </ul>
               </CardContent>
               <CardFooter>
-                 <Button
-                  ref={paymentButtonRef}
-                  className="w-full"
-                  onClick={isPremiumPlan ? handleUpgrade : undefined}
-                  disabled={isCurrentPlan}
-                >
-                    {isCurrentPlan ? (
-                        <>
-                            <UserCheck className="mr-2 h-4 w-4" />
-                            {plan.cta}
-                        </>
-                    ) : (
-                       <>
-                        <Sparkles className="mr-2 h-4 w-4" />
-                        Complete Payment
-                       </>
-                    )}
-                </Button>
+                 {isPremiumPlan ? (
+                    <Button className="w-full" asChild>
+                        <Link href={plan.paymentLink!} target="_blank" rel="noopener noreferrer">
+                             <Sparkles className="mr-2 h-4 w-4" />
+                            {isCurrentPlan ? "Manage Subscription" : "Upgrade to Premium"}
+                        </Link>
+                    </Button>
+                 ) : (
+                    <Button
+                      className="w-full"
+                      disabled={isCurrentPlan}
+                    >
+                        <UserCheck className="mr-2 h-4 w-4" />
+                        {plan.cta}
+                    </Button>
+                 )}
               </CardFooter>
             </Card>
            )
