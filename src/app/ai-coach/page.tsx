@@ -171,7 +171,7 @@ export default function AiCoachPage() {
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select your fitness goal" />
-                        </SelectTrigger>
+                        </Trigger>
                       </FormControl>
                       <SelectContent>
                         {goalOptions.map(option => (
