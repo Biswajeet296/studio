@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useUserSession } from "@/hooks/use-user-session";
 import { Button } from "@/components/ui/button";
@@ -58,10 +58,14 @@ export default function SubscriptionPage() {
   const { user, updateUserSession } = useUserSession();
   const router = useRouter();
   const { toast } = useToast();
-  const [isLoading, setIsLoading] = useState(false);
+  const paymentButtonRef = useRef<HTMLButtonElement>(null);
+
 
   const handlePayment = async () => {
-    setIsLoading(true);
+    if (paymentButtonRef.current) {
+        paymentButtonRef.current.disabled = true;
+        paymentButtonRef.current.innerHTML = `<span class="flex items-center justify-center"><svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>Processing...</span>`;
+    }
 
     if (typeof window.Razorpay === 'undefined') {
         toast({
@@ -69,7 +73,10 @@ export default function SubscriptionPage() {
             title: "Payment Gateway Error",
             description: "Razorpay is not available. Please check your connection or refresh the page.",
         });
-        setIsLoading(false);
+        if (paymentButtonRef.current) {
+            paymentButtonRef.current.disabled = false;
+            paymentButtonRef.current.innerHTML = `<span class="flex items-center justify-center"><svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M4 17v4m-2-2h4m11-12v4m2-2h-4m2 12v4m2-2h-4M12 3v4m-2 2h4m-2 12v4m-2-2h4"></path></svg>Complete Payment</span>`;
+        }
         return;
     }
 
@@ -79,7 +86,10 @@ export default function SubscriptionPage() {
             title: "Configuration Error",
             description: "Razorpay Key ID is not configured. Please contact support.",
         });
-        setIsLoading(false);
+        if (paymentButtonRef.current) {
+            paymentButtonRef.current.disabled = false;
+            paymentButtonRef.current.innerHTML = `<span class="flex items-center justify-center"><svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M4 17v4m-2-2h4m11-12v4m2-2h-4m2 12v4m2-2h-4M12 3v4m-2 2h4m-2 12v4m-2-2h4"></path></svg>Complete Payment</span>`;
+        }
         return;
     }
 
@@ -114,12 +124,18 @@ export default function SubscriptionPage() {
         },
         modal: {
             ondismiss: function() {
+                if (paymentButtonRef.current && !paymentButtonRef.current.disabled) return;
+                
                 toast({
                     variant: "destructive",
                     title: "Payment Cancelled",
                     description: "Your payment process was cancelled.",
                 });
-                setIsLoading(false);
+                if (paymentButtonRef.current) {
+                    paymentButtonRef.current.disabled = false;
+                    paymentButtonRef.current.innerHTML = `<span class="flex items-center justify-center"><svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M4 17v4m-2-2h4m11-12v4m2-2h-4m2 12v4m2-2h-4M12
+                    3v4m-2 2h4m-2 12v4m-2-2h4"></path></svg>Complete Payment</span>`;
+                }
             }
         }
     };
@@ -132,7 +148,10 @@ export default function SubscriptionPage() {
                 title: "Payment Failed",
                 description: response.error.description,
             });
-            setIsLoading(false);
+             if (paymentButtonRef.current) {
+                paymentButtonRef.current.disabled = false;
+                paymentButtonRef.current.innerHTML = `<span class="flex items-center justify-center"><svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M4 17v4m-2-2h4m11-12v4m2-2h-4m2 12v4m2-2h-4M12 3v4m-2 2h4m-2 12v4m-2-2h4"></path></svg>Complete Payment</span>`;
+            }
         });
         rzp.open();
     } catch (error) {
@@ -142,7 +161,10 @@ export default function SubscriptionPage() {
             title: "Payment Error",
             description: "Could not open payment window. Please try again.",
         });
-        setIsLoading(false);
+        if (paymentButtonRef.current) {
+            paymentButtonRef.current.disabled = false;
+            paymentButtonRef.current.innerHTML = `<span class="flex items-center justify-center"><svg class="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M4 17v4m-2-2h4m11-12v4m2-2h-4m2 12v4m2-2h-4M12 3v4m-2 2h4m-2 12v4m-2-2h4"></path></svg>Complete Payment</span>`;
+        }
     }
   };
 
@@ -201,9 +223,10 @@ export default function SubscriptionPage() {
               </CardContent>
               <CardFooter>
                  <Button
+                  ref={paymentButtonRef}
                   className="w-full"
                   onClick={isPremiumPlan ? handleUpgrade : undefined}
-                  disabled={isCurrentPlan || isLoading}
+                  disabled={isCurrentPlan}
                 >
                     {isCurrentPlan ? (
                         <>
@@ -212,8 +235,8 @@ export default function SubscriptionPage() {
                         </>
                     ) : (
                        <>
-                        {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
-                        {isLoading ? 'Processing...' : 'Complete Payment'}
+                        <Sparkles className="mr-2 h-4 w-4" />
+                        Complete Payment
                        </>
                     )}
                 </Button>
