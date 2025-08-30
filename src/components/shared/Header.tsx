@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { HeartPulse, User, Sparkles } from "lucide-react";
+import { HeartPulse, User } from "lucide-react";
 import { ThemeToggleButton } from "@/components/theme/ThemeToggleButton";
 import Link from "next/link";
 
@@ -41,14 +41,6 @@ export function Header() {
       </div>
 
       <div className="ml-auto flex items-center gap-2">
-        {user && user.plan === 'free' && (
-          <Button asChild>
-            <Link href="/subscription">
-              <Sparkles className="mr-2 h-4 w-4" />
-              Upgrade
-            </Link>
-          </Button>
-        )}
         <ThemeToggleButton />
         {user && (
            <DropdownMenu>

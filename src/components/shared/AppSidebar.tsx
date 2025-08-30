@@ -21,6 +21,7 @@ import {
   LogIn,
   Music,
   Bot,
+  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -86,6 +87,20 @@ export function AppSidebar() {
               </SidebarMenuButton>
             </SidebarMenuItem>
           ))}
+           {user?.plan === 'free' && (
+            <SidebarMenuItem>
+                <SidebarMenuButton
+                    as={Link}
+                    href="/subscription"
+                    isActive={isActive('/subscription')}
+                    tooltip="Upgrade"
+                    className="!bg-accent !text-accent-foreground hover:!bg-accent/90"
+                >
+                    <Sparkles />
+                    <span>Upgrade Plan</span>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
+           )}
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter className="p-2 border-t border-sidebar-border">
