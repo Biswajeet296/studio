@@ -10,6 +10,8 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import wav from 'wav';
+import {googleAI} from '@genkit-ai/googleai';
 
 const PersonalizedWorkoutSuggestionsInputSchema = z.object({
   fitnessGoals: z
@@ -31,6 +33,7 @@ const PersonalizedWorkoutSuggestionsOutputSchema = z.object({
   suggestedWorkout: z
     .string()
     .describe('A personalized workout suggestion based on the user input.'),
+  audio: z.string().describe('The personalized workout suggestion as a base64 encoded WAV audio file.'),
 });
 
 export type PersonalizedWorkoutSuggestionsOutput = z.infer<
@@ -43,10 +46,10 @@ export async function personalizedWorkoutSuggestions(
   return personalizedWorkoutSuggestionsFlow(input);
 }
 
-const prompt = ai.definePrompt({
-  name: 'personalizedWorkoutSuggestionsPrompt',
+const textPrompt = ai.definePrompt({
+  name: 'personalizedWorkoutSuggestionsTextPrompt',
   input: {schema: PersonalizedWorkoutSuggestionsInputSchema},
-  output: {schema: PersonalizedWorkoutSuggestionsOutputSchema},
+  output: {schema: z.object({suggestedWorkout: z.string()})},
   prompt: `You are a personal trainer who provides personalized workout suggestions based on the user's fitness goals, experience level, and available equipment.
 
   Fitness Goals: {{{fitnessGoals}}}
@@ -59,6 +62,33 @@ const prompt = ai.definePrompt({
   `,
 });
 
+async function toWav(
+  pcmData: Buffer,
+  channels = 1,
+  rate = 24000,
+  sampleWidth = 2
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const writer = new wav.Writer({
+      channels,
+      sampleRate: rate,
+      bitDepth: sampleWidth * 8,
+    });
+
+    let bufs = [] as any[];
+    writer.on('error', reject);
+    writer.on('data', function (d) {
+      bufs.push(d);
+    });
+    writer.on('end', function () {
+      resolve(Buffer.concat(bufs).toString('base64'));
+    });
+
+    writer.write(pcmData);
+    writer.end();
+  });
+}
+
 const personalizedWorkoutSuggestionsFlow = ai.defineFlow(
   {
     name: 'personalizedWorkoutSuggestionsFlow',
@@ -66,7 +96,36 @@ const personalizedWorkoutSuggestionsFlow = ai.defineFlow(
     outputSchema: PersonalizedWorkoutSuggestionsOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
-    return output!;
+    const {output: textOutput} = await textPrompt(input);
+    if (!textOutput) {
+      throw new Error('Failed to generate workout suggestion text.');
+    }
+
+    const {media} = await ai.generate({
+      model: googleAI.model('gemini-2.5-flash-preview-tts'),
+      config: {
+        responseModalities: ['AUDIO'],
+        speechConfig: {
+          voiceConfig: {
+            prebuiltVoiceConfig: {voiceName: 'Algenib'},
+          },
+        },
+      },
+      prompt: textOutput.suggestedWorkout,
+    });
+
+    if (!media) {
+      throw new Error('no media returned');
+    }
+    const audioBuffer = Buffer.from(
+      media.url.substring(media.url.indexOf(',') + 1),
+      'base64'
+    );
+    const wavAudio = await toWav(audioBuffer);
+
+    return {
+      suggestedWorkout: textOutput.suggestedWorkout,
+      audio: 'data:audio/wav;base64,' + wavAudio,
+    };
   }
 );

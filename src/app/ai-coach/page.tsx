@@ -42,6 +42,7 @@ type FormValues = z.infer<typeof formSchema>;
 
 export default function AiCoachPage() {
   const [suggestion, setSuggestion] = useState<string | null>(null);
+  const [audio, setAudio] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -57,12 +58,14 @@ export default function AiCoachPage() {
   const onSubmit: SubmitHandler<FormValues> = async (data) => {
     setIsLoading(true);
     setSuggestion(null);
+    setAudio(null);
     setError(null);
     const result = await getWorkoutSuggestion(data);
     setIsLoading(false);
 
     if (result.success) {
       setSuggestion(result.suggestion);
+      setAudio(result.audio);
     } else {
       setError(result.error);
     }
@@ -163,7 +166,13 @@ export default function AiCoachPage() {
           <CardHeader>
             <CardTitle className="font-headline text-2xl">Your Personalized Workout</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-4">
+            {audio && (
+              <audio controls autoPlay className="w-full">
+                <source src={audio} type="audio/wav" />
+                Your browser does not support the audio element.
+              </audio>
+            )}
             <p className="text-lg leading-relaxed">{suggestion}</p>
           </CardContent>
         </Card>
