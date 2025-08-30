@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { format, subDays, startOfWeek } from 'date-fns';
-import { Loader2, User, Mail, Calendar, Weight, Ruler, BarChart2, CheckCircle, Dumbbell, Edit, Save } from 'lucide-react';
+import { Loader2, User, Mail, Calendar, Weight, Ruler, BarChart2, CheckCircle, Dumbbell, Edit, Save, LogOut } from 'lucide-react';
 import Link from 'next/link';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -20,7 +20,7 @@ type WeeklyProgress = {
 };
 
 export default function ProfilePage() {
-  const { user, loading, updateUserSession } = useUserSession();
+  const { user, loading, updateUserSession, logout } = useUserSession();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -131,6 +131,10 @@ export default function ProfilePage() {
       }
   };
 
+  const handleLogout = () => {
+    logout();
+    router.push('/login');
+  };
 
   if (loading || !user) {
     return (
@@ -260,6 +264,9 @@ export default function ProfilePage() {
               </Button>
               <Button asChild variant="outline" className="w-full sm:w-auto">
                   <Link href="/progress"><BarChart2 className="mr-2 h-4 w-4" />View Full Progress</Link>
+              </Button>
+              <Button variant="destructive" onClick={handleLogout} className="w-full sm:w-auto">
+                  <LogOut className="mr-2 h-4 w-4" />Logout
               </Button>
           </CardContent>
       </Card>
