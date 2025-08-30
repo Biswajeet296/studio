@@ -37,10 +37,10 @@ export function useUserSession() {
     try {
       localStorage.setItem(USER_SESSION_KEY, JSON.stringify(userData));
       setUser(userData);
-      return { success: true, isAdmin };
+      return { success: true, user: userData };
     } catch (error) {
         console.error('Failed to save user session to localStorage', error);
-        return { success: false, isAdmin: false };
+        return { success: false, user: null };
     }
   }, []);
 

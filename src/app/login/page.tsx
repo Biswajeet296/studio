@@ -33,7 +33,7 @@ export default function LoginPage() {
   const [isSignUpFlow, setIsSignUpFlow] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showGenderDialog, setShowGenderDialog] = useState(false);
-  const { login, updateUserSession, user, loading } = useUserSession();
+  const { login, updateUserSession, user, loading, isAdmin } = useUserSession();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -44,20 +44,21 @@ export default function LoginPage() {
   }, [user, loading, router]);
 
 
-  const handleSuccessfulLogin = (isSignUp: boolean) => {
+  const handleSuccessfulLogin = (isSignUp: boolean, loggedInUser: User) => {
     toast({
       title: isSignUp ? "Account Created" : "Login Successful",
-      description: `Welcome, ${name || email}!`,
+      description: `Welcome, ${loggedInUser.name || loggedInUser.email}!`,
     });
     
     setIsSignUpFlow(isSignUp);
 
-    const currentUser = JSON.parse(localStorage.getItem('homefit_user_session') || '{}');
-    if (currentUser.gender) {
-        if (isSignUp) {
-            router.push("/subscription");
+    if (loggedInUser.gender) {
+        if (loggedInUser.isAdmin) {
+             router.replace("/admin");
+        } else if (isSignUp) {
+            router.replace("/subscription");
         } else {
-            router.push(currentUser.isAdmin ? "/admin" : "/");
+            router.replace("/");
         }
     } else {
        setShowGenderDialog(true);
@@ -84,15 +85,15 @@ export default function LoginPage() {
                 console.error("Failed to update all users list in localStorage", error);
             }
         }
-        router.push("/subscription");
+        router.replace("/subscription");
     } else if (updatedUser) {
        if (updatedUser.isAdmin) {
-         router.push("/admin");
+         router.replace("/admin");
        } else {
-         router.push("/");
+         router.replace("/");
        }
     } else {
-      router.push("/"); // Fallback
+      router.replace("/"); // Fallback
     }
   };
 
@@ -112,8 +113,8 @@ export default function LoginPage() {
       
       const result = login(email, userDetails);
       setIsLoading(false);
-      if (result.success) {
-        handleSuccessfulLogin(isSignUp);
+      if (result.success && result.user) {
+        handleSuccessfulLogin(isSignUp, result.user);
       } else {
         toast({
           variant: "destructive",

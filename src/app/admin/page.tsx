@@ -33,35 +33,36 @@ const mockStats = {
 };
 
 export default function AdminPage() {
-  const { isAdmin, loading } = useUserSession();
+  const { user, isAdmin, loading } = useUserSession();
   const router = useRouter();
   const { toast } = useToast();
 
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [allUsers, setAllUsers] = useState<User[]>([]);
-  const [isClient, setIsClient] = useState(false);
   const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   
   useEffect(() => {
-    setIsClient(true);
-    try {
-        const storedExercises = localStorage.getItem('exercises');
-        if (storedExercises) {
-            setExercises(JSON.parse(storedExercises));
-        } else {
+    // This effect runs only on the client
+    if (isAdmin) {
+        try {
+            const storedExercises = localStorage.getItem('exercises');
+            if (storedExercises) {
+                setExercises(JSON.parse(storedExercises));
+            } else {
+                setExercises(defaultExercises);
+            }
+
+            const storedUsers = localStorage.getItem('homefit_users');
+            if (storedUsers) {
+                setAllUsers(JSON.parse(storedUsers));
+            }
+        } catch (error) {
+            console.error("Failed to parse data from localStorage", error);
             setExercises(defaultExercises);
         }
-
-        const storedUsers = localStorage.getItem('homefit_users');
-        if (storedUsers) {
-            setAllUsers(JSON.parse(storedUsers));
-        }
-    } catch (error) {
-        console.error("Failed to parse data from localStorage", error);
-        setExercises(defaultExercises);
     }
-  }, []);
+  }, [isAdmin]);
   
   const handleEditClick = (exercise: Exercise) => {
     setSelectedExercise(exercise);
@@ -83,12 +84,13 @@ export default function AdminPage() {
     setIsEditDialogOpen(false);
   };
 
-
-  if (loading || !isClient) {
+  // The main layout handles the generic loading state.
+  // We only need to handle the case where the user is not an admin.
+  if (loading) {
     return (
-      <div className="flex justify-center items-center h-full">
-        <Loader2 className="h-16 w-16 animate-spin text-primary" />
-      </div>
+        <div className="flex justify-center items-center h-full">
+            <Loader2 className="h-16 w-16 animate-spin text-primary" />
+        </div>
     );
   }
 
@@ -103,6 +105,7 @@ export default function AdminPage() {
     )
   }
 
+  // Render admin content if the user is an admin
   return (
     <>
     <div className="flex flex-col gap-6">
