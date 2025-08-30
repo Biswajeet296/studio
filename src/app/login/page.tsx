@@ -28,11 +28,16 @@ const manageAllUsers = (userToAdd: User) => {
         const allUsersStr = localStorage.getItem(ALL_USERS_KEY);
         const allUsers: User[] = allUsersStr ? JSON.parse(allUsersStr) : [];
         
-        // Add user if they don't already exist
-        if (!allUsers.find(u => u.email === userToAdd.email)) {
+        const userIndex = allUsers.findIndex(u => u.email === userToAdd.email);
+
+        if (userIndex > -1) {
+            // Update existing user
+            allUsers[userIndex] = { ...allUsers[userIndex], ...userToAdd };
+        } else {
+             // Add new user
             allUsers.push(userToAdd);
-            localStorage.setItem(ALL_USERS_KEY, JSON.stringify(allUsers));
         }
+        localStorage.setItem(ALL_USERS_KEY, JSON.stringify(allUsers));
     } catch (error) {
         console.error("Failed to update all users list in localStorage", error);
     }
@@ -69,7 +74,6 @@ export default function LoginPage() {
     setIsSignUpFlow(isSignUp);
 
     // If it's a new signup, add them to the master list immediately.
-    // For existing users, this ensures their data is in the master list if they were somehow missed.
     if (isSignUp) {
         manageAllUsers(loggedInUser);
     }

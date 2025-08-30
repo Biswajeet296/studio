@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { HeartPulse, User, RefreshCw, UtensilsCrossed, Flame } from "lucide-react";
 import { ThemeToggleButton } from "@/components/theme/ThemeToggleButton";
 import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
 
 export function Header() {
     const { user } = useUserSession();
@@ -34,9 +35,12 @@ export function Header() {
                     <span className="sr-only">Calculator</span>
                 </Link>
             </Button>
-            <Button variant="outline" size="icon" asChild>
+            <Button variant="outline" size="icon" asChild className="relative">
                 <Link href="/progress">
                     <Flame className="h-5 w-5" />
+                    {user?.streak && user.streak > 0 && (
+                        <Badge variant="destructive" className="absolute -top-1 -right-2 h-5 w-5 justify-center p-0">{user.streak}</Badge>
+                    )}
                     <span className="sr-only">Streak</span>
                 </Link>
             </Button>

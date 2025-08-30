@@ -3,6 +3,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import type { User } from '@/lib/types';
+import { format, subDays, isSameDay, parseISO } from 'date-fns';
 
 const USER_SESSION_KEY = 'homefit_user_session';
 const ADMIN_EMAIL = 'bablubehera67@gmail.com';
@@ -27,16 +28,51 @@ export function useUserSession() {
 
   const login = useCallback((email: string, details?: Partial<User>) => {
     const isAdmin = email.toLowerCase() === ADMIN_EMAIL;
+    const today = new Date();
+    const todayStr = format(today, 'yyyy-MM-dd');
+    
+    // Check existing user data to calculate streak
+    const allUsersStr = localStorage.getItem('homefit_users');
+    const allUsers: User[] = allUsersStr ? JSON.parse(allUsersStr) : [];
+    const existingUser = allUsers.find(u => u.email === email);
+
+    let streak = 1;
+    if (existingUser?.lastLogin) {
+      const lastLoginDate = parseISO(existingUser.lastLogin);
+      const yesterday = subDays(today, 1);
+      
+      if (isSameDay(lastLoginDate, today)) {
+        streak = existingUser.streak || 1; // Already logged in today, streak doesn't change
+      } else if (isSameDay(lastLoginDate, yesterday)) {
+        streak = (existingUser.streak || 0) + 1; // Logged in yesterday, increment streak
+      } else {
+        streak = 1; // Missed a day, reset streak
+      }
+    }
+
     const userData: User = { 
         email, 
         isAdmin, 
         plan: 'free', 
         equipment: ['bodyweight'],
-        ...details
+        ...details,
+        streak,
+        lastLogin: todayStr,
     };
     try {
       localStorage.setItem(USER_SESSION_KEY, JSON.stringify(userData));
       setUser(userData);
+
+      // Also update the master user list
+      const userIndex = allUsers.findIndex(u => u.email === email);
+      if (userIndex > -1) {
+          allUsers[userIndex] = { ...allUsers[userIndex], ...userData };
+      } else if (details?.name) { // Only add new users if it's a signup (details are present)
+          allUsers.push(userData);
+      }
+      localStorage.setItem('homefit_users', JSON.stringify(allUsers));
+
+
       return { success: true, user: userData };
     } catch (error) {
         console.error('Failed to save user session to localStorage', error);
@@ -62,6 +98,16 @@ export function useUserSession() {
     try {
       localStorage.setItem(USER_SESSION_KEY, JSON.stringify(updatedUser));
       setUser(updatedUser);
+      
+      // Also update master list
+      const allUsersStr = localStorage.getItem('homefit_users');
+      const allUsers: User[] = allUsersStr ? JSON.parse(allUsersStr) : [];
+      const userIndex = allUsers.findIndex(u => u.email === updatedUser.email);
+       if (userIndex > -1) {
+          allUsers[userIndex] = { ...allUsers[userIndex], ...updatedUser };
+          localStorage.setItem('homefit_users', JSON.stringify(allUsers));
+      }
+
       return updatedUser;
     } catch (error) {
       console.error('Failed to update user session in localStorage', error);

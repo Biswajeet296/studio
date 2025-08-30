@@ -28,4 +28,6 @@ export type User = {
   plan: 'free' | 'premium';
   equipment: string[];
   avatarUrl?: string;
+  streak?: number;
+  lastLogin?: string; // YYYY-MM-DD
 };
