@@ -7,7 +7,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useUserSession } from "@/hooks/use-user-session";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -17,7 +16,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Loader2, Sparkles, Bot, AlertCircle, Lock, Dumbbell } from "lucide-react";
+import { Loader2, Sparkles, Bot, AlertCircle, Dumbbell } from "lucide-react";
 import { generateWorkoutPlan, type AITrainerOutput } from "@/ai/flows/ai-trainer-flow";
 
 const equipmentList = [
@@ -83,35 +82,6 @@ export default function AITrainerPage() {
   if (!user) {
     router.replace("/login");
     return null;
-  }
-  
-  if (user.plan !== 'premium') {
-    return (
-      <div className="flex justify-center items-center h-full">
-        <Card className="max-w-md mx-auto text-center">
-          <CardHeader>
-            <div className="mx-auto bg-primary/10 text-primary p-3 rounded-full mb-4 w-fit">
-              <Lock className="h-8 w-8" />
-            </div>
-            <CardTitle className="font-headline text-2xl">Upgrade to Access AI Trainer</CardTitle>
-            <CardDescription>
-              This powerful feature is available exclusively for our premium members.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <p>Get personalized workout plans tailored to your goals and equipment by upgrading your plan.</p>
-          </CardContent>
-          <CardFooter>
-            <Button className="w-full" asChild>
-              <Link href="/subscription">
-                <Sparkles className="mr-2 h-4 w-4" />
-                Upgrade Now
-              </Link>
-            </Button>
-          </CardFooter>
-        </Card>
-      </div>
-    );
   }
 
   return (

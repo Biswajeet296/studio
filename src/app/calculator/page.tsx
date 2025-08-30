@@ -31,11 +31,10 @@ import {
 } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Input } from "@/components/ui/input";
-import { Calculator, Flame, UtensilsCrossed, Loader2, Sparkles, AlertCircle, Camera, X, Lock } from "lucide-react";
+import { Calculator, Flame, UtensilsCrossed, Loader2, Sparkles, AlertCircle, Camera, X } from "lucide-react";
 import { useUserSession } from "@/hooks/use-user-session";
 import { getFoodCalories, type FoodCalorieOutput } from "@/ai/flows/food-calorie-flow";
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 const formSchema = z.object({
@@ -172,36 +171,6 @@ export default function CalculatorPage() {
   if (!user) {
     return null; // Redirect is handled by the useEffect hook
   }
-  
-  if (user.plan !== 'premium') {
-    return (
-        <div className="flex justify-center items-center h-full">
-            <Card className="max-w-md mx-auto text-center">
-                <CardHeader>
-                    <div className="mx-auto bg-primary/10 text-primary p-3 rounded-full mb-4 w-fit">
-                        <Lock className="h-8 w-8" />
-                    </div>
-                    <CardTitle className="font-headline text-2xl">Upgrade to Premium</CardTitle>
-                    <CardDescription>
-                        You need a premium subscription to access the Calorie Calculator and Food Lookup features.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <p>Unlock powerful tools to track your nutrition and reach your fitness goals faster with HomeFit Premium.</p>
-                </CardContent>
-                <CardFooter>
-                    <Button className="w-full" asChild>
-                        <Link href="/subscription">
-                            <Sparkles className="mr-2 h-4 w-4" />
-                            Upgrade Now
-                        </Link>
-                    </Button>
-                </CardFooter>
-            </Card>
-        </div>
-    );
-  }
-
 
   return (
     <div className="container mx-auto max-w-2xl space-y-8">
