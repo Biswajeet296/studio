@@ -6,7 +6,6 @@ export type User = {
   email: string;
   isAdmin: boolean;
   gender?: 'boy' | 'girl';
-  plan?: 'basic' | 'premium';
 };
 
 const USER_SESSION_KEY = 'homefit_user_session';
@@ -32,7 +31,7 @@ export function useUserSession() {
 
   const login = useCallback((email: string) => {
     const isAdmin = email === ADMIN_EMAIL;
-    const userData: User = { email, isAdmin, plan: 'basic' }; // Default to basic plan on login
+    const userData: User = { email, isAdmin };
     try {
       localStorage.setItem(USER_SESSION_KEY, JSON.stringify(userData));
       setUser(userData);
@@ -55,7 +54,7 @@ export function useUserSession() {
   const updateUserSession = useCallback((data: Partial<User>) => {
     if (!user && !(data.email)) return null;
 
-    const currentUser = user || { email: data.email!, isAdmin: data.email === ADMIN_EMAIL, plan: 'basic' };
+    const currentUser = user || { email: data.email!, isAdmin: data.email === ADMIN_EMAIL };
 
     const updatedUser: User = { ...currentUser, ...data };
     try {
