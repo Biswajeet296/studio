@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUserSession } from "@/hooks/use-user-session";
 import { Button } from "@/components/ui/button";
@@ -104,7 +104,6 @@ export default function SubscriptionPage() {
                 description: "Welcome to HomeFit Premium. You now have access to all features.",
             });
             router.push("/ai-trainer");
-            setIsLoading(false);
         },
         prefill: {
             name: user?.name || "",
@@ -124,28 +123,34 @@ export default function SubscriptionPage() {
             }
         }
     };
-
-    const rzp = new window.Razorpay(options);
-    rzp.on('payment.failed', function (response: any){
+    
+    try {
+        const rzp = new window.Razorpay(options);
+        rzp.on('payment.failed', function (response: any){
+            toast({
+                variant: "destructive",
+                title: "Payment Failed",
+                description: response.error.description,
+            });
+            setIsLoading(false);
+        });
+        rzp.open();
+    } catch (error) {
+        console.error("Razorpay error", error);
         toast({
             variant: "destructive",
-            title: "Payment Failed",
-            description: response.error.description,
+            title: "Payment Error",
+            description: "Could not open payment window. Please try again.",
         });
         setIsLoading(false);
-    });
-
-    rzp.open();
+    }
   };
 
   const handleUpgrade = () => {
-    if (isLoading) return;
-    
     if (!user) {
       router.push("/login?redirect=/subscription");
       return;
     }
-    
     handlePayment();
   };
 
