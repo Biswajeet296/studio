@@ -52,8 +52,18 @@ const allowedDomains = [
   "@mac.com",
 ];
 
-const validateEmailDomain = (email: string) => {
-    return allowedDomains.some(domain => email.endsWith(domain));
+// Regex to validate the general email format
+const emailFormatRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+const validateEmail = (email: string): { isValid: boolean; message: string } => {
+    if (!emailFormatRegex.test(email)) {
+        return { isValid: false, message: "Please enter a valid email address format." };
+    }
+    const isDomainAllowed = allowedDomains.some(domain => email.endsWith(domain));
+    if (!isDomainAllowed) {
+        return { isValid: false, message: "Please use an official email provider (Google, Apple, Microsoft)." };
+    }
+    return { isValid: true, message: "" };
 }
 
 export default function LoginPage() {
@@ -121,11 +131,12 @@ export default function LoginPage() {
     e.preventDefault();
     setIsLoading(true);
 
-    if (!validateEmailDomain(email)) {
+    const emailValidation = validateEmail(email);
+    if (!emailValidation.isValid) {
         toast({
             variant: "destructive",
             title: "Invalid Email",
-            description: "Please use an official email provider (Google, Apple, Microsoft).",
+            description: emailValidation.message,
         });
         setIsLoading(false);
         return;
