@@ -105,35 +105,8 @@ const personalizedWorkoutSuggestionsFlow = ai.defineFlow(
     outputSchema: PersonalizedWorkoutSuggestionsOutputSchema,
   },
   async input => {
-    // Run text and audio generation in parallel
-    const [textResult, audioResult] = await Promise.all([
-      textPrompt(input),
-      (async () => {
-        // We generate a simpler prompt for audio to speed things up, then replace it.
-        const simplePrompt = `Generate a workout for a ${input.gender} who is a ${input.experienceLevel} with ${input.availableEquipment} and wants to achieve ${input.fitnessGoals}.`;
-        const { media } = await ai.generate({
-            model: googleAI.model('gemini-2.5-flash-preview-tts'),
-            config: {
-                responseModalities: ['AUDIO'],
-                speechConfig: {
-                voiceConfig: {
-                    prebuiltVoiceConfig: { voiceName: 'Algenib' },
-                },
-                },
-            },
-            prompt: simplePrompt,
-        });
-
-        if (!media) {
-            throw new Error('no media returned');
-        }
-        const audioBuffer = Buffer.from(
-            media.url.substring(media.url.indexOf(',') + 1),
-            'base64'
-        );
-        return toWav(audioBuffer);
-      })(),
-    ]);
+    // Generate the text first
+    const textResult = await textPrompt(input);
 
     const suggestedWorkout = textResult.output?.suggestedWorkout ?? '';
     const dietPlan = textResult.output?.dietPlan ?? '';
@@ -142,10 +115,35 @@ const personalizedWorkoutSuggestionsFlow = ai.defineFlow(
        throw new Error('Failed to generate workout suggestion text.');
     }
     
+    // Now generate the audio from the generated text
+    const fullTextForAudio = `${suggestedWorkout}\n\nHere is your diet plan: ${dietPlan}`;
+
+    const { media } = await ai.generate({
+        model: googleAI.model('gemini-2.5-flash-preview-tts'),
+        config: {
+            responseModalities: ['AUDIO'],
+            speechConfig: {
+            voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: 'Algenib' },
+            },
+            },
+        },
+        prompt: fullTextForAudio,
+    });
+
+    if (!media) {
+        throw new Error('no media returned');
+    }
+    const audioBuffer = Buffer.from(
+        media.url.substring(media.url.indexOf(',') + 1),
+        'base64'
+    );
+    const audioWav = await toWav(audioBuffer);
+    
     return {
-      suggestedWorkout, // Return markdown directly
+      suggestedWorkout,
       dietPlan,
-      audio: 'data:audio/wav;base64,' + audioResult,
+      audio: 'data:audio/wav;base64,' + audioWav,
     };
   }
 );
