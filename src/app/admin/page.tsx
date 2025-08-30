@@ -1,10 +1,11 @@
 
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUserSession } from "@/hooks/use-user-session";
-import { exercises } from "@/lib/data";
+import type { Exercise } from "@/lib/types";
+import { exercises as defaultExercises } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -23,6 +24,9 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Pencil, Trash2, PlusCircle, Loader2, ShieldAlert, Users, Activity } from "lucide-react";
+import { EditExerciseDialog } from "@/components/admin/EditExerciseDialog";
+import { useToast } from "@/hooks/use-toast";
+
 
 // Mock data - replace with actual data fetching later
 const mockStats = {
@@ -34,14 +38,56 @@ const mockStats = {
 export default function AdminPage() {
   const { isAdmin, loading } = useUserSession();
   const router = useRouter();
+  const { toast } = useToast();
+
+  const [exercises, setExercises] = useState<Exercise[]>([]);
+  const [isMounted, setIsMounted] = useState(false);
+  const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(null);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  
+  useEffect(() => {
+    setIsMounted(true);
+    try {
+        const storedExercises = localStorage.getItem('exercises');
+        if (storedExercises) {
+            setExercises(JSON.parse(storedExercises));
+        } else {
+            setExercises(defaultExercises);
+        }
+    } catch (error) {
+        console.error("Failed to parse exercises from localStorage", error);
+        setExercises(defaultExercises);
+    }
+  }, []);
 
   useEffect(() => {
     if (!loading && !isAdmin) {
       router.replace("/login");
     }
   }, [isAdmin, loading, router]);
+  
+  const handleEditClick = (exercise: Exercise) => {
+    setSelectedExercise(exercise);
+    setIsEditDialogOpen(true);
+  };
+  
+  const handleSaveChanges = (updatedExercise: Exercise) => {
+    setExercises(prev => {
+        const newExercises = prev.map(ex => ex.name === updatedExercise.name ? updatedExercise : ex);
+        try {
+            localStorage.setItem('exercises', JSON.stringify(newExercises));
+            toast({ title: "Success", description: "Exercise updated successfully." });
+        } catch (error) {
+            console.error("Failed to save exercises to localStorage", error);
+            toast({ variant: "destructive", title: "Error", description: "Could not save changes." });
+        }
+        return newExercises;
+    });
+    setIsEditDialogOpen(false);
+  };
 
-  if (loading) {
+
+  if (!isMounted || loading) {
     return (
       <div className="flex justify-center items-center h-full">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />
@@ -61,6 +107,7 @@ export default function AdminPage() {
   }
 
   return (
+    <>
     <div className="flex flex-col gap-6">
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-2">
             <Card>
@@ -112,7 +159,7 @@ export default function AdminPage() {
                         <Badge variant="outline">{exercise.category}</Badge>
                         </TableCell>
                         <TableCell className="text-right">
-                        <Button variant="ghost" size="icon" className="mr-2">
+                        <Button variant="ghost" size="icon" className="mr-2" onClick={() => handleEditClick(exercise)}>
                             <Pencil className="h-4 w-4" />
                             <span className="sr-only">Edit</span>
                         </Button>
@@ -132,5 +179,14 @@ export default function AdminPage() {
             </CardContent>
         </Card>
     </div>
+    {selectedExercise && (
+        <EditExerciseDialog
+          isOpen={isEditDialogOpen}
+          onOpenChange={setIsEditDialogOpen}
+          exercise={selectedExercise}
+          onSave={handleSaveChanges}
+        />
+    )}
+    </>
   );
 }
