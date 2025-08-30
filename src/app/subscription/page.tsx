@@ -97,7 +97,6 @@ export default function SubscriptionPage() {
                 description: "Welcome to HomeFit Premium. You now have access to all features.",
             });
             router.push("/ai-trainer");
-            setIsLoading(false);
         },
         prefill: {
             name: user?.name || "",
@@ -190,7 +189,7 @@ export default function SubscriptionPage() {
                 <Button
                   className="w-full"
                   onClick={isPremiumPlan ? handleUpgrade : undefined}
-                  disabled={isCurrentPlan || (isPremiumPlan && isLoading)}
+                  disabled={isCurrentPlan || isLoading}
                 >
                     {isCurrentPlan ? (
                         <>
