@@ -3,9 +3,10 @@
 
 import { useState, useEffect, useCallback } from 'react';
 
-type User = {
+export type User = {
   email: string;
   isAdmin: boolean;
+  gender?: 'boy' | 'girl';
 };
 
 const USER_SESSION_KEY = 'homefit_user_session';
@@ -31,7 +32,7 @@ export function useUserSession() {
 
   const login = useCallback((email: string) => {
     const isAdmin = email === ADMIN_EMAIL;
-    const userData = { email, isAdmin };
+    const userData: User = { email, isAdmin };
     try {
       localStorage.setItem(USER_SESSION_KEY, JSON.stringify(userData));
       setUser(userData);
@@ -51,5 +52,19 @@ export function useUserSession() {
     }
   }, []);
 
-  return { user, login, logout, loading, isAdmin: user?.isAdmin ?? false };
+  const updateUserSession = useCallback((data: Partial<User>) => {
+    if (!user) return null;
+
+    const updatedUser: User = { ...user, ...data };
+    try {
+      localStorage.setItem(USER_SESSION_KEY, JSON.stringify(updatedUser));
+      setUser(updatedUser);
+      return updatedUser;
+    } catch (error) {
+      console.error('Failed to update user session in localStorage', error);
+      return null;
+    }
+  }, [user]);
+
+  return { user, login, logout, updateUserSession, loading, isAdmin: user?.isAdmin ?? false };
 }
