@@ -5,10 +5,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import {
-  getPersonalizedWorkout,
-  PersonalizedWorkoutInput,
-} from "@/ai/flows/get-personalized-workout";
+import { getPersonalizedWorkout } from "@/ai/flows/get-personalized-workout";
+import { PersonalizedWorkoutInput } from "@/ai/schemas/personalized-workout-schemas";
 import { Button } from "@/components/ui/button";
 import {
   Card,
