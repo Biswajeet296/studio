@@ -9,11 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { format, subDays, startOfWeek } from 'date-fns';
-import { Loader2, User, Mail, Calendar, Weight, Ruler, BarChart2, CheckCircle, Dumbbell, Sparkles, MessageSquare, Send } from 'lucide-react';
+import { Loader2, User, Mail, Calendar, Weight, Ruler, BarChart2, CheckCircle, Dumbbell } from 'lucide-react';
 import Link from 'next/link';
-import { Textarea } from '@/components/ui/textarea';
-import { getSupportResponse } from '@/ai/flows/support-flow';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 type WeeklyProgress = {
   [date: string]: number;
@@ -24,11 +21,6 @@ export default function ProfilePage() {
   const router = useRouter();
   const [completedExercisesCount, setCompletedExercisesCount] = useState(0);
   const [weeklyProgress, setWeeklyProgress] = useState<WeeklyProgress>({});
-  
-  const [supportQuery, setSupportQuery] = useState("");
-  const [supportResponse, setSupportResponse] = useState("");
-  const [isAiLoading, setIsAiLoading] = useState(false);
-  const [aiError, setAiError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -68,22 +60,6 @@ export default function ProfilePage() {
   const activeDays = useMemo(() => {
       return Object.values(weeklyProgress).filter(count => count > 0).length;
   }, [weeklyProgress]);
-  
-  const handleSupportSubmit = async () => {
-    if (!supportQuery) return;
-    setIsAiLoading(true);
-    setAiError(null);
-    setSupportResponse("");
-    try {
-        const response = await getSupportResponse(supportQuery);
-        setSupportResponse(response);
-    } catch(e) {
-        console.error(e);
-        setAiError("Sorry, I couldn't get a response. Please try again later.");
-    } finally {
-        setIsAiLoading(false);
-    }
-  }
 
 
   if (loading || !user) {
@@ -169,55 +145,6 @@ export default function ProfilePage() {
                 </BarChart>
             </ResponsiveContainer>
         </CardContent>
-      </Card>
-      
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-headline flex items-center gap-2">
-            <MessageSquare className="w-6 h-6 text-primary" />
-            AI Customer Support
-          </CardTitle>
-          <CardDescription>
-            Have a question about HomeFit? Ask our AI assistant!
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Textarea
-              placeholder="e.g., How do I track my progress?"
-              value={supportQuery}
-              onChange={(e) => setSupportQuery(e.target.value)}
-              disabled={isAiLoading}
-            />
-          </div>
-          {(isAiLoading || supportResponse || aiError) && (
-            <div className="p-4 border rounded-md bg-muted/50 min-h-[80px]">
-              {isAiLoading && <div className="flex items-center gap-2 text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" /> Thinking...</div>}
-              {aiError && (
-                 <Alert variant="destructive">
-                    <AlertTitle>Error</AlertTitle>
-                    <AlertDescription>{aiError}</AlertDescription>
-                </Alert>
-              )}
-              {supportResponse && <p className="whitespace-pre-wrap">{supportResponse}</p>}
-            </div>
-          )}
-        </CardContent>
-        <CardFooter>
-          <Button onClick={handleSupportSubmit} disabled={isAiLoading || !supportQuery}>
-            {isAiLoading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Please wait
-              </>
-            ) : (
-               <>
-                <Send className="mr-2 h-4 w-4" />
-                Ask Question
-               </>
-            )}
-          </Button>
-        </CardFooter>
       </Card>
       
       <Card>
