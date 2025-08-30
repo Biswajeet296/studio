@@ -13,7 +13,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { HeartPulse, User } from "lucide-react";
+import { HeartPulse, User, RefreshCw } from "lucide-react";
 import { ThemeToggleButton } from "@/components/theme/ThemeToggleButton";
 import Link from "next/link";
 
@@ -24,6 +24,10 @@ export function Header() {
       if (gender === 'boy' || gender === 'girl') {
         updateUserSession({ gender });
       }
+    }
+    
+    const handleRefresh = () => {
+      window.location.reload();
     }
 
   return (
@@ -60,6 +64,10 @@ export function Header() {
             </DropdownMenuContent>
           </DropdownMenu>
         )}
+        <Button variant="outline" size="icon" onClick={handleRefresh}>
+            <RefreshCw className="h-5 w-5" />
+            <span className="sr-only">Refresh Page</span>
+        </Button>
       </div>
     </header>
   );
