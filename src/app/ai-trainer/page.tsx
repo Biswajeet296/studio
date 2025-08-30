@@ -142,7 +142,7 @@ export default function AiTrainerPage() {
     setError(null);
     setWorkout(null);
     try {
-      updateUserSession({ equipment: values.equipment });
+      updateUserSession({ gender: values.gender, equipment: values.equipment });
       const result = await generateWorkout(values);
       setWorkout(result);
     } catch (e) {
