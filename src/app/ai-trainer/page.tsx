@@ -122,10 +122,12 @@ export default function AiTrainerPage() {
   }
 
   if (!user) {
-    return null; // Redirect is handled by useEffect
+    return null; // Redirect is handled by the useEffect hook
   }
-  
-  if (user.plan === 'free' && !isAdmin) {
+
+  const hasAccess = user.plan === 'premium' || isAdmin;
+
+  if (!hasAccess) {
     return (
         <Card className="max-w-md mx-auto text-center">
             <CardHeader>
@@ -151,7 +153,7 @@ export default function AiTrainerPage() {
         </Card>
     );
   }
-
+  
   return (
     <div className="container mx-auto max-w-2xl">
       <Card>
