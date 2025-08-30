@@ -24,7 +24,6 @@ const plans = [
       "Access to all workouts",
       "Progress tracking",
       "Music integration",
-      "Personalized AI Trainer"
     ],
     cta: "Select Basic Plan",
     planId: "basic",
@@ -33,9 +32,10 @@ const plans = [
     name: "Premium",
     price: "₹29",
     period: "/ year",
-    description: "Support the app with a premium subscription.",
+    description: "Unlock all features and support the app.",
     features: [
       "All features from Basic",
+      "Personalized AI Trainer",
       "Advanced progress analytics",
       "Priority support",
     ],
@@ -46,10 +46,11 @@ const plans = [
 ];
 
 export default function SubscriptionPage() {
-  const { user, updateUserSession } = useUserSession();
+  const { user, updateUserSession, isAdmin } = useUserSession();
   const router = useRouter();
 
   const handleSelectPlan = (planId: "basic" | "premium") => {
+    if (isAdmin) return; // Admins shouldn't change plans this way
     updateUserSession({ plan: planId });
     router.push("/ai-trainer");
   };
@@ -91,9 +92,9 @@ export default function SubscriptionPage() {
                 onClick={() => handleSelectPlan(plan.planId as "basic" | "premium")}
                 className="w-full"
                 variant={plan.isPremium ? "default" : "outline"}
-                disabled={user?.plan === plan.planId}
+                disabled={user?.plan === plan.planId || isAdmin}
               >
-                {user?.plan === plan.planId ? "Current Plan" : plan.cta}
+                {isAdmin ? "Admin Access" : user?.plan === plan.planId ? "Current Plan" : plan.cta}
               </Button>
             </CardFooter>
           </Card>
