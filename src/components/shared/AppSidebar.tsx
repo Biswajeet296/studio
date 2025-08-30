@@ -21,6 +21,7 @@ import {
   LogIn,
   Music,
   Bot,
+  Rocket,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -87,6 +88,20 @@ export function AppSidebar() {
             </SidebarMenuItem>
           ))}
         </SidebarMenu>
+         {!loading && user && user.plan === 'basic' && !isAdmin && (
+            <div className="p-4">
+                 <div className="p-4 rounded-lg bg-accent/20 border border-accent/50">
+                    <div className="flex items-center gap-2 mb-2">
+                        <Rocket className="w-5 h-5 text-accent" />
+                        <h3 className="font-headline text-lg text-accent">Go Premium</h3>
+                    </div>
+                    <p className="text-sm text-accent/80 mb-4">Unlock the AI Trainer and get personalized workout plans!</p>
+                    <Button asChild size="sm" className="w-full">
+                        <Link href="/subscription">Upgrade</Link>
+                    </Button>
+                </div>
+            </div>
+        )}
       </SidebarContent>
       <SidebarFooter className="p-2 border-t border-sidebar-border">
          {loading ? null : user ? (

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -36,6 +35,8 @@ import { useToast } from "@/hooks/use-toast";
 import { Bot, Loader2 } from "lucide-react";
 import { useUserSession } from "@/hooks/use-user-session";
 import Link from "next/link";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Rocket } from "lucide-react";
 
 export default function AiTrainerPage() {
   const { user, loading: userLoading } = useUserSession();
@@ -92,6 +93,24 @@ export default function AiTrainerPage() {
       </div>
     )
   }
+  
+  if (user.plan === 'basic') {
+      return (
+         <div className="flex flex-col items-center justify-center h-full text-center">
+            <Alert className="max-w-md">
+                <Rocket className="h-4 w-4" />
+                <AlertTitle className="font-headline">Upgrade to Premium!</AlertTitle>
+                <AlertDescription className="flex flex-col items-center gap-4">
+                    <p>The AI Trainer is a premium feature. Upgrade your plan to get personalized workouts and diet suggestions.</p>
+                    <Button asChild>
+                        <Link href="/subscription">Upgrade Now</Link>
+                    </Button>
+                </AlertDescription>
+            </Alert>
+        </div>
+      )
+  }
+
 
   return (
     <div className="container mx-auto max-w-2xl">
