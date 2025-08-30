@@ -41,9 +41,14 @@ import { marked } from "marked";
 const formSchema = z.object({
   fitnessGoals: z.string().min(1, "Please tell us your fitness goals."),
   experienceLevel: z.enum(["beginner", "intermediate", "advanced"]),
-  availableEquipment: z
-    .string()
-    .min(1, "Please list your available equipment."),
+  availableEquipment: z.enum([
+    "bodyweight",
+    "dumbbells",
+    "resistance_bands",
+    "barbell",
+    "kettlebells",
+    "full_gym",
+  ]),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -61,7 +66,7 @@ export default function AiCoachPage() {
     defaultValues: {
       fitnessGoals: "",
       experienceLevel: "beginner",
-      availableEquipment: "Bodyweight",
+      availableEquipment: "bodyweight",
     },
   });
 
@@ -101,6 +106,31 @@ export default function AiCoachPage() {
         description: result.error || "Failed to get a suggestion. Please try again.",
       });
     }
+  }
+  
+  if (!user || user.isAdmin) {
+    return (
+      <div className="container mx-auto max-w-2xl">
+        <Card className="text-center">
+          <CardHeader>
+            <CardTitle className="font-headline text-3xl flex items-center justify-center gap-2">
+              <AlertTriangle className="h-8 w-8 text-amber-500" />
+              Access Denied
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-lg text-muted-foreground">
+              This feature is available for users with an active subscription.
+            </p>
+          </CardContent>
+           <CardFooter className="flex justify-center">
+            <Button asChild>
+              <Link href="/subscription">View Subscription Plans</Link>
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
+    );
   }
   
   if (!hasPremiumAccess) {
@@ -190,12 +220,21 @@ export default function AiCoachPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>What equipment do you have available?</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="e.g., Dumbbells, resistance bands, pull-up bar, bodyweight"
-                        {...field}
-                      />
-                    </FormControl>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select your available equipment" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="bodyweight">Bodyweight</SelectItem>
+                        <SelectItem value="dumbbells">Dumbbells</SelectItem>
+                        <SelectItem value="resistance_bands">Resistance Bands</SelectItem>
+                        <SelectItem value="barbell">Barbell</SelectItem>
+                        <SelectItem value="kettlebells">Kettlebells</SelectItem>
+                        <SelectItem value="full_gym">Full Gym</SelectItem>
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}
