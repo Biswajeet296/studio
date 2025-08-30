@@ -173,6 +173,17 @@ export default function LoginPage() {
       }
   }
 
+  const sendVerificationCode = () => {
+    setIsLoading(true);
+    setTimeout(() => {
+        setIsLoading(false);
+        setShowVerificationInput(true);
+         toast({
+            title: "Verification Code Sent",
+            description: "A simulated verification code has been 'sent' to your email.",
+         });
+    }, 1000);
+  }
 
   const handleSubmit = (isSignUp: boolean) => (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -187,22 +198,14 @@ export default function LoginPage() {
         return;
     }
 
-    setIsLoading(true);
-
     // If it's a sign-up, just show the verification input
     if (isSignUp) {
-        setTimeout(() => {
-            setIsLoading(false);
-            setShowVerificationInput(true);
-             toast({
-                title: "Verification Code Sent",
-                description: "A simulated verification code has been 'sent' to your email.",
-             });
-        }, 1000);
+        sendVerificationCode();
         return;
     }
 
     // Handle Login
+    setIsLoading(true);
     setTimeout(() => {
       const result = login(email, {}); // No details needed for login
       setIsLoading(false);
@@ -304,9 +307,14 @@ export default function LoginPage() {
                             )}
                         </div>
                          {isLoading && isCodeValid && <Loader2 className="mx-auto h-6 w-6 animate-spin" />}
-                         <Button variant="link" onClick={() => setShowVerificationInput(false)} className="w-full">
-                            Back to Sign Up
-                         </Button>
+                         <div className="flex justify-between gap-2">
+                            <Button variant="link" onClick={() => setShowVerificationInput(false)} className="flex-1">
+                                Back to Sign Up
+                            </Button>
+                            <Button variant="link" onClick={sendVerificationCode} disabled={isLoading} className="flex-1">
+                                Send again
+                            </Button>
+                         </div>
                     </div>
                  ) : (
                     <form className="space-y-4" onSubmit={handleSubmit(true)}>
@@ -369,3 +377,5 @@ export default function LoginPage() {
     </>
   );
 }
+
+    
