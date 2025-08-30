@@ -29,20 +29,19 @@ export default function ProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
 
   // Editable fields state
-  const [name, setName] = useState(user?.name || '');
-  const [age, setAge] = useState(user?.age?.toString() || '');
-  const [weight, setWeight] = useState(user?.weight?.toString() || '');
-  const [height, setHeight] = useState(user?.height?.toString() || '');
+  const [name, setName] = useState('');
+  const [age, setAge] = useState('');
+  const [weight, setWeight] = useState('');
+  const [height, setHeight] = useState('');
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
-  const [avatarPreview, setAvatarPreview] = useState<string | null>(user?.avatarUrl || null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!loading && !user) {
       router.replace('/login');
-    }
-    if (user) {
+    } else if (user) {
         setName(user.name || '');
         setAge(user.age?.toString() || '');
         setWeight(user.weight?.toString() || '');
@@ -106,6 +105,7 @@ export default function ProfilePage() {
   };
 
   const handleSaveChanges = () => {
+    if (!user) return;
     const parsedAge = age ? parseInt(age, 10) : undefined;
     const parsedWeight = weight ? parseInt(weight, 10) : undefined;
     const parsedHeight = height ? parseInt(height, 10) : undefined;
