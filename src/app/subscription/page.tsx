@@ -69,19 +69,48 @@ export default function SubscriptionPage() {
 
   const handleUpgrade = () => {
     setPaymentInitiated(true);
-    // Direct user to external payment link
-    window.open('https://rzp.io/rzp/vtoAEqA', '_blank');
+
+    const options = {
+        key: "rzp_live_RBeH8WFXws3ZBE", // Your new key ID
+        amount: "900", // Amount is in currency subunits. 9 INR = 900 paise.
+        currency: "INR",
+        name: "HomeFit Premium",
+        description: "Monthly Subscription",
+        image: "https://i.ibb.co/0JbBvJd/logo-hd.png", // A URL to your logo
+        handler: function (response: any){
+            // On successful payment
+            updateUserSession({ plan: 'premium' });
+            toast({
+                title: "Upgrade Successful!",
+                description: "Welcome to Premium! All features are now unlocked.",
+            });
+            router.push('/ai-trainer');
+        },
+        prefill: {
+            name: user?.name || "",
+            email: user?.email || "",
+        },
+        notes: {
+            address: "HomeFit Corporate Office"
+        },
+        theme: {
+            color: "#3399cc"
+        },
+        modal: {
+            ondismiss: function() {
+                setPaymentInitiated(false);
+                toast({
+                    variant: "destructive",
+                    title: "Payment Cancelled",
+                    description: "Your payment process was cancelled.",
+                })
+            }
+        }
+    };
+    const rzp = new window.Razorpay(options);
+    rzp.open();
   };
   
-  const handleConfirmPayment = () => {
-    updateUserSession({ plan: 'premium' });
-    toast({
-        title: "Upgrade Successful!",
-        description: "Welcome to Premium! All features are now unlocked.",
-    });
-    router.push('/ai-trainer');
-  };
-
 
   if (loading) {
       return (
@@ -175,11 +204,9 @@ export default function SubscriptionPage() {
                   </CardContent>
                   <CardFooter>
                      {isPremiumPlan ? (
-                       <Button asChild className="w-full">
-                          <Link href="https://rzp.io/l/Jd2hlOS" target="_blank">
-                             <Sparkles className="mr-2 h-4 w-4" />
-                              Upgrade to Premium
-                          </Link>
+                       <Button onClick={handleUpgrade} className="w-full" disabled={paymentInitiated}>
+                            {paymentInitiated ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                            {paymentInitiated ? 'Processing...' : 'Upgrade to Premium'}
                        </Button>
                      ) : (
                         <Button
@@ -196,19 +223,6 @@ export default function SubscriptionPage() {
             })}
         </div>
         
-         <Card className="mt-8 text-center">
-            <CardHeader>
-                <CardTitle className="font-headline">Already Paid?</CardTitle>
-                <CardDescription>If you have completed the payment, click the button below to activate your premium plan.</CardDescription>
-            </CardHeader>
-            <CardContent>
-                <Button onClick={handleConfirmPayment}>
-                    <Check className="mr-2 h-4 w-4" />
-                    I've Completed the Payment
-                </Button>
-            </CardContent>
-        </Card>
-      
          <div className="text-center mt-8">
             <Button variant="link" asChild>
                 <Link href="/">Skip for now</Link>
