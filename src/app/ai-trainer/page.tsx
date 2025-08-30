@@ -33,12 +33,12 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Bot, Loader2, Gem } from "lucide-react";
+import { Bot, Loader2 } from "lucide-react";
 import { useUserSession } from "@/hooks/use-user-session";
 import Link from "next/link";
 
 export default function AiTrainerPage() {
-  const { user, loading: userLoading, isAdmin } = useUserSession();
+  const { user, loading: userLoading } = useUserSession();
   const [isLoading, setIsLoading] = useState(false);
   const [workoutPlan, setWorkoutPlan] = useState<PersonalizedWorkoutOutput | null>(null);
   const { toast } = useToast();
@@ -88,20 +88,6 @@ export default function AiTrainerPage() {
         <p className="text-muted-foreground mb-4">You need to be logged in to get your personalized workout plan.</p>
         <Button asChild>
             <Link href="/login">Login to Continue</Link>
-        </Button>
-      </div>
-    )
-  }
-
-  const isPremium = user?.plan === 'premium';
-  if (!isPremium && !isAdmin) {
-      return (
-       <div className="flex flex-col items-center justify-center h-full text-center">
-        <Gem className="w-16 h-16 text-accent mb-4" />
-        <h1 className="text-3xl font-bold mb-2">Upgrade to Premium</h1>
-        <p className="text-muted-foreground mb-4">The AI Trainer is a premium feature. Upgrade your plan to get access.</p>
-        <Button asChild>
-            <Link href="/subscription">Upgrade Now</Link>
         </Button>
       </div>
     )
