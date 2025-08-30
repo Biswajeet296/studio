@@ -14,7 +14,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { User, Check } from "lucide-react";
+import { User } from "lucide-react";
+import { ThemeToggleButton } from "@/components/theme/ThemeToggleButton";
 
 export function Header() {
     const pathname = usePathname();
@@ -22,6 +23,7 @@ export function Header() {
 
     const getTitle = () => {
         if (pathname === '/') return 'Dashboard';
+        if (pathname === '/ai-coach') return 'AI Coach';
         const name = pathname.split('/')[1];
         if (!name) return 'HomeFit';
         return name.charAt(0).toUpperCase() + name.slice(1);
@@ -39,7 +41,8 @@ export function Header() {
         <SidebarTrigger />
       </div>
       <h1 className="font-headline text-2xl font-semibold">{getTitle()}</h1>
-      <div className="ml-auto">
+      <div className="ml-auto flex items-center gap-2">
+        <ThemeToggleButton />
         {user && (
            <DropdownMenu>
             <DropdownMenuTrigger asChild>

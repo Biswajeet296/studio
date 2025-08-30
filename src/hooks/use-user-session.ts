@@ -7,6 +7,7 @@ export type User = {
   email: string;
   isAdmin: boolean;
   gender?: 'boy' | 'girl';
+  subscription?: 'basic' | 'premium';
 };
 
 const USER_SESSION_KEY = 'homefit_user_session';
@@ -32,7 +33,9 @@ export function useUserSession() {
 
   const login = useCallback((email: string) => {
     const isAdmin = email === ADMIN_EMAIL;
-    const userData: User = { email, isAdmin };
+    // Admins get premium access by default, users start with no plan
+    const subscription = isAdmin ? 'premium' : undefined;
+    const userData: User = { email, isAdmin, subscription };
     try {
       localStorage.setItem(USER_SESSION_KEY, JSON.stringify(userData));
       setUser(userData);

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -29,8 +30,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Bot, Loader2, Sparkles, Utensils } from "lucide-react";
+import { Bot, Loader2, Sparkles, Utensils, Crown } from "lucide-react";
 import { useUserSession } from "@/hooks/use-user-session";
+import Link from "next/link";
 
 const formSchema = z.object({
   fitnessGoals: z.enum(["weight-loss", "muscle-gain", "endurance", "general-fitness"]),
@@ -61,7 +63,7 @@ export default function AiCoachPage() {
   const [audio, setAudio] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { user } = useUserSession();
+  const { user, isAdmin, loading } = useUserSession();
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -99,6 +101,42 @@ export default function AiCoachPage() {
       setError(result.error);
     }
   };
+
+  const hasPremiumAccess = isAdmin || user?.subscription === 'premium';
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-full">
+        <Loader2 className="h-16 w-16 animate-spin text-primary" />
+      </div>
+    );
+  }
+  
+  if (!hasPremiumAccess) {
+    return (
+      <div className="container mx-auto max-w-2xl">
+        <Card className="text-center">
+            <CardHeader>
+                <div className="flex justify-center mb-4">
+                    <Crown className="w-16 h-16 text-accent" />
+                </div>
+                <CardTitle className="font-headline text-3xl">Premium Feature</CardTitle>
+                <CardDescription>
+                The AI-powered coach is available exclusively for our premium members.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <p>Upgrade your plan to get personalized workout and diet suggestions tailored just for you.</p>
+            </CardContent>
+            <CardFooter>
+                <Button asChild className="w-full">
+                    <Link href="/subscription">View Subscription Plans</Link>
+                </Button>
+            </CardFooter>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="container mx-auto max-w-2xl">

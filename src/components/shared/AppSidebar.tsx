@@ -21,6 +21,7 @@ import {
   LogOut,
   LogIn,
   Music,
+  Crown,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -33,13 +34,14 @@ const menuItems = [
   { href: "/ai-coach", label: "AI Coach", icon: Bot },
   { href: "/progress", label: "Progress", icon: LineChart },
   { href: "/music", label: "Music", icon: Music },
+  { href: "/subscription", label: "Subscription", icon: Crown, userOnly: true },
   { href: "/admin", label: "Admin", icon: Shield, adminOnly: true },
 ];
 
 export function AppSidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { state, open } = useSidebar();
+  const { state } = useSidebar();
   const { user, logout, isAdmin, loading } = useUserSession();
 
   const isActive = (href: string) => {
@@ -51,7 +53,12 @@ export function AppSidebar() {
     router.push('/login');
   };
 
-  const visibleMenuItems = menuItems.filter(item => !item.adminOnly || isAdmin);
+  const visibleMenuItems = menuItems.filter(item => {
+    if (loading) return false;
+    if (item.adminOnly) return isAdmin;
+    if (item.userOnly) return !!user && !isAdmin;
+    return true;
+  });
 
   return (
     <Sidebar>
