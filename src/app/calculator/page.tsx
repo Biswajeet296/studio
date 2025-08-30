@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -31,9 +31,10 @@ import {
 } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Input } from "@/components/ui/input";
-import { Calculator, Flame, UtensilsCrossed, Loader2, Sparkles, AlertCircle } from "lucide-react";
+import { Calculator, Flame, UtensilsCrossed, Loader2, Sparkles, AlertCircle, Camera, X } from "lucide-react";
 import { useUserSession } from "@/hooks/use-user-session";
 import { getFoodCalories, type FoodCalorieOutput } from "@/ai/flows/food-calorie-flow";
+import Image from "next/image";
 
 const formSchema = z.object({
   gender: z.enum(["male", "female"]),
@@ -64,9 +65,12 @@ export default function CalculatorPage() {
   const [dailyCalories, setDailyCalories] = useState<number | null>(null);
 
   const [foodQuery, setFoodQuery] = useState("");
+  const [foodImage, setFoodImage] = useState<File | null>(null);
+  const [foodImagePreview, setFoodImagePreview] = useState<string | null>(null);
   const [foodResult, setFoodResult] = useState<FoodCalorieOutput | null>(null);
   const [isFetchingFood, setIsFetchingFood] = useState(false);
   const [foodError, setFoodError] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
@@ -93,15 +97,38 @@ export default function CalculatorPage() {
     setDailyCalories(Math.round(tdee));
   }
 
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (event.target.files && event.target.files[0]) {
+      const file = event.target.files[0];
+      setFoodImage(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFoodImagePreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleRemoveImage = () => {
+      setFoodImage(null);
+      setFoodImagePreview(null);
+      if(fileInputRef.current) {
+          fileInputRef.current.value = "";
+      }
+  }
+
   async function handleFoodLookup() {
-    if (!foodQuery.trim()) return;
+    if (!foodQuery.trim() && !foodImage) return;
 
     setIsFetchingFood(true);
     setFoodError(null);
     setFoodResult(null);
 
     try {
-      const result = await getFoodCalories({ foodQuery });
+      const result = await getFoodCalories({ 
+          foodQuery,
+          photoDataUri: foodImagePreview || undefined
+      });
       setFoodResult(result);
     } catch (e) {
       console.error(e);
@@ -266,19 +293,45 @@ export default function CalculatorPage() {
             Food Calorie Lookup
           </CardTitle>
           <CardDescription>
-            Use AI to get calorie information for a specific food item.
+            Use AI to get calorie information for a specific food item by text or photo.
           </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
+            {foodImagePreview && (
+                <div className="relative w-full aspect-video rounded-lg overflow-hidden border">
+                    <Image src={foodImagePreview} alt="Food preview" fill className="object-cover" />
+                    <Button
+                        variant="destructive"
+                        size="icon"
+                        className="absolute top-2 right-2 h-7 w-7 rounded-full"
+                        onClick={handleRemoveImage}
+                    >
+                        <X className="h-4 w-4" />
+                        <span className="sr-only">Remove image</span>
+                    </Button>
+                </div>
+            )}
             <div className="flex gap-2">
               <Input 
-                placeholder="e.g., '100g of chicken breast' or 'one apple'"
+                placeholder="e.g., '2 slices of pizza' or 'bowl of salad'"
                 value={foodQuery}
                 onChange={(e) => setFoodQuery(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleFoodLookup()}
                 disabled={isFetchingFood}
               />
-              <Button onClick={handleFoodLookup} disabled={isFetchingFood || !foodQuery.trim()}>
+              <Button variant="outline" size="icon" onClick={() => fileInputRef.current?.click()} disabled={isFetchingFood}>
+                  <Camera />
+                  <span className="sr-only">Upload Image</span>
+              </Button>
+              <Input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleFileChange}
+                className="hidden"
+                accept="image/*"
+              />
+
+              <Button onClick={handleFoodLookup} disabled={isFetchingFood || (!foodQuery.trim() && !foodImage)}>
                 {isFetchingFood ? <Loader2 className="animate-spin"/> : <Sparkles />}
                 <span className="sr-only">Get Calories</span>
               </Button>
