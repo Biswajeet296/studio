@@ -1,3 +1,4 @@
+
 import type { Exercise } from './types';
 
 export const exercises: Exercise[] = [
@@ -40,6 +41,31 @@ export const exercises: Exercise[] = [
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'calf raise' },
     category: 'Legs',
   },
+  {
+    name: 'Glute Bridges',
+    description: 'An excellent exercise for targeting the glutes and hamstrings, helping to improve hip stability.',
+    instructions: [
+      'Lie on your back with your knees bent and feet flat on the floor, hip-width apart.',
+      'Place your arms by your sides with your palms down.',
+      'Lift your hips off the floor until your body forms a straight line from your shoulders to your knees.',
+      'Squeeze your glutes at the top and hold for a moment.',
+      'Slowly lower your hips back to the starting position.',
+    ],
+    media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'glute bridge' },
+    category: 'Legs',
+  },
+  {
+    name: 'Goblet Squats',
+    description: 'A squat variation that uses a single dumbbell or kettlebell held at chest level, which helps maintain an upright torso.',
+    instructions: [
+      'Stand with your feet slightly wider than shoulder-width apart, with your toes pointed slightly out.',
+      'Hold one dumbbell vertically against your chest, with both hands cupping the top of the dumbbell.',
+      'Keeping your back straight and chest up, lower into a squat until your elbows touch your knees.',
+      'Push through your heels to return to the starting position.',
+    ],
+    media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'goblet squat' },
+    category: 'Legs',
+  },
 
   // Abs
   {
@@ -78,6 +104,30 @@ export const exercises: Exercise[] = [
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'leg raises' },
     category: 'Abs',
   },
+  {
+    name: 'Russian Twists',
+    description: 'A core exercise that strengthens the obliques, rectus abdominis, and lower back.',
+    instructions: [
+      'Sit on the floor with your knees bent and feet slightly off the ground.',
+      'Lean back so your torso is at a 45-degree angle.',
+      'Clasp your hands together and twist your torso from side to side.',
+      'Move in a controlled manner. For an added challenge, hold a weight.',
+    ],
+    media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'russian twist' },
+    category: 'Abs',
+  },
+  {
+    name: 'Bicycle Crunches',
+    description: 'A dynamic core exercise that works the rectus abdominis and the obliques simultaneously.',
+    instructions: [
+      'Lie flat on the floor with your lower back pressed to the ground.',
+      'Put your hands behind your head, then bring your knees in towards your chest and lift your shoulder blades off the ground.',
+      'Straighten your right leg out to a 45-degree angle while turning your upper body to the left, bringing your right elbow towards the left knee.',
+      'Switch sides, bringing the left elbow towards the right knee.',
+    ],
+    media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'bicycle crunch' },
+    category: 'Abs',
+  },
 
   // Biceps
   {
@@ -102,6 +152,30 @@ export const exercises: Exercise[] = [
       'Slowly lower the dumbbells back to the starting position.',
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'hammer curl' },
+    category: 'Biceps',
+  },
+  {
+    name: 'Chin-Ups',
+    description: 'A challenging bodyweight exercise that strongly engages the biceps and latissimus dorsi.',
+    instructions: [
+      'Grab the pull-up bar with your palms facing towards you (supinated grip), about shoulder-width apart.',
+      'Hang with your arms fully extended.',
+      'Pull your body up until your chin is above the bar, focusing on using your biceps.',
+      'Slowly lower your body back down to the starting position.',
+    ],
+    media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'chin up' },
+    category: 'Biceps',
+  },
+  {
+    name: 'Concentration Curls',
+    description: 'An isolation exercise that allows for a strong peak contraction of the bicep.',
+    instructions: [
+      'Sit on a bench and lean forward, placing your elbow against your inner thigh.',
+      'Hold a dumbbell with an underhand grip and let it hang down.',
+      'Curl the weight up towards your shoulder, squeezing your bicep hard at the top.',
+      'Slowly lower the dumbbell back down.',
+    ],
+    media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'concentration curl' },
     category: 'Biceps',
   },
 
@@ -129,6 +203,29 @@ export const exercises: Exercise[] = [
       'Extend your arms to raise the dumbbell back to the starting position.',
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'tricep extension' },
+    category: 'Triceps',
+  },
+  {
+    name: 'Diamond Push-Ups',
+    description: 'A push-up variation that places more emphasis on the triceps by positioning the hands close together.',
+    instructions: [
+      'Get into a high plank position, but place your hands together under your chest, forming a diamond shape with your thumbs and index fingers.',
+      'Lower your body towards the floor, keeping your elbows close to your body.',
+      'Push back up to the starting position, focusing on contracting your triceps.',
+    ],
+    media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'diamond pushup' },
+    category: 'Triceps',
+  },
+  {
+    name: 'Tricep Kickbacks',
+    description: 'An isolation exercise that targets the triceps, best performed with lighter weights to ensure proper form.',
+    instructions: [
+      'Place one knee and hand on a bench, holding a dumbbell in the opposite hand.',
+      'Keep your back flat and your upper arm parallel to the floor.',
+      'Extend your arm straight back, contracting your tricep.',
+      'Slowly return to the starting position.',
+    ],
+    media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'tricep kickback' },
     category: 'Triceps',
   },
 
@@ -159,6 +256,30 @@ export const exercises: Exercise[] = [
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'dumbbell row' },
     category: 'Back',
   },
+  {
+    name: 'Superman',
+    description: 'A bodyweight exercise that strengthens the lower back, glutes, and hamstrings.',
+    instructions: [
+      'Lie face down on the floor with your arms and legs extended.',
+      'Simultaneously lift your arms, chest, and legs off the floor.',
+      'Keep your neck in a neutral position by looking at the floor.',
+      'Hold the position for a few seconds, then slowly lower back down.',
+    ],
+    media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'superman exercise' },
+    category: 'Back',
+  },
+  {
+    name: 'Bent-Over Dumbbell Rows',
+    description: 'A compound exercise that targets the major muscles of the back with both arms working simultaneously.',
+    instructions: [
+      'Hold a dumbbell in each hand with a neutral or overhand grip.',
+      'Hinge at your hips until your torso is nearly parallel to the floor.',
+      'Row the dumbbells up towards your ribcage, squeezing your shoulder blades together.',
+      'Lower the weights in a controlled manner.',
+    ],
+    media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'bent over row' },
+    category: 'Back',
+  },
 
   // Shoulders
   {
@@ -183,6 +304,30 @@ export const exercises: Exercise[] = [
       'Slowly lower the dumbbells back to the starting position.',
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'lateral raise' },
+    category: 'Shoulders',
+  },
+  {
+    name: 'Front Raises',
+    description: 'An isolation exercise that targets the anterior head of the deltoid.',
+    instructions: [
+      'Stand holding a dumbbell in each hand with an overhand grip, in front of your thighs.',
+      'Raise one dumbbell to the front until it is at shoulder height.',
+      'Keep your arm straight but not locked.',
+      'Slowly lower the dumbbell and repeat with the other arm.',
+    ],
+    media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'front raise' },
+    category: 'Shoulders',
+  },
+  {
+    name: 'Upright Rows',
+    description: 'A compound exercise that targets both the shoulders (deltoids) and the upper back (traps).',
+    instructions: [
+      'Stand holding a dumbbell in each hand with an overhand grip, hands slightly less than shoulder-width apart.',
+      'Lift the dumbbells straight up towards your chin, leading with your elbows.',
+      'Keep the weights close to your body.',
+      'Lower the dumbbells slowly back to the starting position.',
+    ],
+    media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'upright row' },
     category: 'Shoulders',
   },
 
@@ -210,6 +355,30 @@ export const exercises: Exercise[] = [
       'Slowly lower the dumbbells back to the starting position.',
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'bench press' },
+    category: 'Chest',
+  },
+  {
+    name: 'Incline Dumbbell Press',
+    description: 'This variation of the bench press emphasizes the upper part of the chest.',
+    instructions: [
+      'Lie on a bench set to a 30-45 degree incline, with a dumbbell in each hand.',
+      'Hold the dumbbells at chest level, palms facing forward.',
+      'Press the dumbbells upwards until your arms are fully extended.',
+      'Slowly lower the weights back to the starting position.',
+    ],
+    media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'incline press' },
+    category: 'Chest',
+  },
+  {
+    name: 'Decline Push-Ups',
+    description: 'A challenging push-up variation that targets the lower chest and shoulders.',
+    instructions: [
+      'Place your feet on an elevated surface, like a bench or box.',
+      'Position your hands on the floor, slightly wider than shoulder-width.',
+      'Lower your body until your chest is close to the floor.',
+      'Push back up to the starting position.',
+    ],
+    media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'decline pushup' },
     category: 'Chest',
   },
 ];
