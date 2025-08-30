@@ -20,7 +20,7 @@ import { useToast } from "@/hooks/use-toast";
 const plans = [
     {
         name: "Free",
-        price: "$0",
+        price: "₹0",
         period: "/year",
         features: [
             "Access to all basic workouts",
@@ -33,7 +33,7 @@ const plans = [
     },
     {
         name: "Premium",
-        price: "$29",
+        price: "₹2499",
         period: "/year",
         features: [
             "Unlimited AI-powered workouts",
