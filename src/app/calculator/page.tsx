@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -31,10 +31,12 @@ import {
 } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Input } from "@/components/ui/input";
-import { Calculator, Flame, UtensilsCrossed, Loader2, Sparkles, AlertCircle, Camera, X } from "lucide-react";
+import { Calculator, Flame, UtensilsCrossed, Loader2, Sparkles, AlertCircle, Camera, X, Lock } from "lucide-react";
 import { useUserSession } from "@/hooks/use-user-session";
 import { getFoodCalories, type FoodCalorieOutput } from "@/ai/flows/food-calorie-flow";
 import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 const formSchema = z.object({
   gender: z.enum(["male", "female"]),
@@ -61,9 +63,10 @@ const activityFactors = {
 };
 
 export default function CalculatorPage() {
-  const { user } = useUserSession();
-  const [dailyCalories, setDailyCalories] = useState<number | null>(null);
+  const { user, loading } = useUserSession();
+  const router = useRouter();
 
+  const [dailyCalories, setDailyCalories] = useState<number | null>(null);
   const [foodQuery, setFoodQuery] = useState("");
   const [foodImage, setFoodImage] = useState<File | null>(null);
   const [foodImagePreview, setFoodImagePreview] = useState<string | null>(null);
@@ -82,6 +85,26 @@ export default function CalculatorPage() {
       activityLevel: "light",
     },
   });
+  
+  useEffect(() => {
+    if (!loading && !user) {
+      router.replace("/login");
+    }
+  }, [user, loading, router]);
+
+
+  useEffect(() => {
+    if (user) {
+      form.reset({
+        gender: user.gender === 'girl' ? 'female' : 'male',
+        age: user.age || 25,
+        weight: user.weight || 70,
+        height: user.height || 175,
+        activityLevel: "light",
+      });
+    }
+  }, [user, form]);
+
 
   function onSubmit(data: FormData) {
     const { gender, age, weight, height, activityLevel } = data;
@@ -136,6 +159,47 @@ export default function CalculatorPage() {
     } finally {
       setIsFetchingFood(false);
     }
+  }
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-full">
+        <Loader2 className="h-16 w-16 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return null; // Redirect is handled by the useEffect hook
+  }
+  
+  if (user.plan !== 'premium') {
+    return (
+        <div className="flex justify-center items-center h-full">
+            <Card className="max-w-md mx-auto text-center">
+                <CardHeader>
+                    <div className="mx-auto bg-primary/10 text-primary p-3 rounded-full mb-4 w-fit">
+                        <Lock className="h-8 w-8" />
+                    </div>
+                    <CardTitle className="font-headline text-2xl">Upgrade to Premium</CardTitle>
+                    <CardDescription>
+                        You need a premium subscription to access the Calorie Calculator and Food Lookup features.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <p>Unlock powerful tools to track your nutrition and reach your fitness goals faster with HomeFit Premium.</p>
+                </CardContent>
+                <CardFooter>
+                    <Button className="w-full" asChild>
+                        <Link href="/subscription">
+                            <Sparkles className="mr-2 h-4 w-4" />
+                            Upgrade Now
+                        </Link>
+                    </Button>
+                </CardFooter>
+            </Card>
+        </div>
+    );
   }
 
 
