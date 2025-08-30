@@ -97,9 +97,10 @@ const personalizedWorkoutSuggestionsFlow = ai.defineFlow(
   },
   async input => {
     const {output: textOutput} = await textPrompt(input);
-    if (!textOutput) {
+    if (!textOutput?.suggestedWorkout) {
       throw new Error('Failed to generate workout suggestion text.');
     }
+    const suggestedWorkout = textOutput.suggestedWorkout;
 
     const {media} = await ai.generate({
       model: googleAI.model('gemini-2.5-flash-preview-tts'),
@@ -111,7 +112,7 @@ const personalizedWorkoutSuggestionsFlow = ai.defineFlow(
           },
         },
       },
-      prompt: textOutput.suggestedWorkout,
+      prompt: suggestedWorkout,
     });
 
     if (!media) {
@@ -124,7 +125,7 @@ const personalizedWorkoutSuggestionsFlow = ai.defineFlow(
     const wavAudio = await toWav(audioBuffer);
 
     return {
-      suggestedWorkout: textOutput.suggestedWorkout,
+      suggestedWorkout,
       audio: 'data:audio/wav;base64,' + wavAudio,
     };
   }
