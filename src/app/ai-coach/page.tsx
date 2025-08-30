@@ -261,7 +261,7 @@ export default function AiCoachPage() {
                 Your browser does not support the audio element.
               </audio>
             )}
-            {parsedSuggestion && <div className="prose prose-blue max-w-none" dangerouslySetInnerHTML={{ __html: parsedSuggestion }} />}
+            {parsedSuggestion && <div className="prose prose-blue max-w-none" dangerouslySetInnerHTML={{ __html: parsedSuggestion as string }} />}
           </CardContent>
           {dietPlan && (
             <>
