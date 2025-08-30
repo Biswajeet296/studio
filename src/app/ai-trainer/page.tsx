@@ -64,7 +64,7 @@ export default function AiTrainerPage() {
   const [workout, setWorkout] = useState<GenerateWorkoutOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { user, loading, updateUserSession } = useUserSession();
+  const { user, loading, updateUserSession, isAdmin } = useUserSession();
   const router = useRouter();
 
   const form = useForm<GenerateWorkoutInput>({
@@ -73,8 +73,8 @@ export default function AiTrainerPage() {
       fitnessLevel: "beginner",
       goal: "strength",
       duration: "30",
-      gender: user?.gender || "boy",
-      equipment: user?.equipment || ["bodyweight"],
+      gender: "boy",
+      equipment: ["bodyweight"],
     },
   });
 
@@ -97,6 +97,22 @@ export default function AiTrainerPage() {
   }, [user, form]);
 
 
+  async function onSubmit(values: GenerateWorkoutInput) {
+    setIsLoading(true);
+    setError(null);
+    setWorkout(null);
+    try {
+      updateUserSession({ gender: values.gender, equipment: values.equipment });
+      const result = await generateWorkout(values);
+      setWorkout(result);
+    } catch (e) {
+      console.error(e);
+      setError("An unexpected error occurred. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
   if (loading) {
     return (
       <div className="flex justify-center items-center h-full">
@@ -106,10 +122,10 @@ export default function AiTrainerPage() {
   }
 
   if (!user) {
-    return null;
+    return null; // Redirect is handled by useEffect
   }
   
-  if (user.plan === 'free') {
+  if (user.plan === 'free' && !isAdmin) {
     return (
         <Card className="max-w-md mx-auto text-center">
             <CardHeader>
@@ -133,24 +149,7 @@ export default function AiTrainerPage() {
                 </Button>
             </CardFooter>
         </Card>
-    )
-  }
-
-
-  async function onSubmit(values: GenerateWorkoutInput) {
-    setIsLoading(true);
-    setError(null);
-    setWorkout(null);
-    try {
-      updateUserSession({ gender: values.gender, equipment: values.equipment });
-      const result = await generateWorkout(values);
-      setWorkout(result);
-    } catch (e) {
-      console.error(e);
-      setError("An unexpected error occurred. Please try again.");
-    } finally {
-      setIsLoading(false);
-    }
+    );
   }
 
   return (
@@ -264,7 +263,7 @@ export default function AiTrainerPage() {
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select workout duration" />
-                        </SelectTrigger>
+                        </Trigger>
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="15">15 minutes</SelectItem>
@@ -429,3 +428,5 @@ export default function AiTrainerPage() {
     </div>
   );
 }
+
+    
