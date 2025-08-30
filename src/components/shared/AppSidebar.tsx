@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -62,16 +63,16 @@ export function AppSidebar() {
         <SidebarMenu>
           {menuItems.map(({ href, label, icon: Icon }) => (
             <SidebarMenuItem key={href}>
-              <Link href={href} passHref legacyBehavior>
+              <Link href={href} passHref>
                 <SidebarMenuButton
                   isActive={isActive(href)}
                   tooltip={label}
                   asChild
                 >
-                  <a>
+                  <div>
                     <Icon />
                     <span>{label}</span>
-                  </a>
+                  </div>
                 </SidebarMenuButton>
               </Link>
             </SidebarMenuItem>
@@ -79,12 +80,12 @@ export function AppSidebar() {
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter className="p-2 border-t border-sidebar-border">
-        <Link href="/login" passHref legacyBehavior>
+        <Link href="/login" passHref>
           <SidebarMenuButton tooltip="Login / Profile" asChild>
-            <a>
+            <div>
               <User />
               <span>John Doe</span>
-            </a>
+            </div>
           </SidebarMenuButton>
         </Link>
       </SidebarFooter>
