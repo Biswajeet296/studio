@@ -104,11 +104,13 @@ const personalizedWorkoutSuggestionsFlow = ai.defineFlow(
     outputSchema: PersonalizedWorkoutSuggestionsOutputSchema,
   },
   async input => {
-    const {output: textOutput} = await textPrompt(input);
-    if (!textOutput?.suggestedWorkout || !textOutput.dietPlan) {
-      throw new Error('Failed to generate workout suggestion text.');
+    const {output} = await textPrompt(input);
+    const suggestedWorkout = output?.suggestedWorkout ?? '';
+    const dietPlan = output?.dietPlan ?? '';
+
+    if (!suggestedWorkout) {
+       throw new Error('Failed to generate workout suggestion text.');
     }
-    const {suggestedWorkout, dietPlan} = textOutput;
 
     const {media} = await ai.generate({
       model: googleAI.model('gemini-2.5-flash-preview-tts'),
