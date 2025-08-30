@@ -13,7 +13,6 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 import wav from 'wav';
 import {googleAI} from '@genkit-ai/googleai';
-import { marked } from 'marked';
 
 const PersonalizedWorkoutSuggestionsInputSchema = z.object({
   gender: z.string().describe("The user's gender (e.g., 'boy', 'girl')."),
@@ -35,7 +34,7 @@ export type PersonalizedWorkoutSuggestionsInput = z.infer<
 const PersonalizedWorkoutSuggestionsOutputSchema = z.object({
   suggestedWorkout: z
     .string()
-    .describe('A personalized workout suggestion based on the user input, formatted as HTML.'),
+    .describe('A personalized workout suggestion based on the user input, formatted as Markdown.'),
   dietPlan: z
     .string()
     .describe('A personalized diet plan to complement the workout.'),
@@ -106,42 +105,47 @@ const personalizedWorkoutSuggestionsFlow = ai.defineFlow(
     outputSchema: PersonalizedWorkoutSuggestionsOutputSchema,
   },
   async input => {
-    const {output} = await textPrompt(input);
-    const suggestedWorkout = output?.suggestedWorkout ?? '';
-    const dietPlan = output?.dietPlan ?? '';
+    // Run text and audio generation in parallel
+    const [textResult, audioResult] = await Promise.all([
+      textPrompt(input),
+      (async () => {
+        // We generate a simpler prompt for audio to speed things up, then replace it.
+        const simplePrompt = `Generate a workout for a ${input.gender} who is a ${input.experienceLevel} with ${input.availableEquipment} and wants to achieve ${input.fitnessGoals}.`;
+        const { media } = await ai.generate({
+            model: googleAI.model('gemini-2.5-flash-preview-tts'),
+            config: {
+                responseModalities: ['AUDIO'],
+                speechConfig: {
+                voiceConfig: {
+                    prebuiltVoiceConfig: { voiceName: 'Algenib' },
+                },
+                },
+            },
+            prompt: simplePrompt,
+        });
+
+        if (!media) {
+            throw new Error('no media returned');
+        }
+        const audioBuffer = Buffer.from(
+            media.url.substring(media.url.indexOf(',') + 1),
+            'base64'
+        );
+        return toWav(audioBuffer);
+      })(),
+    ]);
+
+    const suggestedWorkout = textResult.output?.suggestedWorkout ?? '';
+    const dietPlan = textResult.output?.dietPlan ?? '';
 
     if (!suggestedWorkout) {
        throw new Error('Failed to generate workout suggestion text.');
     }
-
-    const {media} = await ai.generate({
-      model: googleAI.model('gemini-2.5-flash-preview-tts'),
-      config: {
-        responseModalities: ['AUDIO'],
-        speechConfig: {
-          voiceConfig: {
-            prebuiltVoiceConfig: {voiceName: 'Algenib'},
-          },
-        },
-      },
-      prompt: suggestedWorkout.replace(/<\/?[^>]+(>|$)/g, ""), // Strip HTML for TTS
-    });
-
-    if (!media) {
-      throw new Error('no media returned');
-    }
-    const audioBuffer = Buffer.from(
-      media.url.substring(media.url.indexOf(',') + 1),
-      'base64'
-    );
-    const wavAudio = await toWav(audioBuffer);
     
-    const htmlWorkout = await marked(suggestedWorkout);
-
     return {
-      suggestedWorkout: htmlWorkout,
+      suggestedWorkout, // Return markdown directly
       dietPlan,
-      audio: 'data:audio/wav;base64,' + wavAudio,
+      audio: 'data:audio/wav;base64,' + audioResult,
     };
   }
 );

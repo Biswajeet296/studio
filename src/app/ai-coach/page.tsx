@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -33,6 +33,7 @@ import {
 import { Bot, Loader2, Sparkles, Utensils, Crown } from "lucide-react";
 import { useUserSession } from "@/hooks/use-user-session";
 import Link from "next/link";
+import { marked } from "marked";
 
 const formSchema = z.object({
   fitnessGoals: z.enum(["weight-loss", "muscle-gain", "endurance", "general-fitness"]),
@@ -103,6 +104,12 @@ export default function AiCoachPage() {
   };
 
   const hasPremiumAccess = isAdmin || user?.subscription === 'premium';
+  
+  const parsedSuggestion = useMemo(() => {
+    if (!suggestion) return null;
+    return marked(suggestion);
+  }, [suggestion]);
+
 
   if (loading) {
     return (
@@ -186,7 +193,7 @@ export default function AiCoachPage() {
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select your experience level" />
-                        </SelectTrigger>
+                        </Trigger>
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="beginner">Beginner</SelectItem>
@@ -254,7 +261,7 @@ export default function AiCoachPage() {
                 Your browser does not support the audio element.
               </audio>
             )}
-            {suggestion && <div className="prose prose-blue max-w-none" dangerouslySetInnerHTML={{ __html: suggestion }} />}
+            {parsedSuggestion && <div className="prose prose-blue max-w-none" dangerouslySetInnerHTML={{ __html: parsedSuggestion }} />}
           </CardContent>
           {dietPlan && (
             <>
