@@ -26,7 +26,8 @@ export default function LoginPage() {
   const [age, setAge] = useState("");
   const [weight, setWeight] = useState("");
   const [height, setHeight] = useState("");
-
+  
+  const [isSignUpFlow, setIsSignUpFlow] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showGenderDialog, setShowGenderDialog] = useState(false);
   const { login, updateUserSession } = useUserSession();
@@ -38,10 +39,16 @@ export default function LoginPage() {
       title: isSignUp ? "Account Created" : "Login Successful",
       description: `Welcome, ${name || email}!`,
     });
-    // Check if gender is already set
+    
+    setIsSignUpFlow(isSignUp);
+
     const currentUser = JSON.parse(localStorage.getItem('homefit_user_session') || '{}');
     if (currentUser.gender) {
-       router.push(currentUser.isAdmin ? "/admin" : "/");
+        if (isSignUp) {
+            router.push("/subscription");
+        } else {
+            router.push(currentUser.isAdmin ? "/admin" : "/");
+        }
     } else {
        setShowGenderDialog(true);
     }
@@ -51,7 +58,9 @@ export default function LoginPage() {
     const updatedUser = updateUserSession({ gender, plan: 'free' });
     setShowGenderDialog(false);
 
-    if (updatedUser) {
+    if (isSignUpFlow) {
+        router.push("/subscription");
+    } else if (updatedUser) {
        if (updatedUser.isAdmin) {
          router.push("/admin");
        } else {

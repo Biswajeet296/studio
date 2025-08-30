@@ -16,6 +16,7 @@ import {
 import { Check, Sparkles, Star, UserCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import Link from "next/link";
 
 const plans = [
     {
@@ -130,6 +131,11 @@ export default function SubscriptionPage() {
             </Card>
            )
         })}
+      </div>
+      <div className="text-center mt-8">
+          <Button variant="link" asChild>
+              <Link href="/">Skip for now</Link>
+          </Button>
       </div>
     </div>
   );
