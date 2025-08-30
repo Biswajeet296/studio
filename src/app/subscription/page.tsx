@@ -33,7 +33,7 @@ const plans = [
     },
     {
         name: "Premium",
-        price: "₹2499",
+        price: "₹29",
         period: "/year",
         features: [
             "Unlimited AI-powered workouts",
@@ -134,4 +134,3 @@ export default function SubscriptionPage() {
     </div>
   );
 }
-
