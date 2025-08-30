@@ -70,9 +70,6 @@ export default function AiCoachPage() {
     },
   });
 
-  const hasPremiumAccess = user?.subscription === 'premium';
-  const canAccess = user?.isAdmin || hasPremiumAccess;
-
   async function onSubmit(values: FormValues) {
     if (!user?.gender) {
       toast({
@@ -127,31 +124,6 @@ export default function AiCoachPage() {
            <CardFooter className="flex justify-center">
             <Button asChild>
               <Link href="/login">Log In</Link>
-            </Button>
-          </CardFooter>
-        </Card>
-      </div>
-    );
-  }
-  
-  if (!canAccess) {
-    return (
-      <div className="container mx-auto max-w-2xl">
-        <Card className="text-center">
-          <CardHeader>
-            <CardTitle className="font-headline text-3xl flex items-center justify-center gap-2">
-              <AlertTriangle className="h-8 w-8 text-amber-500" />
-              Premium Feature
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-lg text-muted-foreground">
-              The AI Coach is a premium feature. Please subscribe to unlock personalized workout and diet plans.
-            </p>
-          </CardContent>
-          <CardFooter className="flex justify-center">
-            <Button asChild>
-              <Link href="/subscription">View Subscription Plans</Link>
             </Button>
           </CardFooter>
         </Card>
@@ -225,7 +197,7 @@ export default function AiCoachPage() {
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select your available equipment" />
-                        </SelectTrigger>
+                        </Trigger>
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="bodyweight">Bodyweight</SelectItem>
