@@ -9,10 +9,6 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
-  useSidebar,
 } from "@/components/ui/sidebar";
 import {
   Home,
@@ -20,13 +16,15 @@ import {
   Bot,
   LineChart,
   Shield,
-  LogIn,
-  LogOut,
   User,
   HeartPulse,
+  LogOut,
+  LogIn,
 } from "lucide-react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useUserSession } from "@/hooks/use-user-session";
+import { useSidebar } from "@/components/ui/sidebar";
 import { Button } from "../ui/button";
 
 const menuItems = [
@@ -34,16 +32,25 @@ const menuItems = [
   { href: "/workouts", label: "Workouts", icon: Dumbbell },
   { href: "/ai-coach", label: "AI Coach", icon: Bot },
   { href: "/progress", label: "Progress", icon: LineChart },
-  { href: "/admin", label: "Admin", icon: Shield },
+  { href: "/admin", label: "Admin", icon: Shield, adminOnly: true },
 ];
 
 export function AppSidebar() {
   const pathname = usePathname();
+  const router = useRouter();
   const { state } = useSidebar();
+  const { user, logout, isAdmin, loading } = useUserSession();
 
   const isActive = (href: string) => {
     return pathname === href;
   };
+  
+  const handleLogout = () => {
+    logout();
+    router.push('/login');
+  };
+
+  const visibleMenuItems = menuItems.filter(item => !item.adminOnly || isAdmin);
 
   return (
     <Sidebar>
@@ -61,33 +68,43 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent className="p-2">
         <SidebarMenu>
-          {menuItems.map(({ href, label, icon: Icon }) => (
+          {visibleMenuItems.map(({ href, label, icon: Icon }) => (
             <SidebarMenuItem key={href}>
-              <Link href={href} passHref>
-                <SidebarMenuButton
-                  isActive={isActive(href)}
-                  tooltip={label}
-                  asChild
-                >
-                  <div>
-                    <Icon />
-                    <span>{label}</span>
-                  </div>
-                </SidebarMenuButton>
-              </Link>
+              <SidebarMenuButton
+                as={Link}
+                href={href}
+                isActive={isActive(href)}
+                tooltip={label}
+              >
+                <Icon />
+                <span>{label}</span>
+              </SidebarMenuButton>
             </SidebarMenuItem>
           ))}
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter className="p-2 border-t border-sidebar-border">
-        <Link href="/login" passHref>
-          <SidebarMenuButton tooltip="Login / Profile" asChild>
-            <div>
-              <User />
-              <span>John Doe</span>
-            </div>
+        {loading ? null : user ? (
+           <SidebarMenu>
+            <SidebarMenuItem>
+                <SidebarMenuButton tooltip={user.email} className="justify-start">
+                    <User />
+                    <span className="truncate">{user.email}</span>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
+             <SidebarMenuItem>
+                <SidebarMenuButton tooltip="Logout" onClick={handleLogout}>
+                    <LogOut />
+                    <span>Logout</span>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
+           </SidebarMenu>
+        ) : (
+          <SidebarMenuButton as={Link} href="/login" tooltip="Login">
+            <LogIn />
+            <span>Login</span>
           </SidebarMenuButton>
-        </Link>
+        )}
       </SidebarFooter>
     </Sidebar>
   );
