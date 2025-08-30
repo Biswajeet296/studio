@@ -1,7 +1,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dumbbell, Bot, LineChart } from "lucide-react";
+import { Dumbbell, LineChart } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -24,7 +24,7 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card className="hover:shadow-lg transition-shadow">
           <CardHeader className="flex flex-row items-center justify-between">
             <div className="space-y-1.5">
@@ -37,22 +37,6 @@ export default function Home() {
             <p className="mb-4">Find the perfect routine for any fitness level and goal. From legs to chest, we've got you covered.</p>
             <Button asChild>
               <Link href="/workouts">Start a Workout</Link>
-            </Button>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:shadow-lg transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between">
-             <div className="space-y-1.5">
-              <CardTitle className="font-headline">AI-Powered Coach</CardTitle>
-              <CardDescription>Personalized workout plans</CardDescription>
-            </div>
-            <Bot className="h-8 w-8 text-primary" />
-          </CardHeader>
-          <CardContent>
-            <p className="mb-4">Let our AI generate a custom workout tailored to your goals, experience, and available equipment.</p>
-            <Button asChild>
-              <Link href="/ai-coach">Get AI Plan</Link>
             </Button>
           </CardContent>
         </Card>

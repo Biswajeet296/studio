@@ -13,7 +13,6 @@ import {
 import {
   Home,
   Dumbbell,
-  Bot,
   LineChart,
   Shield,
   User,
@@ -30,7 +29,6 @@ import { useSidebar } from "@/components/ui/sidebar";
 const menuItems = [
   { href: "/", label: "Dashboard", icon: Home },
   { href: "/workouts", label: "Workouts", icon: Dumbbell },
-  { href: "/ai-coach", label: "AI Coach", icon: Bot, userOnly: true },
   { href: "/progress", label: "Progress", icon: LineChart },
   { href: "/music", label: "Music", icon: Music },
   { href: "/admin", label: "Admin", icon: Shield, adminOnly: true },
@@ -54,7 +52,6 @@ export function AppSidebar() {
   const visibleMenuItems = menuItems.filter(item => {
     if (loading) return false;
     if (item.adminOnly) return isAdmin;
-    if (item.userOnly) return !!user; // Show to all logged in users
     return true;
   });
 
