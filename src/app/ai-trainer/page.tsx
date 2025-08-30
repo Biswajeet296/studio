@@ -33,12 +33,12 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Bot, Loader2 } from "lucide-react";
+import { Bot, Loader2, Star } from "lucide-react";
 import { useUserSession } from "@/hooks/use-user-session";
 import Link from "next/link";
 
 export default function AiTrainerPage() {
-  const { user, loading: userLoading } = useUserSession();
+  const { user, loading: userLoading, isAdmin } = useUserSession();
   const [isLoading, setIsLoading] = useState(false);
   const [workoutPlan, setWorkoutPlan] = useState<PersonalizedWorkoutOutput | null>(null);
   const { toast } = useToast();
@@ -93,6 +93,20 @@ export default function AiTrainerPage() {
     )
   }
 
+  if (user.plan !== 'premium' && !isAdmin) {
+    return (
+      <div className="flex flex-col items-center justify-center h-full text-center">
+        <Star className="w-16 h-16 text-accent mb-4" />
+        <h1 className="text-3xl font-bold mb-2">Upgrade to Premium</h1>
+        <p className="text-muted-foreground mb-4">The AI Trainer is a premium feature. Upgrade your plan to get access.</p>
+        <Button asChild>
+          <Link href="/subscription">Upgrade Now</Link>
+        </Button>
+      </div>
+    );
+  }
+
+
   return (
     <div className="container mx-auto max-w-2xl">
       <Card>
@@ -125,6 +139,28 @@ export default function AiTrainerPage() {
                         <SelectItem value="lose_weight">Lose Weight</SelectItem>
                         <SelectItem value="improve_endurance">Improve Endurance</SelectItem>
                         <SelectItem value="increase_flexibility">Increase Flexibility</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="experience"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Experience Level</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select your experience level" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="beginner">Beginner</SelectItem>
+                        <SelectItem value="intermediate">Intermediate</SelectItem>
+                        <SelectItem value="advanced">Advanced</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
