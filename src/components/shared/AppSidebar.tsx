@@ -58,7 +58,7 @@ export function AppSidebar() {
         <Link href="/" className="flex items-center gap-2">
           <HeartPulse className="w-8 h-8 text-primary" />
           <h1
-            className={`font-headline text-2xl font-bold text-foreground transition-opacity duration-200 ${
+            className={`font-headline text-2xl font-bold text-primary transition-opacity duration-200 ${
               state === "collapsed" ? "opacity-0" : "opacity-100"
             }`}
           >
