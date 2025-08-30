@@ -32,6 +32,7 @@ import { useSidebar } from "@/components/ui/sidebar";
 
 const menuItems = [
   { href: "/", label: "Dashboard", icon: Home },
+  { href: "/ai-trainer", label: "AI Trainer", icon: Bot, premiumOnly: true },
   { href: "/workouts", label: "Workouts", icon: Dumbbell },
   { href: "/progress", label: "Progress", icon: LineChart },
   { href: "/calculator", label: "Calculator", icon: UtensilsCrossed },
@@ -57,9 +58,9 @@ export function AppSidebar() {
   };
 
   const visibleMenuItems = menuItems.filter(item => {
-    if (loading) return false;
-    if (item.label === 'Profile' && !user) return false;
+    if (loading || !user) return false; // Don't show menu items if loading or logged out
     if (item.adminOnly) return isAdmin;
+    if (item.premiumOnly) return user.plan === 'premium';
     return true;
   });
 
@@ -79,7 +80,7 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent className="p-2">
         <SidebarMenu>
-          {visibleMenuItems.map(({ href, label, icon: Icon }) => (
+          {user && visibleMenuItems.map(({ href, label, icon: Icon }) => (
             <SidebarMenuItem key={href}>
               <SidebarMenuButton
                 as={Link}
