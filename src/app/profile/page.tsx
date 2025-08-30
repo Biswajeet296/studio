@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUserSession } from '@/hooks/use-user-session';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
@@ -9,22 +9,45 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { format, subDays, startOfWeek } from 'date-fns';
-import { Loader2, User, Mail, Calendar, Weight, Ruler, BarChart2, CheckCircle, Dumbbell } from 'lucide-react';
+import { Loader2, User, Mail, Calendar, Weight, Ruler, BarChart2, CheckCircle, Dumbbell, Edit, Save } from 'lucide-react';
 import Link from 'next/link';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
 
 type WeeklyProgress = {
   [date: string]: number;
 };
 
 export default function ProfilePage() {
-  const { user, loading } = useUserSession();
+  const { user, loading, updateUserSession } = useUserSession();
   const router = useRouter();
+  const { toast } = useToast();
+
   const [completedExercisesCount, setCompletedExercisesCount] = useState(0);
   const [weeklyProgress, setWeeklyProgress] = useState<WeeklyProgress>({});
+  const [isEditing, setIsEditing] = useState(false);
+
+  // Editable fields state
+  const [name, setName] = useState(user?.name || '');
+  const [age, setAge] = useState(user?.age?.toString() || '');
+  const [weight, setWeight] = useState(user?.weight?.toString() || '');
+  const [height, setHeight] = useState(user?.height?.toString() || '');
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(user?.avatarUrl || null);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!loading && !user) {
       router.replace('/login');
+    }
+    if (user) {
+        setName(user.name || '');
+        setAge(user.age?.toString() || '');
+        setWeight(user.weight?.toString() || '');
+        setHeight(user.height?.toString() || '');
+        setAvatarPreview(user.avatarUrl || null);
     }
   }, [user, loading, router]);
 
@@ -45,6 +68,14 @@ export default function ProfilePage() {
     }
   }, [user]);
 
+   useEffect(() => {
+    if (avatarFile) {
+        const url = URL.createObjectURL(avatarFile);
+        setAvatarPreview(url);
+        return () => URL.revokeObjectURL(url);
+    }
+   }, [avatarFile]);
+
   const chartData = useMemo(() => {
     const weekStart = startOfWeek(new Date(), { weekStartsOn: 1 }); // Monday
     return Array.from({ length: 7 }).map((_, i) => {
@@ -60,6 +91,45 @@ export default function ProfilePage() {
   const activeDays = useMemo(() => {
       return Object.values(weeklyProgress).filter(count => count > 0).length;
   }, [weeklyProgress]);
+  
+  const handleEditToggle = () => {
+    if (isEditing) {
+        // Reset fields if canceling
+        setName(user?.name || '');
+        setAge(user?.age?.toString() || '');
+        setWeight(user?.weight?.toString() || '');
+        setHeight(user?.height?.toString() || '');
+        setAvatarFile(null);
+        setAvatarPreview(user?.avatarUrl || null);
+    }
+    setIsEditing(!isEditing);
+  };
+
+  const handleSaveChanges = () => {
+    const parsedAge = age ? parseInt(age, 10) : undefined;
+    const parsedWeight = weight ? parseInt(weight, 10) : undefined;
+    const parsedHeight = height ? parseInt(height, 10) : undefined;
+
+    updateUserSession({
+        name,
+        age: parsedAge,
+        weight: parsedWeight,
+        height: parsedHeight,
+        avatarUrl: avatarPreview || undefined
+    });
+    toast({ title: "Profile Updated", description: "Your changes have been saved successfully." });
+    setIsEditing(false);
+  };
+  
+  const handleAvatarClick = () => {
+      fileInputRef.current?.click();
+  }
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+      if (event.target.files && event.target.files[0]) {
+          setAvatarFile(event.target.files[0]);
+      }
+  };
 
 
   if (loading || !user) {
@@ -74,20 +144,52 @@ export default function ProfilePage() {
     <div className="space-y-8">
       <Card>
         <CardHeader className="flex flex-col sm:flex-row items-center gap-6">
-           <Avatar className="h-24 w-24">
-              <AvatarImage src={`https://api.dicebear.com/8.x/lorelei/svg?seed=${user.email}`} alt={user.name || user.email} />
-              <AvatarFallback>{user.name?.charAt(0) || user.email.charAt(0)}</AvatarFallback>
-            </Avatar>
-            <div className="text-center sm:text-left">
-              <CardTitle className="font-headline text-3xl">{user.name || 'User'}</CardTitle>
-              <CardDescription className="flex items-center gap-2 mt-1">
+           <div className="relative">
+             <Avatar className="h-24 w-24 cursor-pointer" onClick={isEditing ? handleAvatarClick : undefined}>
+                <AvatarImage src={avatarPreview || `https://api.dicebear.com/8.x/lorelei/svg?seed=${user.email}`} alt={user.name || user.email} />
+                <AvatarFallback>{user.name?.charAt(0) || user.email.charAt(0)}</AvatarFallback>
+              </Avatar>
+              {isEditing && (
+                  <div className="absolute bottom-0 right-0 bg-primary text-primary-foreground rounded-full p-1.5 cursor-pointer hover:bg-primary/90">
+                      <Edit className="w-4 h-4" onClick={handleAvatarClick}/>
+                  </div>
+              )}
+              <Input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept="image/*" />
+           </div>
+            <div className="text-center sm:text-left flex-grow">
+              {isEditing ? (
+                  <Input value={name} onChange={e => setName(e.target.value)} placeholder="Your Name" className="text-3xl font-bold font-headline mb-2"/>
+              ) : (
+                <CardTitle className="font-headline text-3xl">{user.name || 'User'}</CardTitle>
+              )}
+              <CardDescription className="flex items-center justify-center sm:justify-start gap-2 mt-1">
                 <Mail className="w-4 h-4 text-muted-foreground" /> {user.email}
               </CardDescription>
                 <div className="flex flex-wrap justify-center sm:justify-start gap-x-4 gap-y-2 text-sm text-muted-foreground mt-2">
-                    {user.age && <div className="flex items-center gap-1"><Calendar className="w-4 h-4" /> {user.age} years old</div>}
-                    {user.weight && <div className="flex items-center gap-1"><Weight className="w-4 h-4" /> {user.weight} kg</div>}
-                    {user.height && <div className="flex items-center gap-1"><Ruler className="w-4 h-4" /> {user.height} cm</div>}
+                    {isEditing ? (
+                        <>
+                            <div className="flex items-center gap-1"><Calendar className="w-4 h-4" /><Input className="w-20 h-8" type="number" placeholder="Age" value={age} onChange={e => setAge(e.target.value)} /></div>
+                            <div className="flex items-center gap-1"><Weight className="w-4 h-4" /><Input className="w-20 h-8" type="number" placeholder="kg" value={weight} onChange={e => setWeight(e.target.value)} /></div>
+                            <div className="flex items-center gap-1"><Ruler className="w-4 h-4" /><Input className="w-20 h-8" type="number" placeholder="cm" value={height} onChange={e => setHeight(e.target.value)} /></div>
+                        </>
+                    ) : (
+                        <>
+                            {user.age && <div className="flex items-center gap-1"><Calendar className="w-4 h-4" /> {user.age} years old</div>}
+                            {user.weight && <div className="flex items-center gap-1"><Weight className="w-4 h-4" /> {user.weight} kg</div>}
+                            {user.height && <div className="flex items-center gap-1"><Ruler className="w-4 h-4" /> {user.height} cm</div>}
+                        </>
+                    )}
                 </div>
+            </div>
+            <div className="flex gap-2">
+                {isEditing && (
+                    <Button onClick={handleSaveChanges}>
+                        <Save className="mr-2 h-4 w-4"/> Save
+                    </Button>
+                )}
+                 <Button variant={isEditing ? "outline" : "default"} onClick={handleEditToggle}>
+                    {isEditing ? 'Cancel' : <><Edit className="mr-2 h-4 w-4"/> Edit Profile</>}
+                </Button>
             </div>
         </CardHeader>
       </Card>

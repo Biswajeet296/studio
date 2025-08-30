@@ -27,4 +27,5 @@ export type User = {
   gender?: 'boy' | 'girl';
   plan: 'free' | 'premium';
   equipment: string[];
+  avatarUrl?: string;
 };
