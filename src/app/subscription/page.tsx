@@ -63,12 +63,11 @@ export default function SubscriptionPage() {
   const handlePayment = async () => {
     setIsLoading(true);
     
-    // Step 1: Simulate creating an order on the backend.
-    // In a real app, you would make an API call to your server.
+    // In a real app, you would make an API call to your server to create an order.
+    // This is a simplified, simulated order creation.
     const orderAmount = 2900; // Amount in paisa (e.g., ₹29.00)
     const orderCurrency = "INR";
     
-    // This is a simplified, simulated API call.
     const simulatedOrder = {
         id: "order_" + Math.random().toString(36).substr(2, 9),
         amount: orderAmount,
@@ -83,7 +82,6 @@ export default function SubscriptionPage() {
         description: "Yearly Subscription",
         order_id: simulatedOrder.id,
         handler: function (response: any) {
-            // Step 2: Handle successful payment
             console.log("Payment successful", response);
             updateUserSession({ plan: 'premium' });
             toast({
@@ -125,8 +123,9 @@ export default function SubscriptionPage() {
         toast({
             variant: "destructive",
             title: "Configuration Error",
-            description: "Razorpay is not configured. Please contact support.",
+            description: "Razorpay is not configured. Please provide your Key ID in the .env file.",
         });
+        setIsLoading(false);
         return;
     }
     handlePayment();
@@ -192,7 +191,7 @@ export default function SubscriptionPage() {
                        <>
                         {isPremiumPlan && isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                         {isPremiumPlan && !isLoading && <Sparkles className="mr-2 h-4 w-4" />}
-                        {plan.cta}
+                        Complete Payment
                        </>
                     )}
                 </Button>
