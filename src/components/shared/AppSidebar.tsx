@@ -21,6 +21,7 @@ import {
   LogIn,
   Music,
   Sparkles,
+  Gem,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -33,6 +34,7 @@ const menuItems = [
   { href: "/progress", label: "Progress", icon: LineChart },
   { href: "/music", label: "Music", icon: Music },
   { href: "/ai-trainer", label: "AI Trainer", icon: Sparkles },
+  { href: "/subscription", label: "Subscription", icon: Gem, userOnly: true },
   { href: "/admin", label: "Admin", icon: Shield, adminOnly: true },
 ];
 
@@ -54,6 +56,7 @@ export function AppSidebar() {
   const visibleMenuItems = menuItems.filter(item => {
     if (loading) return false;
     if (item.adminOnly) return isAdmin;
+    if (item.userOnly) return !!user && !isAdmin;
     return true;
   });
 

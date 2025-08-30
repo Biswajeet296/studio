@@ -23,7 +23,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [showGenderDialog, setShowGenderDialog] = useState(false);
-  const { login, updateUserSession } = useUserSession();
+  const { login, updateUserSession, user } = useUserSession();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -32,17 +32,31 @@ export default function LoginPage() {
       title: "Login Successful",
       description: `Welcome back, ${email}!`,
     });
-    setShowGenderDialog(true);
+    // Check if gender is already set
+    const currentUser = JSON.parse(localStorage.getItem('homefit_user_session') || '{}');
+    if (currentUser.gender) {
+       router.push(currentUser.isAdmin ? "/admin" : "/");
+    } else {
+       setShowGenderDialog(true);
+    }
   };
   
   const handleGenderSelect = (gender: "boy" | "girl") => {
     const updatedUser = updateUserSession({ gender });
     setShowGenderDialog(false);
+
+    // After gender selection, decide where to go.
+    // If they don't have a subscription, send them to the subscription page.
     if (updatedUser) {
-      router.push(updatedUser.isAdmin ? "/admin" : "/");
+       if (updatedUser.isAdmin) {
+         router.push("/admin");
+       } else if (!updatedUser.subscription) {
+         router.push("/subscription");
+       } else {
+         router.push("/");
+       }
     } else {
-      // Fallback in case user is not available
-      router.push("/");
+      router.push("/"); // Fallback
     }
   };
 

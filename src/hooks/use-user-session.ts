@@ -7,6 +7,7 @@ export type User = {
   email: string;
   isAdmin: boolean;
   gender?: 'boy' | 'girl';
+  subscription?: 'basic' | 'premium';
 };
 
 const USER_SESSION_KEY = 'homefit_user_session';
@@ -20,13 +21,7 @@ export function useUserSession() {
     try {
       const storedUser = localStorage.getItem(USER_SESSION_KEY);
       if (storedUser) {
-        const parsedUser = JSON.parse(storedUser);
-        // Ensure no old subscription data persists
-        if (parsedUser.subscription) {
-          delete parsedUser.subscription;
-          localStorage.setItem(USER_SESSION_KEY, JSON.stringify(parsedUser));
-        }
-        setUser(parsedUser);
+        setUser(JSON.parse(storedUser));
       }
     } catch (error) {
       console.error('Failed to parse user session from localStorage', error);
@@ -38,6 +33,7 @@ export function useUserSession() {
 
   const login = useCallback((email: string) => {
     const isAdmin = email === ADMIN_EMAIL;
+    // For a new user, we won't set gender or subscription yet.
     const userData: User = { email, isAdmin };
     try {
       localStorage.setItem(USER_SESSION_KEY, JSON.stringify(userData));
@@ -59,9 +55,11 @@ export function useUserSession() {
   }, []);
 
   const updateUserSession = useCallback((data: Partial<User>) => {
-    if (!user) return null;
+    if (!user && !(data.email)) return null;
 
-    const updatedUser: User = { ...user, ...data };
+    const currentUser = user || { email: data.email!, isAdmin: data.email === ADMIN_EMAIL };
+
+    const updatedUser: User = { ...currentUser, ...data };
     try {
       localStorage.setItem(USER_SESSION_KEY, JSON.stringify(updatedUser));
       setUser(updatedUser);
