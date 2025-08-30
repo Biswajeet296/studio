@@ -26,7 +26,7 @@ export function useUserSession() {
   }, []);
 
   const login = useCallback((email: string, details?: Partial<User>) => {
-    const isAdmin = email === ADMIN_EMAIL;
+    const isAdmin = email.toLowerCase() === ADMIN_EMAIL;
     const userData: User = { 
         email, 
         isAdmin, 
