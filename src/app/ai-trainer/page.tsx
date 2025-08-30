@@ -123,6 +123,7 @@ export default function AiTrainerPage() {
 
   if (!user) {
     // This is a fallback while the redirect from useEffect is happening.
+    // It prevents rendering the main component before the user is loaded.
     return (
       <div className="flex justify-center items-center h-full">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />
@@ -189,7 +190,7 @@ export default function AiTrainerPage() {
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select your fitness level" />
-                        </Trigger>
+                        </SelectTrigger>
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="beginner">Beginner</SelectItem>
@@ -435,3 +436,5 @@ export default function AiTrainerPage() {
     </div>
   );
 }
+
+    
