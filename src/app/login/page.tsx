@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useUserSession } from "@/hooks/use-user-session";
 import { Button } from "@/components/ui/button";
@@ -30,9 +30,17 @@ export default function LoginPage() {
   const [isSignUpFlow, setIsSignUpFlow] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [showGenderDialog, setShowGenderDialog] = useState(false);
-  const { login, updateUserSession } = useUserSession();
+  const { login, updateUserSession, user, loading } = useUserSession();
   const router = useRouter();
   const { toast } = useToast();
+
+  useEffect(() => {
+    // If the session is loaded and a user exists, redirect them.
+    if (!loading && user) {
+      router.replace(user.isAdmin ? "/admin" : "/");
+    }
+  }, [user, loading, router]);
+
 
   const handleSuccessfulLogin = (isSignUp: boolean) => {
     toast({
@@ -96,6 +104,15 @@ export default function LoginPage() {
       }
     }, 1000);
   };
+
+  // While loading the session, show a loader to prevent flicker
+  if (loading || user) {
+    return (
+      <div className="flex items-center justify-center min-h-[calc(100vh-10rem)]">
+        <Loader2 className="w-16 h-16 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   return (
     <>
