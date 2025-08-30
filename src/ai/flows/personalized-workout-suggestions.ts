@@ -111,8 +111,8 @@ const personalizedWorkoutSuggestionsFlow = ai.defineFlow(
     const suggestedWorkout = textResult.output?.suggestedWorkout ?? '';
     const dietPlan = textResult.output?.dietPlan ?? '';
 
-    if (!suggestedWorkout) {
-       throw new Error('Failed to generate workout suggestion text.');
+    if (!suggestedWorkout || !dietPlan) {
+       throw new Error('Failed to generate workout or diet plan text.');
     }
     
     // Now generate the audio from the generated text
