@@ -24,6 +24,7 @@ const plans = [
       "Access to all workouts",
       "Progress tracking",
       "Music integration",
+      "Personalized AI Trainer"
     ],
     cta: "Select Basic Plan",
     planId: "basic",
@@ -32,10 +33,9 @@ const plans = [
     name: "Premium",
     price: "₹29",
     period: "/ year",
-    description: "Unlock the full potential with AI-powered training.",
+    description: "Support the app with a premium subscription.",
     features: [
       "All features from Basic",
-      "Personalized AI Trainer",
       "Advanced progress analytics",
       "Priority support",
     ],
@@ -46,7 +46,7 @@ const plans = [
 ];
 
 export default function SubscriptionPage() {
-  const { user, updateUserSession, isAdmin } = useUserSession();
+  const { user, updateUserSession } = useUserSession();
   const router = useRouter();
 
   const handleSelectPlan = (planId: "basic" | "premium") => {
@@ -59,7 +59,7 @@ export default function SubscriptionPage() {
       <div className="text-center mb-12">
         <h1 className="text-4xl font-headline font-bold">Choose Your Plan</h1>
         <p className="text-muted-foreground mt-2">
-          {isAdmin ? "As an admin, you have access to all features." : "Select the plan that best fits your fitness journey."}
+          Select the plan that best fits your fitness journey.
         </p>
       </div>
 
@@ -91,9 +91,9 @@ export default function SubscriptionPage() {
                 onClick={() => handleSelectPlan(plan.planId as "basic" | "premium")}
                 className="w-full"
                 variant={plan.isPremium ? "default" : "outline"}
-                disabled={isAdmin}
+                disabled={user?.plan === plan.planId}
               >
-                {isAdmin ? "Admin Access" : user?.plan === plan.planId ? "Current Plan" : plan.cta}
+                {user?.plan === plan.planId ? "Current Plan" : plan.cta}
               </Button>
             </CardFooter>
           </Card>
