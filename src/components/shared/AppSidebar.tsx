@@ -31,11 +31,11 @@ import { useUserSession } from "@/hooks/use-user-session";
 import { useSidebar } from "@/components/ui/sidebar";
 
 const menuItems = [
+  { href: "/calculator", label: "Calculator", icon: Calculator },
   { href: "/", label: "Dashboard", icon: Home },
   { href: "/workouts", label: "Workouts", icon: Dumbbell },
   { href: "/progress", label: "Progress", icon: LineChart },
   { href: "/ai-trainer", label: "AI Trainer", icon: Bot },
-  { href: "/calculator", label: "Calculator", icon: Calculator },
   { href: "/music", label: "Music", icon: Music },
   { href: "/profile", label: "Profile", icon: User },
   { href: "/support", label: "Support", icon: LifeBuoy },
