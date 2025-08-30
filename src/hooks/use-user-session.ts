@@ -20,7 +20,13 @@ export function useUserSession() {
     try {
       const storedUser = localStorage.getItem(USER_SESSION_KEY);
       if (storedUser) {
-        setUser(JSON.parse(storedUser));
+        const parsedUser = JSON.parse(storedUser);
+        // Ensure no old subscription data persists
+        if (parsedUser.subscription) {
+          delete parsedUser.subscription;
+          localStorage.setItem(USER_SESSION_KEY, JSON.stringify(parsedUser));
+        }
+        setUser(parsedUser);
       }
     } catch (error) {
       console.error('Failed to parse user session from localStorage', error);
