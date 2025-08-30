@@ -23,7 +23,7 @@ const plans = [
     {
         name: "Free",
         price: "₹0",
-        period: "/year",
+        period: "/month",
         features: [
             "Access to all basic workouts",
             "Track your progress",
@@ -35,8 +35,8 @@ const plans = [
     },
     {
         name: "Premium",
-        price: "₹1",
-        period: "/year",
+        price: "₹9",
+        period: "/month",
         features: [
             "Unlimited AI-powered workouts",
             "Personalized workout plans",
@@ -176,7 +176,7 @@ export default function SubscriptionPage() {
                   <CardFooter>
                      {isPremiumPlan ? (
                        <Button asChild className="w-full">
-                          <Link href="https://rzp.io/rzp/vtoAEqA" target="_blank">
+                          <Link href="https://rzp.io/l/Jd2hlOS" target="_blank">
                              <Sparkles className="mr-2 h-4 w-4" />
                               Upgrade to Premium
                           </Link>
