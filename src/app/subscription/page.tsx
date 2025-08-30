@@ -61,16 +61,6 @@ export default function SubscriptionPage() {
   const [isLoading, setIsLoading] = useState(false);
 
   const handlePayment = async () => {
-    if (typeof window.Razorpay === 'undefined') {
-        toast({
-            variant: "destructive",
-            title: "Payment Gateway Error",
-            description: "Razorpay script has not loaded. Please check your internet connection or refresh the page.",
-        });
-        setIsLoading(false);
-        return;
-    }
-
     // In a real app, you would make an API call to your server to create an order.
     // This is a simplified, simulated order creation.
     const orderAmount = 2900; // Amount in paisa (e.g., ₹29.00)
@@ -96,6 +86,7 @@ export default function SubscriptionPage() {
                 title: "Upgrade Successful!",
                 description: "Welcome to HomeFit Premium. You now have access to all features.",
             });
+            setIsLoading(false);
             router.push("/ai-trainer");
         },
         prefill: {
@@ -122,21 +113,32 @@ export default function SubscriptionPage() {
   };
 
   const handleUpgrade = () => {
-    setIsLoading(true);
+    if (isLoading) return;
+    
     if (!user) {
       router.push("/login?redirect=/subscription");
-      setIsLoading(false);
       return;
     }
+
+    if (typeof window.Razorpay === 'undefined') {
+        toast({
+            variant: "destructive",
+            title: "Payment Gateway Error",
+            description: "Razorpay is not available. Please check your connection or refresh the page.",
+        });
+        return;
+    }
+
     if (!process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID) {
         toast({
             variant: "destructive",
             title: "Configuration Error",
             description: "Razorpay Key ID is not configured. Please contact support.",
         });
-        setIsLoading(false);
         return;
     }
+    
+    setIsLoading(true);
     handlePayment();
   };
 
