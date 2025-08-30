@@ -62,12 +62,6 @@ export default function AdminPage() {
         setExercises(defaultExercises);
     }
   }, []);
-
-  useEffect(() => {
-    if (!loading && !isAdmin) {
-      router.replace("/login");
-    }
-  }, [isAdmin, loading, router]);
   
   const handleEditClick = (exercise: Exercise) => {
     setSelectedExercise(exercise);
@@ -104,7 +98,7 @@ export default function AdminPage() {
              <ShieldAlert className="w-16 h-16 text-destructive mb-4" />
             <h1 className="text-3xl font-bold mb-2">Access Denied</h1>
             <p className="text-muted-foreground">You do not have permission to view this page.</p>
-             <Button onClick={() => router.push('/login')} className="mt-4">Go to Login</Button>
+             <Button onClick={() => router.push('/')} className="mt-4">Go to Dashboard</Button>
         </div>
     )
   }
