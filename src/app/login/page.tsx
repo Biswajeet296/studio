@@ -18,6 +18,9 @@ import { useToast } from "@/hooks/use-toast";
 import { HeartPulse, Loader2 } from "lucide-react";
 import { GenderSelectionDialog } from "@/components/auth/GenderSelectionDialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { User } from "@/lib/types";
+
+const ALL_USERS_KEY = 'homefit_users';
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -35,7 +38,6 @@ export default function LoginPage() {
   const { toast } = useToast();
 
   useEffect(() => {
-    // If the session is loaded and a user exists, redirect them.
     if (!loading && user) {
       router.replace(user.isAdmin ? "/admin" : "/");
     }
@@ -67,6 +69,21 @@ export default function LoginPage() {
     setShowGenderDialog(false);
 
     if (isSignUpFlow) {
+        // If it's a new signup, also add the user to the "all users" list
+        if (updatedUser) {
+            try {
+                const allUsersStr = localStorage.getItem(ALL_USERS_KEY);
+                const allUsers: User[] = allUsersStr ? JSON.parse(allUsersStr) : [];
+                
+                // Avoid adding duplicates
+                if (!allUsers.find(u => u.email === updatedUser.email)) {
+                    allUsers.push(updatedUser);
+                    localStorage.setItem(ALL_USERS_KEY, JSON.stringify(allUsers));
+                }
+            } catch (error) {
+                console.error("Failed to update all users list in localStorage", error);
+            }
+        }
         router.push("/subscription");
     } else if (updatedUser) {
        if (updatedUser.isAdmin) {
@@ -86,10 +103,12 @@ export default function LoginPage() {
     setTimeout(() => {
       const userDetails = isSignUp ? { 
         name, 
-        age: parseInt(age), 
-        weight: parseInt(weight), 
-        height: parseInt(height) 
-      } : {};
+        age: parseInt(age) || undefined, 
+        weight: parseInt(weight) || undefined, 
+        height: parseInt(height) || undefined,
+        plan: 'free',
+        equipment: ['bodyweight']
+      } as Partial<User> : {};
       
       const result = login(email, userDetails);
       setIsLoading(false);
@@ -105,10 +124,9 @@ export default function LoginPage() {
     }, 1000);
   };
 
-  // While loading the session, show a loader to prevent flicker
   if (loading || user) {
     return (
-      <div className="flex items-center justify-center min-h-[calc(100vh-10rem)]">
+      <div className="flex items-center justify-center min-h-screen">
         <Loader2 className="w-16 h-16 animate-spin text-primary" />
       </div>
     );
@@ -116,7 +134,7 @@ export default function LoginPage() {
 
   return (
     <>
-      <div className="flex items-center justify-center min-h-[calc(100vh-10rem)] py-12">
+      <div className="flex items-center justify-center min-h-screen py-12">
         <Card className="w-full max-w-sm">
           <CardHeader className="text-center">
             <div className="flex justify-center mb-4">

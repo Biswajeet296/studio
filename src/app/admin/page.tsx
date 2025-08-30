@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUserSession } from "@/hooks/use-user-session";
-import type { Exercise } from "@/lib/types";
+import type { Exercise, User } from "@/lib/types";
 import { exercises as defaultExercises } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,17 +23,14 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Pencil, Trash2, PlusCircle, Loader2, ShieldAlert, Users, Activity } from "lucide-react";
+import { Pencil, Trash2, PlusCircle, Loader2, ShieldAlert, Users, Activity, CheckCircle, Star } from "lucide-react";
 import { EditExerciseDialog } from "@/components/admin/EditExerciseDialog";
 import { useToast } from "@/hooks/use-toast";
 
-
-// Mock data - replace with actual data fetching later
+// Mock data for active users - replace with actual data fetching later
 const mockStats = {
-    totalUsers: 150,
     activeUsers: 25,
 };
-
 
 export default function AdminPage() {
   const { isAdmin, loading } = useUserSession();
@@ -41,6 +38,7 @@ export default function AdminPage() {
   const { toast } = useToast();
 
   const [exercises, setExercises] = useState<Exercise[]>([]);
+  const [allUsers, setAllUsers] = useState<User[]>([]);
   const [isMounted, setIsMounted] = useState(false);
   const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
@@ -54,8 +52,13 @@ export default function AdminPage() {
         } else {
             setExercises(defaultExercises);
         }
+
+        const storedUsers = localStorage.getItem('homefit_users');
+        if (storedUsers) {
+            setAllUsers(JSON.parse(storedUsers));
+        }
     } catch (error) {
-        console.error("Failed to parse exercises from localStorage", error);
+        console.error("Failed to parse data from localStorage", error);
         setExercises(defaultExercises);
     }
   }, []);
@@ -116,7 +119,7 @@ export default function AdminPage() {
                     <Users className="h-4 w-4 text-muted-foreground" />
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">{mockStats.totalUsers}</div>
+                    <div className="text-2xl font-bold">{allUsers.length}</div>
                     <p className="text-xs text-muted-foreground">Total registered users</p>
                 </CardContent>
             </Card>
@@ -131,6 +134,39 @@ export default function AdminPage() {
                 </CardContent>
             </Card>
         </div>
+
+        <Card>
+            <CardHeader>
+                <CardTitle className="font-headline text-3xl">Customer Details</CardTitle>
+                <CardDescription>View information about your registered users.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Table>
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead>Name</TableHead>
+                            <TableHead>Email</TableHead>
+                            <TableHead>Subscription</TableHead>
+                        </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                        {allUsers.map((user) => (
+                            <TableRow key={user.email}>
+                                <TableCell className="font-medium">{user.name || 'N/A'}</TableCell>
+                                <TableCell>{user.email}</TableCell>
+                                <TableCell>
+                                    <Badge variant={user.plan === 'premium' ? 'default' : 'outline'} className={user.plan === 'premium' ? 'bg-green-500/20 text-green-700 border-green-500/50' : ''}>
+                                        {user.plan === 'premium' ? <Star className="mr-2 h-4 w-4" /> : <CheckCircle className="mr-2 h-4 w-4"/>}
+                                        {user.plan}
+                                    </Badge>
+                                </TableCell>
+                            </TableRow>
+                        ))}
+                    </TableBody>
+                </Table>
+            </CardContent>
+        </Card>
+
         <Card>
             <CardHeader className="flex flex-row items-center justify-between">
                 <div>
