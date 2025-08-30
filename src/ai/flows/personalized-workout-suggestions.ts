@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -135,7 +136,7 @@ const personalizedWorkoutSuggestionsFlow = ai.defineFlow(
     );
     const wavAudio = await toWav(audioBuffer);
     
-    const htmlWorkout = marked(suggestedWorkout) as string;
+    const htmlWorkout = await marked(suggestedWorkout);
 
     return {
       suggestedWorkout: htmlWorkout,
