@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useUserSession } from "@/hooks/use-user-session";
 import { Button } from "@/components/ui/button";
@@ -35,7 +35,7 @@ const plans = [
     },
     {
         name: "Premium",
-        price: "₹29",
+        price: "₹1",
         period: "/year",
         features: [
             "Unlimited AI-powered workouts",
@@ -59,70 +59,40 @@ export default function SubscriptionPage() {
   const { user, loading, updateUserSession } = useUserSession();
   const router = useRouter();
   const { toast } = useToast();
-  const paymentButtonRef = useRef<HTMLButtonElement>(null);
-
+  const [paymentInitiated, setPaymentInitiated] = useState(false);
+  
   useEffect(() => {
     if (!loading && !user) {
       router.push('/login?redirect=/subscription');
     }
   }, [loading, user, router]);
 
-
-  const handlePayment = () => {
-    const button = paymentButtonRef.current;
-    if (!button) return;
-
-    button.disabled = true;
-    button.innerHTML = `<span class="flex items-center gap-2"><svg class="animate-spin h-5 w-5 mr-3" viewBox="0 0 24 24">...</svg>Processing...</span>`;
-
-    const options = {
-        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
-        amount: 2900, // amount in the smallest currency unit
-        currency: "INR",
-        name: "HomeFit Premium",
-        description: "Yearly Subscription",
-        handler: function (response: any) {
-            updateUserSession({ plan: 'premium' });
-            toast({
-                title: "Upgrade Successful!",
-                description: "Welcome to Premium! All features are now unlocked.",
-            });
-            router.push('/ai-trainer');
-        },
-        prefill: {
-            name: user?.name,
-            email: user?.email,
-        },
-        theme: {
-            color: "#2563EB"
-        },
-        modal: {
-            ondismiss: function() {
-                if (button) {
-                    button.disabled = false;
-                    button.innerHTML = `<span class="flex items-center gap-2"><svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" /></svg>Upgrade to Premium</span>`;
-                }
-            }
-        }
-    };
-    
-    if (window.Razorpay) {
-        const rzp = new window.Razorpay(options);
-        rzp.open();
-    } else {
-        toast({
-            variant: "destructive",
-            title: "Error",
-            description: "Razorpay script not loaded. Please try again in a moment.",
-        });
-        if (button) {
-          button.disabled = false;
-          button.innerHTML = `<span>Upgrade to Premium</span>`;
-        }
-    }
+  const handleUpgrade = () => {
+    setPaymentInitiated(true);
+    // Direct user to external payment link
+    window.open('https://rzp.io/rzp/vtoAEqA', '_blank');
+  };
+  
+  const handleConfirmPayment = () => {
+    updateUserSession({ plan: 'premium' });
+    toast({
+        title: "Upgrade Successful!",
+        description: "Welcome to Premium! All features are now unlocked.",
+    });
+    router.push('/ai-trainer');
   };
 
-  if (loading || !user) {
+
+  if (loading) {
+      return (
+        <div className="flex justify-center items-center h-full">
+            <Loader2 className="h-16 w-16 animate-spin text-primary" />
+        </div>
+      );
+  }
+
+  if (!user) {
+      // useEffect will handle the redirect, return null or a loader to prevent flicker
       return (
         <div className="flex justify-center items-center h-full">
             <Loader2 className="h-16 w-16 animate-spin text-primary" />
@@ -205,10 +175,12 @@ export default function SubscriptionPage() {
                   </CardContent>
                   <CardFooter>
                      {isPremiumPlan ? (
-                        <Button className="w-full" onClick={handlePayment} ref={paymentButtonRef}>
+                       <Button asChild className="w-full">
+                          <Link href="https://rzp.io/rzp/vtoAEqA" target="_blank">
                              <Sparkles className="mr-2 h-4 w-4" />
-                            {isCurrentPlan ? "Manage Subscription" : "Upgrade to Premium"}
-                        </Button>
+                              Upgrade to Premium
+                          </Link>
+                       </Button>
                      ) : (
                         <Button
                           className="w-full"
@@ -223,6 +195,19 @@ export default function SubscriptionPage() {
                )
             })}
         </div>
+        
+         <Card className="mt-8 text-center">
+            <CardHeader>
+                <CardTitle className="font-headline">Already Paid?</CardTitle>
+                <CardDescription>If you have completed the payment, click the button below to activate your premium plan.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Button onClick={handleConfirmPayment}>
+                    <Check className="mr-2 h-4 w-4" />
+                    I've Completed the Payment
+                </Button>
+            </CardContent>
+        </Card>
       
          <div className="text-center mt-8">
             <Button variant="link" asChild>
