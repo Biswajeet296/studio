@@ -125,9 +125,7 @@ export default function AiTrainerPage() {
     return null; // Redirect is handled by the useEffect hook
   }
 
-  const hasAccess = user.plan === 'premium' || isAdmin;
-
-  if (!hasAccess) {
+  if (user.plan !== 'premium' && !isAdmin) {
     return (
         <Card className="max-w-md mx-auto text-center">
             <CardHeader>
@@ -430,3 +428,5 @@ export default function AiTrainerPage() {
     </div>
   );
 }
+
+    
