@@ -22,7 +22,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -33,12 +32,27 @@ import {
 import { Bot, Loader2, Sparkles } from "lucide-react";
 
 const formSchema = z.object({
-  fitnessGoals: z.string().min(3, "Please describe your goals."),
+  fitnessGoals: z.enum(["weight-loss", "muscle-gain", "endurance", "general-fitness"]),
   experienceLevel: z.enum(["beginner", "intermediate", "advanced"]),
-  availableEquipment: z.string().min(3, "List your available equipment."),
+  availableEquipment: z.enum(["bodyweight", "dumbbells", "resistance-bands", "full-gym"]),
 });
 
 type FormValues = z.infer<typeof formSchema>;
+
+const goalOptions = [
+    { value: "weight-loss", label: "Weight Loss" },
+    { value: "muscle-gain", label: "Muscle Gain" },
+    { value: "endurance", label: "Improve Endurance" },
+    { value: "general-fitness", label: "General Fitness" },
+];
+
+const equipmentOptions = [
+    { value: "bodyweight", label: "Bodyweight Only" },
+    { value: "dumbbells", label: "Dumbbells" },
+    { value: "resistance-bands", label: "Resistance Bands" },
+    { value: "full-gym", label: "Full Gym Access" },
+];
+
 
 export default function AiCoachPage() {
   const [suggestion, setSuggestion] = useState<string | null>(null);
@@ -49,9 +63,9 @@ export default function AiCoachPage() {
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      fitnessGoals: "",
+      fitnessGoals: "general-fitness",
       experienceLevel: "beginner",
-      availableEquipment: "Bodyweight only",
+      availableEquipment: "bodyweight",
     },
   });
 
@@ -93,12 +107,18 @@ export default function AiCoachPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>What are your fitness goals?</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="e.g., lose weight, build muscle"
-                        {...field}
-                      />
-                    </FormControl>
+                     <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select your fitness goal" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {goalOptions.map(option => (
+                            <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -131,12 +151,18 @@ export default function AiCoachPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>What equipment do you have?</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="e.g., dumbbells, resistance bands"
-                        {...field}
-                      />
-                    </FormControl>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Select your available equipment" />
+                            </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                            {equipmentOptions.map(option => (
+                                <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}
