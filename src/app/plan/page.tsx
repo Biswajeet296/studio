@@ -11,6 +11,7 @@ import { Loader2, CheckCircle, Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 function DayProgressIndicator({ progress }: { progress: number }) {
   if (progress >= 100) {
