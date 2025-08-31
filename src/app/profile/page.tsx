@@ -9,11 +9,12 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { format, subDays, startOfWeek } from 'date-fns';
-import { Loader2, User, Mail, Calendar, Weight, Ruler, BarChart2, CheckCircle, Dumbbell, Edit, Save, LogOut } from 'lucide-react';
+import { Loader2, User, Mail, Calendar, Weight, Ruler, BarChart2, CheckCircle, Dumbbell, Edit, Save, LogOut, Star, Sparkles } from 'lucide-react';
 import Link from 'next/link';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
+import { Badge } from '@/components/ui/badge';
 
 type WeeklyProgress = {
   [date: string]: number;
@@ -166,10 +167,16 @@ export default function ProfilePage() {
               ) : (
                 <CardTitle className="font-headline text-3xl">{user.name || 'User'}</CardTitle>
               )}
-              <CardDescription className="flex items-center justify-center sm:justify-start gap-2 mt-1">
-                <Mail className="w-4 h-4 text-muted-foreground" /> {user.email}
-              </CardDescription>
-                <div className="flex flex-wrap justify-center sm:justify-start gap-x-4 gap-y-2 text-sm text-muted-foreground mt-2">
+                <div className="flex flex-col sm:flex-row gap-x-4 gap-y-2 text-muted-foreground mt-1">
+                    <CardDescription className="flex items-center justify-center sm:justify-start gap-2">
+                        <Mail className="w-4 h-4 text-muted-foreground" /> {user.email}
+                    </CardDescription>
+                    <CardDescription className="flex items-center justify-center sm:justify-start gap-2 capitalize">
+                        <Star className="w-4 h-4 text-muted-foreground" /> 
+                        {user.plan} Plan
+                    </CardDescription>
+                </div>
+                <div className="flex flex-wrap justify-center sm:justify-start gap-x-4 gap-y-2 text-sm text-muted-foreground mt-4">
                     {isEditing ? (
                         <>
                             <div className="flex items-center gap-1"><Calendar className="w-4 h-4" /><Input className="w-20 h-8" type="number" placeholder="Age" value={age} onChange={e => setAge(e.target.value)} /></div>
@@ -185,15 +192,26 @@ export default function ProfilePage() {
                     )}
                 </div>
             </div>
-            <div className="flex gap-2">
-                {isEditing && (
-                    <Button onClick={handleSaveChanges}>
-                        <Save className="mr-2 h-4 w-4"/> Save
+            <div className="flex flex-col sm:flex-row gap-2">
+                {isEditing ? (
+                    <>
+                        <Button onClick={handleSaveChanges} className="w-full sm:w-auto">
+                            <Save className="mr-2 h-4 w-4"/> Save
+                        </Button>
+                        <Button variant="outline" onClick={handleEditToggle} className="w-full sm:w-auto">
+                            Cancel
+                        </Button>
+                    </>
+                ) : (
+                    <Button variant="default" onClick={handleEditToggle} className="w-full sm:w-auto">
+                        <Edit className="mr-2 h-4 w-4"/> Edit Profile
                     </Button>
                 )}
-                 <Button variant={isEditing ? "outline" : "default"} onClick={handleEditToggle}>
-                    {isEditing ? 'Cancel' : <><Edit className="mr-2 h-4 w-4"/> Edit Profile</>}
-                </Button>
+                 {user.plan === 'premium' ? (
+                     <Button asChild variant="outline" className="w-full sm:w-auto"><Link href="/subscription"><Sparkles className="mr-2 h-4 w-4" />Manage Subscription</Link></Button>
+                 ) : (
+                     <Button asChild className="w-full sm:w-auto"><Link href="/premium"><Star className="mr-2 h-4 w-4" />Upgrade Plan</Link></Button>
+                 )}
             </div>
         </CardHeader>
       </Card>
@@ -264,3 +282,5 @@ export default function ProfilePage() {
     </div>
   );
 }
+
+    
