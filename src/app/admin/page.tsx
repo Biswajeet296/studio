@@ -27,7 +27,6 @@ import { Pencil, Trash2, PlusCircle, Loader2, ShieldAlert, Users, Activity } fro
 import { EditExerciseDialog } from "@/components/admin/EditExerciseDialog";
 import { useToast } from "@/hooks/use-toast";
 import { format } from 'date-fns';
-import { PlanMediaManager } from "@/components/admin/PlanMediaManager";
 
 // Mock data for active users - replace with actual data fetching later
 const mockStats = {
@@ -181,8 +180,6 @@ export default function AdminPage() {
                 </Table>
             </CardContent>
         </Card>
-
-        <PlanMediaManager />
 
         <Card>
             <CardHeader className="flex flex-row items-center justify-between">
