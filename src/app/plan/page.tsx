@@ -5,7 +5,7 @@ import { useUserSession } from "@/hooks/use-user-session";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
 import { generatePlanForDay, type DailyWorkout } from "@/lib/plan";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import { Loader2, CheckCircle, ArrowLeft, ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -84,7 +84,7 @@ function DayCard({ day, user, onProgressUpdate }: { day: number; user: any, onPr
   );
   
   // A completed day is just a non-interactive card.
-  if (progress >= 100) {
+  if (progress >= 100 && isRestDay) {
       return <div>{cardContent}</div>;
   }
 
@@ -105,9 +105,12 @@ export default function PlanPage() {
     const startDay = useMemo(() => page * 30 + 1, [page]);
     const days = useMemo(() => Array.from({ length: 30 }, (_, i) => startDay + i), [startDay]);
 
-    const handleProgressUpdate = (day: number, progress: number) => {
-        setProgressMap(prev => ({ ...prev, [day]: progress }));
-    };
+    const handleProgressUpdate = useCallback((day: number, progress: number) => {
+        setProgressMap(prev => {
+            if (prev[day] === progress) return prev;
+            return { ...prev, [day]: progress };
+        });
+    }, []);
 
     const isCurrentPageComplete = useMemo(() => {
         return days.every(day => (progressMap[day] ?? 0) >= 100);
