@@ -105,16 +105,19 @@ export function generatePlanForDay(day: number, user: User): DailyWorkout {
   const timeIncrease = Math.floor((day - 1) * 5); 
   const progressiveHoldTime = Math.min(baseHoldTime + timeIncrease, 180); // Cap at 3 minutes (180s)
 
-  workoutExercises.push({
-    name: 'Plank',
-    duration: progressiveHoldTime,
-  });
+  if (!selectedNames.has('Plank')) {
+    workoutExercises.push({
+      name: 'Plank',
+      duration: progressiveHoldTime,
+    });
+  }
 
-  workoutExercises.push({
-    name: 'Cobra Stretch',
-    duration: progressiveHoldTime,
-  });
-
+  if (!selectedNames.has('Cobra Stretch')) {
+    workoutExercises.push({
+      name: 'Cobra Stretch',
+      duration: progressiveHoldTime,
+    });
+  }
 
   return {
     day,
@@ -122,5 +125,3 @@ export function generatePlanForDay(day: number, user: User): DailyWorkout {
     exercises: workoutExercises,
   };
 }
-
-    
