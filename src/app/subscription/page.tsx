@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -197,6 +196,9 @@ export default function SubscriptionPage() {
                         <Button size="lg" className="w-full" onClick={handlePayment} disabled={isProcessing}>
                             {isProcessing ? <Loader2 className="animate-spin" /> : "Upgrade Now"}
                         </Button>
+                         <p className="text-xs text-muted-foreground mt-2 text-center">
+                            Please do not make payments using the QR code. Use other payment methods for a successful transaction.
+                        </p>
                     </CardFooter>
                 </Card>
             </div>
