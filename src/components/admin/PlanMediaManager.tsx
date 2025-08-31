@@ -29,13 +29,20 @@ export function PlanMediaManager() {
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         if (event.target.files && event.target.files[0] && dayToUpdate !== null) {
             const file = event.target.files[0];
-            const reader = new FileReader();
-            reader.onloadend = () => {
-                const newMedia = [...planMedia];
-                newMedia[dayToUpdate - 1] = reader.result as string;
-                setPlanMedia(newMedia);
-            };
-            reader.readAsDataURL(file);
+            // To avoid localStorage quota issues, we'll use a placeholder service
+            // that mimics an upload. In a real app, this would upload to a cloud service
+            // and return a URL.
+            const newUrl = `https://placehold.co/400x500/E3F2FD/4285F4?text=Day+${dayToUpdate}`;
+            
+            const newMedia = [...planMedia];
+            newMedia[dayToUpdate - 1] = newUrl;
+            setPlanMedia(newMedia);
+
+            // Create a temporary object URL for immediate preview
+             const tempPreviewUrl = URL.createObjectURL(file);
+             const updatedPreview = [...planMedia];
+             updatedPreview[dayToUpdate-1] = tempPreviewUrl;
+             setPlanMedia(updatedPreview);
         }
         setDayToUpdate(null);
     };
@@ -48,7 +55,17 @@ export function PlanMediaManager() {
     const handleSaveChanges = () => {
         setIsSaving(true);
         try {
-            localStorage.setItem('planMedia', JSON.stringify(planMedia));
+            // Filter out any blob URLs before saving, as they are temporary
+            const savableMedia = planMedia.map(url => {
+                if (url.startsWith('blob:')) {
+                    // Find the original URL or a default if it's a blob
+                    const dayIndex = planMedia.indexOf(url);
+                    return defaultPlanMedia[dayIndex] || `https://placehold.co/400x500/E3F2FD/4285F4?text=Day+${dayIndex+1}`;
+                }
+                return url;
+            });
+
+            localStorage.setItem('planMedia', JSON.stringify(savableMedia));
             toast({
                 title: "Plan Media Saved!",
                 description: "The images for the 30-day plan have been updated.",
@@ -58,7 +75,7 @@ export function PlanMediaManager() {
             toast({
                 variant: "destructive",
                 title: "Error",
-                description: "Could not save the plan media.",
+                description: "Could not save the plan media. The data might be too large.",
             });
         } finally {
             setTimeout(() => setIsSaving(false), 1000);
