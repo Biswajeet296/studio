@@ -19,27 +19,36 @@ function AppInitializer({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
 
+  const isPublicPath = [
+      '/login', 
+      '/signup', 
+      '/auth/callback', 
+      '/auth/verify', 
+      '/auth/forgot-password'
+    ].includes(pathname);
+
+
   useEffect(() => {
-    const publicPaths = ['/login', '/signup', '/auth/callback', '/auth/verify'];
-    if (!loading && !user && !publicPaths.includes(pathname)) {
+    if (!loading && !user && !isPublicPath) {
       router.replace('/login');
     }
-  }, [user, loading, pathname, router]);
+  }, [user, loading, pathname, router, isPublicPath]);
 
-  const publicPaths = ['/login', '/signup', '/auth/callback', '/auth/verify'];
-  if (publicPaths.includes(pathname)) {
-    if (loading) {
-       return (
-        <div className="flex h-screen w-full items-center justify-center">
-            <Loader2 className="h-16 w-16 animate-spin text-primary" />
-        </div>
-       );
-    }
-    return <>{children}</>;
+  if (loading) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <Loader2 className="h-16 w-16 animate-spin text-primary" />
+      </div>
+    );
   }
 
-  if (loading || !user) {
-    return (
+  if (isPublicPath) {
+    return <>{children}</>;
+  }
+  
+  if (!user) {
+    // This state can occur briefly during redirection, so we show a loader.
+     return (
       <div className="flex h-screen w-full items-center justify-center">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />
       </div>
