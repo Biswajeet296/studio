@@ -22,11 +22,30 @@ import Link from "next/link";
 
 const ALL_USERS_KEY = 'homefit_users';
 
+const manageAllUsers = (userToAdd: User) => {
+    try {
+        const allUsersStr = localStorage.getItem(ALL_USERS_KEY);
+        const allUsers: User[] = allUsersStr ? JSON.parse(allUsersStr) : [];
+        
+        const userIndex = allUsers.findIndex(u => u.email === userToAdd.email);
+
+        if (userIndex > -1) {
+            allUsers[userIndex] = { ...allUsers[userIndex], ...userToAdd };
+        } else {
+            allUsers.push(userToAdd);
+        }
+        localStorage.setItem(ALL_USERS_KEY, JSON.stringify(allUsers));
+    } catch (error) {
+        console.error("Failed to update all users list in localStorage", error);
+    }
+};
+
+
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const { user, loading } = useUserSession();
+  const { user, login, loading } = useUserSession();
   const router = useRouter();
   const { toast } = useToast();
 
@@ -36,26 +55,31 @@ export default function LoginPage() {
     }
   }, [user, loading, router]);
   
+  const handleSuccessfulLogin = (loggedInUser: User) => {
+    toast({
+        title: "Login Successful",
+        description: `Welcome back, ${loggedInUser.name || loggedInUser.email}!`,
+    });
+    manageAllUsers(loggedInUser);
+    router.replace(loggedInUser.isAdmin ? "/admin" : "/");
+  };
+
   const handleLoginSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsLoading(true);
 
     setTimeout(() => {
-      // Check if user exists before redirecting to OTP
-      const allUsersStr = localStorage.getItem(ALL_USERS_KEY);
-      const allUsers: User[] = allUsersStr ? JSON.parse(allUsersStr) : [];
-      const userExists = allUsers.some(u => u.email.toLowerCase() === email.toLowerCase());
+        const result = login(email, {}); // No details needed for login
+        setIsLoading(false);
 
-      setIsLoading(false);
-
-      if (userExists || email.toLowerCase() === 'bablubehera67@gmail.com') {
-         router.push(`/auth/otp?email=${encodeURIComponent(email)}`);
-      } else {
-        toast({
-          variant: "destructive",
-          title: "Login Failed",
-          description: "No account found with this email. Please sign up.",
-        });
+        if (result.success && result.user) {
+            handleSuccessfulLogin(result.user);
+        } else {
+            toast({
+            variant: "destructive",
+            title: "Login Failed",
+            description: result.message || "Could not log you in. Please try again.",
+            });
       }
     }, 1000);
   };
@@ -140,3 +164,5 @@ export default function LoginPage() {
     </>
   );
 }
+
+    
