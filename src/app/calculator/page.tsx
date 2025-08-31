@@ -187,7 +187,7 @@ export default function CalculatorPage() {
             </CardHeader>
             <CardContent>
                 <Button asChild>
-                    <Link href="/subscription">
+                    <Link href="/premium">
                         <Sparkles className="mr-2 h-4 w-4" />
                         Upgrade Now
                     </Link>

@@ -96,8 +96,8 @@ export function AppSidebar() {
               <SidebarMenuItem>
                 <SidebarMenuButton
                   as={Link}
-                  href="/subscription"
-                  isActive={isActive("/subscription")}
+                  href="/premium"
+                  isActive={isActive("/premium")}
                   tooltip="Upgrade"
                   className="!bg-accent/20 !text-accent-foreground hover:!bg-accent/30"
                 >

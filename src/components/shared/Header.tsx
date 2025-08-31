@@ -33,7 +33,7 @@ export function Header() {
       <div className="flex-1 flex items-center justify-end gap-2">
         {user && !isPremium && (
              <Button asChild className="bg-accent hover:bg-accent/90 text-accent-foreground animate-in fade-in-50">
-                <Link href="/subscription">
+                <Link href="/premium">
                     <Star className="mr-2 h-4 w-4" />
                     <span>Upgrade to Premium</span>
                 </Link>

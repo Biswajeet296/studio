@@ -75,7 +75,7 @@ export default function Home() {
                     </div>
                 </div>
                  <Button asChild className="w-full md:w-auto">
-                    <Link href={isPremium ? "/ai-trainer" : "/subscription"}>
+                    <Link href={isPremium ? "/ai-trainer" : "/premium"}>
                         {isPremium ? <Sparkles className="mr-2 h-4 w-4" /> : <Star className="mr-2 h-4 w-4" />}
                         {isPremium ? "Try the AI Trainer" : "Upgrade to Premium"}
                     </Link>
@@ -100,7 +100,7 @@ export default function Home() {
                     </div>
                 </div>
                 <Button asChild className="w-full md:w-auto">
-                   <Link href={isPremium ? "/calculator" : "/subscription"}>
+                   <Link href={isPremium ? "/calculator" : "/premium"}>
                         {isPremium ? <Sparkles className="mr-2 h-4 w-4" /> : <Star className="mr-2 h-4 w-4" />}
                         {isPremium ? "Try the AI Calculator" : "Upgrade to Premium"}
                     </Link>
