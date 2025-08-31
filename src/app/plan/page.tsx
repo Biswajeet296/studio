@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import Link from "next/link";
 import { generatePlanForDay } from "@/lib/plan";
 import { useEffect, useState } from "react";
-import { Loader2, CheckCircle, Lock } from "lucide-react";
+import { Loader2, CheckCircle, Lock, ArrowLeft, ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 
@@ -100,6 +100,7 @@ function DayCard({ day, user }: { day: number; user: any }) {
 export default function PlanPage() {
     const { user, loading } = useUserSession();
     const router = useRouter();
+    const [page, setPage] = useState(0);
 
     if (loading) {
         return (
@@ -113,18 +114,29 @@ export default function PlanPage() {
         router.replace('/login');
         return null;
     }
-
-    const days = Array.from({ length: 30 }, (_, i) => i + 1);
+    
+    const startDay = page * 30 + 1;
+    const endDay = startDay + 29;
+    const days = Array.from({ length: 30 }, (_, i) => startDay + i);
 
     return (
         <div className="space-y-8">
             <div>
-                <h1 className="font-headline text-4xl">Your 30-Day Plan</h1>
-                <p className="text-muted-foreground">
-                    A personalized 30-day plan to get you started. Click a day to see your workout.
+                <h1 className="font-headline text-4xl">Your Continuous Plan</h1>
+                 <p className="text-muted-foreground">
+                    Showing Days {startDay} - {endDay}. Your fitness journey never ends!
                 </p>
             </div>
             
+            <div className="flex justify-between items-center">
+                <Button onClick={() => setPage(p => Math.max(0, p - 1))} disabled={page === 0}>
+                    <ArrowLeft className="mr-2 h-4 w-4"/> Previous 30 Days
+                </Button>
+                <Button onClick={() => setPage(p => p + 1)}>
+                    Next 30 Days <ArrowRight className="ml-2 h-4 w-4"/>
+                </Button>
+            </div>
+
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                 {days.map(day => (
                     <DayCard key={day} day={day} user={user} />
