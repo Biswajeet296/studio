@@ -114,14 +114,14 @@ export default function PlanPage() {
         return null;
     }
 
-    const days = Array.from({ length: 60 }, (_, i) => i + 1);
+    const days = Array.from({ length: 30 }, (_, i) => i + 1);
 
     return (
         <div className="space-y-8">
             <div>
-                <h1 className="font-headline text-4xl">Your Continuous Plan</h1>
+                <h1 className="font-headline text-4xl">Your 30-Day Plan</h1>
                 <p className="text-muted-foreground">
-                    A personalized plan that cycles to keep you getting stronger. Click a day to see your workout.
+                    A personalized 30-day plan to get you started. Click a day to see your workout.
                 </p>
             </div>
             
