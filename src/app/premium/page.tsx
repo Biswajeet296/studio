@@ -16,7 +16,7 @@ import { useUserSession } from "@/hooks/use-user-session";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const premiumFeatures = [
     {
@@ -47,6 +47,13 @@ export default function PremiumPage() {
     const { toast } = useToast();
     const [isRestoring, setIsRestoring] = useState(false);
 
+    useEffect(() => {
+      if (!loading && user && user.plan === 'premium') {
+        router.replace('/');
+      }
+    }, [user, loading, router]);
+
+
     if (loading) {
         return (
             <div className="flex justify-center items-center h-full">
@@ -56,7 +63,6 @@ export default function PremiumPage() {
     }
     
     if (user && user.plan === 'premium') {
-        router.replace('/');
         return null;
     }
     
