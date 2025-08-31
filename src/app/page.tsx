@@ -16,11 +16,11 @@ export default function Home() {
       <div className="relative rounded-xl overflow-hidden">
         <Image 
           src="https://picsum.photos/1200/400"
-          alt="Hero image of a person working out"
+          alt="Hero image with dumbbells"
           width={1200}
           height={400}
           className="w-full object-cover aspect-[3/1]"
-          data-ai-hint="fitness workout"
+          data-ai-hint="dumbbells"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
         <div className="absolute bottom-0 left-0 p-8">
