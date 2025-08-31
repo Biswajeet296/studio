@@ -111,6 +111,7 @@ export default function PlanPage() {
 
     const startDay = useMemo(() => page * 30 + 1, [page]);
     const days = useMemo(() => Array.from({ length: 30 }, (_, i) => startDay + i), [startDay]);
+    const endDay = startDay + 29;
 
     const handleProgressUpdate = useCallback((day: number, progress: number) => {
         setProgressMap(prev => {
@@ -119,9 +120,10 @@ export default function PlanPage() {
         });
     }, []);
 
-    const isCurrentPageComplete = useMemo(() => {
-        return days.every(day => (progressMap[day] ?? 0) >= 100);
-    }, [days, progressMap]);
+    const canGoToNextPage = useMemo(() => {
+        // Allow moving to the next page if the last day of the current page is complete.
+        return (progressMap[endDay] ?? 0) >= 100;
+    }, [endDay, progressMap]);
 
 
     if (loading) {
@@ -137,8 +139,6 @@ export default function PlanPage() {
         return null;
     }
     
-    const endDay = startDay + 29;
-
     return (
         <div className="space-y-8">
             <div>
@@ -152,7 +152,7 @@ export default function PlanPage() {
                 <Button onClick={() => setPage(p => Math.max(0, p - 1))} disabled={page === 0}>
                     <ArrowLeft className="mr-2 h-4 w-4"/> Previous 30 Days
                 </Button>
-                <Button onClick={() => setPage(p => p + 1)} disabled={!isCurrentPageComplete}>
+                <Button onClick={() => setPage(p => p + 1)} disabled={!canGoToNextPage}>
                     Next 30 Days <ArrowRight className="ml-2 h-4 w-4"/>
                 </Button>
             </div>
