@@ -80,56 +80,39 @@ export function generatePlanForDay(day: number, user: User): DailyWorkout {
   if (dayStructure.focus === 'Rest') {
     return { day, focus: 'Rest Day', exercises: [] };
   }
-
+  
+  const targetExercises = Math.round(8 + (day - 1) * (8 / 29)); // Ramps from 8 to 16 over 30 days
   const workoutExercises: DailyExercise[] = [];
   const selectedNames = new Set<string>();
 
-  dayStructure.categories.forEach(category => {
-    const categoryExercises = allExercises.filter(ex => ex.category === category);
-    // Select 2-3 exercises from each category for variety
-    const numToSelect = category.toLowerCase() === 'abs' ? 1 : 2;
-    for (let i = 0; i < numToSelect; i++) {
-        const exercise = categoryExercises[Math.floor(Math.random() * categoryExercises.length)];
-        if (exercise && !selectedNames.has(exercise.name)) {
-            let dailyExercise: DailyExercise;
-            if (exercise.type === 'timed') {
-                const baseDuration = exercise.duration || 30;
-                const newDuration = Math.round(baseDuration * intensity * progressFactor / 5) * 5; // Round to nearest 5s
-                dailyExercise = { name: exercise.name, sets, duration: newDuration };
-            } else {
-                 const repRange = exercise.reps ? exercise.reps.split('-').map(Number) : [8, 12];
-                 const baseReps = repRange.length > 1 ? repRange[0] : repRange[0] || 8;
-                 const newReps = Math.round(baseReps * intensity * progressFactor);
-                 dailyExercise = { name: exercise.name, sets, reps: `${newReps}-${newReps + 3}` };
-            }
-            workoutExercises.push(dailyExercise);
-            selectedNames.add(exercise.name);
+  const availableExercises = dayStructure.categories.flatMap(category => 
+    allExercises.filter(ex => ex.category === category)
+  );
+
+  while(workoutExercises.length < targetExercises && availableExercises.length > 0) {
+      const exerciseIndex = Math.floor(Math.random() * availableExercises.length);
+      const exercise = availableExercises[exerciseIndex];
+      
+      if (exercise && !selectedNames.has(exercise.name)) {
+        let dailyExercise: DailyExercise;
+        if (exercise.type === 'timed') {
+            const baseDuration = exercise.duration || 30;
+            const newDuration = Math.round(baseDuration * intensity * progressFactor / 5) * 5; // Round to nearest 5s
+            dailyExercise = { name: exercise.name, sets, duration: newDuration };
+        } else {
+             const repRange = exercise.reps ? exercise.reps.split('-').map(Number) : [8, 12];
+             const baseReps = repRange.length > 1 ? repRange[0] : repRange[0] || 8;
+             const newReps = Math.round(baseReps * intensity * progressFactor);
+             dailyExercise = { name: exercise.name, sets, reps: `${newReps}-${newReps + 3}` };
         }
-    }
-  });
-
-  // Add progressive Plank and Cobra Stretch
-  const baseHoldTime = 30; // 30 seconds
-  // Increase by 5 seconds each day, but slower in the first week.
-  const timeIncrease = Math.floor((day - 1) * 5); 
-  const progressiveHoldTime = Math.min(baseHoldTime + timeIncrease, 180); // Cap at 3 minutes (180s)
-
-  if (!selectedNames.has('Plank')) {
-    workoutExercises.push({
-      name: 'Plank',
-      sets: 1, // Special case for a single long hold
-      duration: progressiveHoldTime,
-    });
-    selectedNames.add('Plank');
-  }
-
-  if (!selectedNames.has('Cobra Stretch')) {
-    workoutExercises.push({
-      name: 'Cobra Stretch',
-      sets: 1, // Special case for a single long hold
-      duration: progressiveHoldTime,
-    });
-    selectedNames.add('Cobra Stretch');
+        workoutExercises.push(dailyExercise);
+        selectedNames.add(exercise.name);
+        // Remove the selected exercise to avoid picking it again
+        availableExercises.splice(exerciseIndex, 1);
+      } else {
+        // If we picked a duplicate (unlikely with splice but safe), or exercise is null, remove it
+        availableExercises.splice(exerciseIndex, 1);
+      }
   }
 
   return {
