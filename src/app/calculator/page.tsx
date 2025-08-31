@@ -31,11 +31,12 @@ import {
 } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Input } from "@/components/ui/input";
-import { Calculator, Flame, UtensilsCrossed, Loader2, Sparkles, AlertCircle, Camera, X } from "lucide-react";
+import { Calculator, Flame, UtensilsCrossed, Loader2, Sparkles, AlertCircle, Camera, X, Star } from "lucide-react";
 import { useUserSession } from "@/hooks/use-user-session";
 import { getFoodCalories, type FoodCalorieOutput } from "@/ai/flows/food-calorie-flow";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 const formSchema = z.object({
   gender: z.enum(["male", "female"]),
@@ -170,6 +171,33 @@ export default function CalculatorPage() {
 
   if (!user) {
     return null; // Redirect is handled by the useEffect hook
+  }
+  
+  if (user.plan !== 'premium') {
+    return (
+       <div className="container mx-auto max-w-2xl text-center py-12">
+          <Card>
+              <CardHeader>
+                  <div className="mx-auto bg-primary text-primary-foreground p-4 rounded-full w-fit mb-4">
+                      <Star className="h-10 w-10" />
+                  </div>
+                  <CardTitle className="font-headline text-3xl">Upgrade to Premium</CardTitle>
+                  <CardDescription>
+                      The Calorie Calculator and Food Lookup tool are exclusive features for our premium members.
+                  </CardDescription>
+              </CardHeader>
+              <CardContent>
+                  <p className="mb-6">Unlock this tool, our AI trainer, advanced analytics, and more by upgrading your plan.</p>
+                  <Button asChild size="lg">
+                      <Link href="/subscription">
+                           <Sparkles className="mr-2 h-4 w-4" />
+                          Upgrade Now
+                      </Link>
+                  </Button>
+              </CardContent>
+          </Card>
+      </div>
+    );
   }
 
   return (
