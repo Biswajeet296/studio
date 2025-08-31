@@ -24,6 +24,7 @@ import {
   LifeBuoy,
   UtensilsCrossed,
   Star,
+  CalendarCheck,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -33,6 +34,7 @@ import { useSidebar } from "@/components/ui/sidebar";
 const menuItems = [
   { href: "/", label: "Dashboard", icon: Home },
   { href: "/workouts", label: "Workouts", icon: Dumbbell },
+  { href: "/plan", label: "30-Day Plan", icon: CalendarCheck },
   { href: "/progress", label: "Progress", icon: LineChart },
   { href: "/calculator", label: "Calculator", icon: UtensilsCrossed, premium: true },
   { href: "/ai-trainer", label: "AI Trainer", icon: Bot, premium: true },
