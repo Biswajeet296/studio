@@ -4,7 +4,7 @@
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useUserSession } from "@/hooks/use-user-session";
 import { Button } from "@/components/ui/button";
-import { HeartPulse, User, RefreshCw, UtensilsCrossed, Flame } from "lucide-react";
+import { HeartPulse, User, RefreshCw, UtensilsCrossed, Flame, Sparkles, Bot } from "lucide-react";
 import { ThemeToggleButton } from "@/components/theme/ThemeToggleButton";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -28,23 +28,25 @@ export function Header() {
             HomeFit
           </h1>
         </Link>
-        <div className="hidden md:flex items-center gap-2">
-            <Button variant="outline" size="icon" asChild>
+      </div>
+
+      <div className="flex-1 flex items-center justify-center gap-2">
+        {user?.plan === 'premium' && (
+          <>
+             <Button asChild className="bg-accent hover:bg-accent/90 text-accent-foreground">
+                <Link href="/ai-trainer">
+                    <Bot />
+                    <span>AI Trainer</span>
+                </Link>
+            </Button>
+            <Button asChild className="bg-accent hover:bg-accent/90 text-accent-foreground">
                 <Link href="/calculator">
-                    <UtensilsCrossed className="h-5 w-5" />
-                    <span className="sr-only">Calculator</span>
+                    <UtensilsCrossed />
+                    <span>AI Calculator</span>
                 </Link>
             </Button>
-            <Button variant="outline" size="icon" asChild className="relative">
-                <Link href="/progress">
-                    <Flame className="h-5 w-5" />
-                    {user?.streak && user.streak > 0 && (
-                        <Badge variant="destructive" className="absolute -top-1 -right-2 h-5 w-5 justify-center p-0">{user.streak}</Badge>
-                    )}
-                    <span className="sr-only">Streak</span>
-                </Link>
-            </Button>
-        </div>
+          </>
+        )}
       </div>
 
       <div className="ml-auto flex items-center gap-2">
