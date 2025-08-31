@@ -4,7 +4,7 @@
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useUserSession } from "@/hooks/use-user-session";
 import { Button } from "@/components/ui/button";
-import { HeartPulse, User, RefreshCw, UtensilsCrossed, Bot, Star } from "lucide-react";
+import { HeartPulse, User, RefreshCw, Star } from "lucide-react";
 import { ThemeToggleButton } from "@/components/theme/ThemeToggleButton";
 import Link from "next/link";
 

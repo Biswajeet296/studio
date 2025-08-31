@@ -35,7 +35,7 @@ const menuItems = [
   { href: "/workouts", label: "Workouts", icon: Dumbbell },
   { href: "/progress", label: "Progress", icon: LineChart },
   { href: "/calculator", label: "Calculator", icon: UtensilsCrossed },
-  { href: "/ai-trainer", label: "AI Trainer", icon: Bot },
+  { href: "/ai-trainer", label: "AI Trainer", icon: Bot, premium: true },
   { href: "/subscription", label: "Upgrade", icon: Star, premium: false },
   { href: "/music", label: "Music", icon: Music },
   { href: "/profile", label: "Profile", icon: User },
@@ -61,9 +61,16 @@ export function AppSidebar() {
   const visibleMenuItems = menuItems.filter(item => {
     if (loading || !user) return false;
     if (item.adminOnly) return isAdmin;
+    // Show "Upgrade" only if user is NOT premium
     if (item.premium === false) return user.plan !== 'premium';
+    // Show "AI Trainer" only if user IS premium
+    if (item.premium === true) return user.plan === 'premium';
     return true;
   });
+
+  // Specific handling for AI trainer to show it but with different link/purpose for free users
+  const aiTrainerItem = menuItems.find(item => item.href === '/ai-trainer')!;
+  const showAiTrainerLink = user && user.plan !== 'premium';
 
   return (
     <Sidebar>
@@ -81,19 +88,27 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent className="p-2">
         <SidebarMenu>
-          {user && visibleMenuItems.map(({ href, label, icon: Icon }) => (
-            <SidebarMenuItem key={href}>
-              <SidebarMenuButton
-                as={Link}
-                href={href}
-                isActive={isActive(href)}
-                tooltip={label}
-              >
-                <Icon />
-                <span>{label}</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
+          {user && menuItems.map(({ href, label, icon: Icon, adminOnly, premium }) => {
+            if (adminOnly && !isAdmin) return null;
+            if (premium === false && user.plan === 'premium') return null; // Hide upgrade if premium
+            
+            const isAiTrainer = href === '/ai-trainer';
+            const effectiveHref = isAiTrainer && user.plan !== 'premium' ? '/subscription' : href;
+
+            return (
+              <SidebarMenuItem key={href}>
+                <SidebarMenuButton
+                  as={Link}
+                  href={effectiveHref}
+                  isActive={isActive(href)}
+                  tooltip={label}
+                >
+                  <Icon />
+                  <span>{label}</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            );
+          }).filter(Boolean)}
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter className="p-2 border-t border-sidebar-border">
