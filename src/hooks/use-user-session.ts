@@ -6,6 +6,7 @@ import type { User } from '@/lib/types';
 import { format, subDays, isSameDay, parseISO } from 'date-fns';
 
 const USER_SESSION_KEY = 'homefit_user_session';
+const ALL_USERS_KEY = 'homefit_users';
 const ADMIN_EMAIL = 'bablubehera67@gmail.com';
 
 export function useUserSession() {
@@ -31,10 +32,20 @@ export function useUserSession() {
     const today = new Date();
     const todayStr = format(today, 'yyyy-MM-dd');
     
-    // Check existing user data to calculate streak
-    const allUsersStr = localStorage.getItem('homefit_users');
+    // Check existing user data
+    const allUsersStr = localStorage.getItem(ALL_USERS_KEY);
     const allUsers: User[] = allUsersStr ? JSON.parse(allUsersStr) : [];
-    const existingUser = allUsers.find(u => u.email === email);
+    const existingUser = allUsers.find(u => u.email.toLowerCase() === email.toLowerCase());
+
+    // If it's a signup (details are provided) and user exists, fail
+    if (Object.keys(details || {}).length > 0 && existingUser) {
+      return { success: false, user: null, message: "An account with this email already exists." };
+    }
+    
+    // If it's a login and user doesn't exist (and not admin), fail
+    if (Object.keys(details || {}).length === 0 && !existingUser && !isAdmin) {
+        return { success: false, user: null, message: "No account found with this email. Please sign up." };
+    }
 
     let streak = 1;
     if (existingUser?.lastLogin) {
@@ -51,6 +62,7 @@ export function useUserSession() {
     }
 
     const userData: User = { 
+        ...existingUser,
         email, 
         isAdmin, 
         plan: 'premium', 
@@ -62,21 +74,10 @@ export function useUserSession() {
     try {
       localStorage.setItem(USER_SESSION_KEY, JSON.stringify(userData));
       setUser(userData);
-
-      // Also update the master user list
-      const userIndex = allUsers.findIndex(u => u.email === email);
-      if (userIndex > -1) {
-          allUsers[userIndex] = { ...allUsers[userIndex], ...userData };
-      } else if (details?.name) { // Only add new users if it's a signup (details are present)
-          allUsers.push(userData);
-      }
-      localStorage.setItem('homefit_users', JSON.stringify(allUsers));
-
-
       return { success: true, user: userData };
     } catch (error) {
         console.error('Failed to save user session to localStorage', error);
-        return { success: false, user: null };
+        return { success: false, user: null, message: "An unexpected error occurred." };
     }
   }, []);
 
