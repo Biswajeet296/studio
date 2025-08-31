@@ -7,10 +7,10 @@ import { useUserSession } from "@/hooks/use-user-session";
 import { generatePlanForDay, type DailyWorkout } from "@/lib/plan";
 import type { Exercise } from "@/lib/types";
 import { exercises as allExercises } from "@/lib/data";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { ArrowLeft, Check, Dumbbell } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import { ArrowLeft, Check, Dumbbell, ArrowRight, PartyPopper } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 import { titleToSlug } from "@/lib/utils";
@@ -24,40 +24,53 @@ export default function DailyWorkoutPage() {
 
   const [workout, setWorkout] = useState<DailyWorkout | null>(null);
   const [completedExercises, setCompletedExercises] = useState<string[]>([]);
+  const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0);
 
   useEffect(() => {
     if (user && day > 0 && day <= 30) {
-      setWorkout(generatePlanForDay(day, user));
+      const dailyWorkout = generatePlanForDay(day, user);
+      setWorkout(dailyWorkout);
       
       try {
         const storedProgress = localStorage.getItem(`plan_day_${day}_progress`);
-        if (storedProgress) {
-          setCompletedExercises(JSON.parse(storedProgress));
-        }
+        const completed = storedProgress ? JSON.parse(storedProgress) : [];
+        setCompletedExercises(completed);
+        
+        // Find the first uncompleted exercise
+        const firstUncompletedIndex = dailyWorkout.exercises.findIndex(ex => !completed.includes(ex.name));
+        setCurrentExerciseIndex(firstUncompletedIndex === -1 ? dailyWorkout.exercises.length : firstUncompletedIndex);
+
       } catch (error) {
         console.error("Failed to load progress from localStorage", error);
       }
     }
   }, [user, day]);
   
-  const handleToggleExercise = (exerciseName: string, isCompleted: boolean) => {
-    setCompletedExercises(prev => {
-        const newCompleted = isCompleted
-            ? [...prev, exerciseName]
-            : prev.filter(name => name !== exerciseName);
-        
-        try {
-            localStorage.setItem(`plan_day_${day}_progress`, JSON.stringify(newCompleted));
-        } catch (error) {
-            console.error("Failed to save progress to localStorage", error);
-            toast({
-                variant: "destructive",
-                title: "Error",
-                description: "Could not save your progress.",
-            });
-        }
-        return newCompleted;
-    });
+  const handleCompleteExercise = () => {
+    if (!workout) return;
+    
+    const currentExercise = workout.exercises[currentExerciseIndex];
+
+    const newCompleted = [...completedExercises, currentExercise.name];
+    setCompletedExercises(newCompleted);
+
+     try {
+        localStorage.setItem(`plan_day_${day}_progress`, JSON.stringify(newCompleted));
+    } catch (error) {
+        console.error("Failed to save progress to localStorage", error);
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Could not save your progress.",
+        });
+    }
+
+    if (currentExerciseIndex < workout.exercises.length - 1) {
+      setCurrentExerciseIndex(prev => prev + 1);
+    } else {
+        // Last exercise completed
+        handleFinishDay();
+    }
   }
   
   const getExerciseDetails = (name: string): Exercise | undefined => {
@@ -76,51 +89,71 @@ export default function DailyWorkoutPage() {
     return null; // Or a loading state
   }
 
+  const isFinished = currentExerciseIndex >= workout.exercises.length;
+  const currentExercise = isFinished ? null : workout.exercises[currentExerciseIndex];
+  const details = currentExercise ? getExerciseDetails(currentExercise.name) : null;
+  const progressPercentage = (completedExercises.length / workout.exercises.length) * 100;
+
   return (
     <div className="container mx-auto max-w-2xl space-y-8">
-        <Button variant="outline" asChild>
-            <Link href="/plan"><ArrowLeft className="mr-2 h-4 w-4"/> Back to Plan</Link>
-        </Button>
-      <Card>
-        <CardHeader>
-          <CardTitle className="font-headline text-4xl">Day {day}: {workout.focus}</CardTitle>
-          <CardDescription>
-            Complete all exercises for today. Check them off as you go.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {workout.exercises.map((ex) => {
-            const details = getExerciseDetails(ex.name);
-            return (
-              <Card key={ex.name} className="flex items-center p-4 gap-4">
-                <Checkbox 
-                  id={ex.name}
-                  checked={completedExercises.includes(ex.name)}
-                  onCheckedChange={(checked) => handleToggleExercise(ex.name, !!checked)}
-                  className="h-6 w-6"
-                />
-                <div className="flex-grow">
-                    <label htmlFor={ex.name} className="font-bold text-lg">{ex.name}</label>
-                    <p className="text-muted-foreground">
-                        {ex.sets} sets of {ex.reps || `${ex.duration}s`}
-                    </p>
+        <div className="flex items-center justify-between">
+            <Button variant="outline" asChild>
+                <Link href="/plan"><ArrowLeft className="mr-2 h-4 w-4"/> Back to Plan</Link>
+            </Button>
+             <div className="text-sm font-medium text-muted-foreground">
+                {completedExercises.length} / {workout.exercises.length} Completed
+            </div>
+        </div>
+
+      <Progress value={progressPercentage} className="w-full" />
+      
+      <Card className="min-h-[400px] flex flex-col justify-between">
+        {isFinished ? (
+            <div className="flex flex-col items-center justify-center text-center h-full p-6">
+                <PartyPopper className="w-24 h-24 text-primary mb-6" />
+                <CardTitle className="font-headline text-4xl">Workout Complete!</CardTitle>
+                <CardDescription className="mt-2">
+                    You have completed all exercises for Day {day}. Amazing work!
+                </CardDescription>
+                <Button onClick={() => router.push('/plan')} className="mt-8">
+                    <Check className="mr-2 h-4 w-4" />
+                    Return to Plan
+                </Button>
+          </div>
+        ) : (
+            <>
+            <CardHeader>
+                <CardTitle className="font-headline text-4xl">{currentExercise?.name}</CardTitle>
+                <CardDescription>
+                    Exercise {currentExerciseIndex + 1} of {workout.exercises.length}
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4 text-center">
+                 <div className="text-6xl font-bold text-primary">
+                    {currentExercise?.reps ? currentExercise.reps : `${currentExercise?.duration}s`}
                 </div>
+                <div className="text-xl text-muted-foreground">
+                    {currentExercise?.sets} sets
+                </div>
+            </CardContent>
+            <CardFooter className="flex flex-col sm:flex-row gap-4">
                 {details && (
-                    <Button variant="ghost" size="sm" asChild>
+                    <Button variant="outline" size="lg" className="w-full sm:w-auto" asChild>
                         <Link href={`/workouts/${titleToSlug(details.name)}`}>
                             <Dumbbell className="mr-2 h-4 w-4" />
-                            View
+                            View Instructions
                         </Link>
                     </Button>
                 )}
-              </Card>
-            )
-          })}
-        </CardContent>
+                <Button onClick={handleCompleteExercise} size="lg" className="w-full sm:flex-1">
+                    {currentExerciseIndex === workout.exercises.length - 1 ? 'Finish Workout' : 'Next Exercise'}
+                    <ArrowRight className="ml-2 h-5 w-5"/>
+                </Button>
+            </CardFooter>
+            </>
+        )}
       </Card>
-       <Button onClick={handleFinishDay} size="lg" className="w-full">
-            <Check className="mr-2 h-5 w-5"/> Mark Day as Complete
-      </Button>
     </div>
   );
 }
+
