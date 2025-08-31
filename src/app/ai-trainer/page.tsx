@@ -71,7 +71,7 @@ export default function AITrainerPage() {
       setIsLoading(false);
     }
   }
-  
+
   if (loading) {
     return (
       <div className="flex justify-center items-center h-full">
@@ -81,10 +81,15 @@ export default function AITrainerPage() {
   }
 
   if (!user) {
+    // The AppProvider handles redirection, but this is a safeguard.
     router.replace("/login");
-    return null;
+    return (
+      <div className="flex justify-center items-center h-full">
+        <Loader2 className="h-16 w-16 animate-spin text-primary" />
+      </div>
+    );
   }
-  
+
   if (user.plan !== 'premium') {
     return (
         <Card className="text-center">
@@ -108,7 +113,8 @@ export default function AITrainerPage() {
         </Card>
     );
   }
-  
+
+  // This is the main content for premium users
   return (
     <div className="container mx-auto max-w-2xl space-y-8">
       <Card>
@@ -273,7 +279,7 @@ export default function AITrainerPage() {
                     <Dumbbell className="w-5 h-5"/>
                     Trainer's Tips
                 </CardTitle>
-              </CardHeader>
+              </Header>
               <CardContent>
                 <p className="text-sm text-muted-foreground">{workoutPlan.tips}</p>
               </CardContent>
