@@ -132,7 +132,7 @@ export default function SignUpPage() {
         age: parseInt(age) || undefined, 
         weight: parseInt(weight) || undefined, 
         height: parseInt(height) || undefined,
-        plan: 'premium',
+        plan: 'free',
         equipment: ['bodyweight'],
         createdAt: new Date().toISOString(),
       } as Partial<User>;

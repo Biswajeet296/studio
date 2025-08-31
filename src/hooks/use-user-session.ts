@@ -65,12 +65,17 @@ export function useUserSession() {
         ...existingUser,
         email, 
         isAdmin, 
-        plan: 'premium', 
+        plan: existingUser?.plan || 'free',
         equipment: ['bodyweight'],
         ...details,
         streak,
         lastLogin: todayStr,
     };
+    
+    if (isAdmin) {
+        userData.plan = 'premium';
+    }
+
     try {
       localStorage.setItem(USER_SESSION_KEY, JSON.stringify(userData));
       setUser(userData);
@@ -93,7 +98,7 @@ export function useUserSession() {
   const updateUserSession = useCallback((data: Partial<User>) => {
     if (!user && !(data.email)) return null;
 
-    const currentUser = user || { email: data.email!, isAdmin: data.email === ADMIN_EMAIL, plan: 'premium', equipment: ['bodyweight'] };
+    const currentUser = user || { email: data.email!, isAdmin: data.email === ADMIN_EMAIL, plan: 'free', equipment: ['bodyweight'] };
 
     const updatedUser: User = { ...currentUser, ...data };
     try {

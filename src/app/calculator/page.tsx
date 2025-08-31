@@ -31,11 +31,12 @@ import {
 } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Input } from "@/components/ui/input";
-import { Calculator, Flame, UtensilsCrossed, Loader2, Sparkles, AlertCircle, Camera, X } from "lucide-react";
+import { Calculator, Flame, UtensilsCrossed, Loader2, Sparkles, AlertCircle, Camera, X, Star } from "lucide-react";
 import { useUserSession } from "@/hooks/use-user-session";
 import { getFoodCalories, type FoodCalorieOutput } from "@/ai/flows/food-calorie-flow";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 const formSchema = z.object({
   gender: z.enum(["male", "female"]),
@@ -159,6 +160,9 @@ export default function CalculatorPage() {
       setIsFetchingFood(false);
     }
   }
+  
+  const isPremium = user?.plan === 'premium';
+
 
   if (loading) {
     return (
@@ -181,7 +185,7 @@ export default function CalculatorPage() {
             Daily Calorie Calculator
           </CardTitle>
           <CardDescription>
-            Estimate your daily calorie needs to maintain your current weight.
+            Estimate your daily calorie needs to maintain your current weight. This feature is free for all users.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -323,59 +327,75 @@ export default function CalculatorPage() {
         <CardHeader>
           <CardTitle className="font-headline text-3xl flex items-center gap-2">
             <UtensilsCrossed className="h-8 w-8 text-primary" />
-            Food Calorie Lookup
+            AI Food Calorie Lookup
           </CardTitle>
           <CardDescription>
-            Use AI to get calorie information for a specific food item by text or photo.
+            {isPremium ? 
+                "Use AI to get calorie information for a specific food item by text or photo." :
+                "Upgrade to Premium to get calorie information from a photo or text."
+            }
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-            {foodImagePreview && (
-                <div className="relative w-full aspect-video rounded-lg overflow-hidden border">
-                    <Image src={foodImagePreview} alt="Food preview" fill className="object-cover" />
-                    <Button
-                        variant="destructive"
-                        size="icon"
-                        className="absolute top-2 right-2 h-7 w-7 rounded-full"
-                        onClick={handleRemoveImage}
-                    >
-                        <X className="h-4 w-4" />
-                        <span className="sr-only">Remove image</span>
+            {!isPremium ? (
+                 <div className="rounded-lg border border-dashed border-yellow-500 bg-yellow-500/10 p-6 text-center">
+                    <div className="mx-auto w-fit rounded-full bg-primary/20 p-3 text-primary"><Star className="h-8 w-8" /></div>
+                    <h3 className="mt-4 text-lg font-semibold">This is a Premium Feature</h3>
+                    <p className="mt-2 text-sm text-muted-foreground">Unlock the AI Food Calorie Lookup by upgrading your plan.</p>
+                    <Button asChild className="mt-4">
+                        <Link href="/subscription">Upgrade Now</Link>
                     </Button>
                 </div>
-            )}
-            <div className="flex gap-2">
-              <Input 
-                placeholder="e.g., '2 slices of pizza' or 'bowl of salad'"
-                value={foodQuery}
-                onChange={(e) => setFoodQuery(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && handleFoodLookup()}
-                disabled={isFetchingFood}
-              />
-              <Button variant="outline" size="icon" onClick={() => fileInputRef.current?.click()} disabled={isFetchingFood}>
-                  <Camera />
-                  <span className="sr-only">Upload Image</span>
-              </Button>
-              <Input
-                type="file"
-                ref={fileInputRef}
-                onChange={handleFileChange}
-                className="hidden"
-                accept="image/*"
-              />
+            ) : (
+                <>
+                {foodImagePreview && (
+                    <div className="relative w-full aspect-video rounded-lg overflow-hidden border">
+                        <Image src={foodImagePreview} alt="Food preview" fill className="object-cover" />
+                        <Button
+                            variant="destructive"
+                            size="icon"
+                            className="absolute top-2 right-2 h-7 w-7 rounded-full"
+                            onClick={handleRemoveImage}
+                        >
+                            <X className="h-4 w-4" />
+                            <span className="sr-only">Remove image</span>
+                        </Button>
+                    </div>
+                )}
+                <div className="flex gap-2">
+                  <Input 
+                    placeholder="e.g., '2 slices of pizza' or 'bowl of salad'"
+                    value={foodQuery}
+                    onChange={(e) => setFoodQuery(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && handleFoodLookup()}
+                    disabled={isFetchingFood}
+                  />
+                  <Button variant="outline" size="icon" onClick={() => fileInputRef.current?.click()} disabled={isFetchingFood}>
+                      <Camera />
+                      <span className="sr-only">Upload Image</span>
+                  </Button>
+                  <Input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleFileChange}
+                    className="hidden"
+                    accept="image/*"
+                  />
 
-              <Button onClick={handleFoodLookup} disabled={isFetchingFood || (!foodQuery.trim() && !foodImage)}>
-                {isFetchingFood ? <Loader2 className="animate-spin"/> : <Sparkles />}
-                <span className="sr-only">Get Calories</span>
-              </Button>
-            </div>
+                  <Button onClick={handleFoodLookup} disabled={isFetchingFood || (!foodQuery.trim() && !foodImage)}>
+                    {isFetchingFood ? <Loader2 className="animate-spin"/> : <Sparkles />}
+                    <span className="sr-only">Get Calories</span>
+                  </Button>
+                </div>
+                </>
+            )}
         </CardContent>
-        {isFetchingFood && (
+        {isPremium && isFetchingFood && (
             <div className="flex justify-center items-center p-6">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
         )}
-        {foodError && (
+        {isPremium && foodError && (
           <CardFooter>
             <Card className="w-full border-destructive">
               <CardHeader className="flex-row items-center gap-2">
@@ -388,7 +408,7 @@ export default function CalculatorPage() {
             </Card>
           </CardFooter>
         )}
-        {foodResult && (
+        {isPremium && foodResult && (
           <CardFooter className="flex-col items-start animate-in fade-in-50">
               <h3 className="font-headline text-xl capitalize">{foodResult.foodName} ({foodResult.quantity})</h3>
               <p className="text-4xl font-bold text-primary my-2">{foodResult.calories} kcal</p>

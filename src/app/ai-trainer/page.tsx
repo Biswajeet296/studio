@@ -16,8 +16,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Loader2, Sparkles, Bot, AlertCircle, Dumbbell } from "lucide-react";
+import { Loader2, Sparkles, Bot, AlertCircle, Dumbbell, Star } from "lucide-react";
 import { generateWorkoutPlan, type AITrainerOutput } from "@/ai/flows/ai-trainer-flow";
+import Link from "next/link";
 
 const equipmentList = [
   { id: 'bodyweight', label: 'Bodyweight' },
@@ -70,7 +71,7 @@ export default function AITrainerPage() {
       setIsLoading(false);
     }
   }
-
+  
   if (loading) {
     return (
       <div className="flex justify-center items-center h-full">
@@ -82,6 +83,30 @@ export default function AITrainerPage() {
   if (!user) {
     router.replace("/login");
     return null;
+  }
+  
+  if (user.plan !== 'premium') {
+    return (
+        <Card className="text-center">
+            <CardHeader>
+                <div className="mx-auto bg-primary/10 text-primary p-4 rounded-full w-fit mb-4">
+                    <Star className="h-10 w-10" />
+                </div>
+                <CardTitle className="font-headline text-3xl">Upgrade to Premium</CardTitle>
+                <CardDescription>
+                    The AI Personal Trainer is a premium feature. Unlock personalized workout plans by upgrading your account.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Button asChild>
+                    <Link href="/subscription">
+                        <Sparkles className="mr-2 h-4 w-4" />
+                        Upgrade Now
+                    </Link>
+                </Button>
+            </CardContent>
+        </Card>
+    )
   }
   
   return (

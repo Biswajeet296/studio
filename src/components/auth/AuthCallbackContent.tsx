@@ -17,7 +17,7 @@ const manageAllUsers = (userToAdd: User) => {
         const userIndex = allUsers.findIndex(u => u.email === userToAdd.email);
 
         if (userIndex > -1) {
-            // If user exists, don't overwrite their createdAt time
+            // If user exists, don't overwrite their createdAt time or plan
             const existingUser = allUsers[userIndex];
             allUsers[userIndex] = { ...existingUser, ...userToAdd };
         } else {
@@ -51,8 +51,10 @@ export function AuthCallbackContent() {
                 socialEmail = 'user@icloud.com';
                 socialName = 'Apple User';
             }
+            
+            const details = isSignUp ? { name: socialName, plan: 'free' as const, equipment: ['bodyweight'] } : {};
 
-            const result = login(socialEmail, { name: socialName, plan: 'premium', equipment: ['bodyweight'] });
+            const result = login(socialEmail, details);
 
             if (result.success && result.user) {
                 toast({
@@ -65,7 +67,7 @@ export function AuthCallbackContent() {
                 toast({
                     variant: "destructive",
                     title: "Authentication Failed",
-                    description: "Could not complete authentication. Please try again.",
+                    description: result.message || "Could not complete authentication. Please try again.",
                 });
                 router.replace(isSignUp ? '/signup' : '/login');
             }

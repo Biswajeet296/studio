@@ -4,12 +4,13 @@
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useUserSession } from "@/hooks/use-user-session";
 import { Button } from "@/components/ui/button";
-import { HeartPulse, User, RefreshCw, UtensilsCrossed, Bot } from "lucide-react";
+import { HeartPulse, User, RefreshCw, UtensilsCrossed, Bot, Star } from "lucide-react";
 import { ThemeToggleButton } from "@/components/theme/ThemeToggleButton";
 import Link from "next/link";
 
 export function Header() {
     const { user } = useUserSession();
+    const isPremium = user?.plan === 'premium';
     
     const handleRefresh = () => {
       window.location.reload();
@@ -29,26 +30,18 @@ export function Header() {
         </Link>
       </div>
 
-      <div className="flex-1 flex items-center justify-center gap-2">
-        {user && (
-          <>
+      <div className="flex-1 flex items-center justify-end gap-2">
+        {user && !isPremium && (
              <Button asChild className="bg-accent hover:bg-accent/90 text-accent-foreground">
-                <Link href="/ai-trainer">
-                    <Bot />
-                    <span>AI Trainer</span>
+                <Link href="/subscription">
+                    <Star />
+                    <span>Upgrade to Premium</span>
                 </Link>
             </Button>
-            <Button asChild className="bg-accent hover:bg-accent/90 text-accent-foreground">
-                <Link href="/calculator">
-                    <UtensilsCrossed />
-                    <span>AI Calculator</span>
-                </Link>
-            </Button>
-          </>
         )}
       </div>
 
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-4 flex items-center gap-2">
         <ThemeToggleButton />
         {user && (
           <Button variant="outline" size="icon" asChild>

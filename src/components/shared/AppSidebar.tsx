@@ -23,6 +23,7 @@ import {
   Bot,
   LifeBuoy,
   UtensilsCrossed,
+  Star,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -35,6 +36,7 @@ const menuItems = [
   { href: "/progress", label: "Progress", icon: LineChart },
   { href: "/calculator", label: "Calculator", icon: UtensilsCrossed },
   { href: "/ai-trainer", label: "AI Trainer", icon: Bot },
+  { href: "/subscription", label: "Upgrade", icon: Star, premium: false },
   { href: "/music", label: "Music", icon: Music },
   { href: "/profile", label: "Profile", icon: User },
   { href: "/support", label: "Support", icon: LifeBuoy },
@@ -59,6 +61,7 @@ export function AppSidebar() {
   const visibleMenuItems = menuItems.filter(item => {
     if (loading || !user) return false;
     if (item.adminOnly) return isAdmin;
+    if (item.premium === false) return user.plan !== 'premium';
     return true;
   });
 

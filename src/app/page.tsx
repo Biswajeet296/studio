@@ -3,13 +3,14 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dumbbell, LineChart, Bot, Sparkles, UtensilsCrossed } from "lucide-react";
+import { Dumbbell, LineChart, Bot, Sparkles, UtensilsCrossed, Star } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useUserSession } from "@/hooks/use-user-session";
 
 export default function Home() {
   const { user } = useUserSession();
+  const isPremium = user?.plan === 'premium';
 
   return (
     <div className="flex flex-col gap-8">
@@ -70,15 +71,15 @@ export default function Home() {
                     <Bot className="h-10 w-10 text-primary flex-shrink-0" />
                     <div>
                         <CardTitle className="font-headline text-2xl">AI Personal Trainer</CardTitle>
-                        <CardDescription>Get a workout plan generated just for you.</CardDescription>
+                        <CardDescription>Get a workout plan generated just for you. (Premium Feature)</CardDescription>
                     </div>
                 </div>
-                <Button asChild className="w-full md:w-auto">
-                  <Link href="/ai-trainer">
-                      <Sparkles className="mr-2 h-4 w-4" />
-                      Try the AI Trainer
-                  </Link>
-              </Button>
+                 <Button asChild className="w-full md:w-auto">
+                    <Link href={isPremium ? "/ai-trainer" : "/subscription"}>
+                        {isPremium ? <Sparkles className="mr-2 h-4 w-4" /> : <Star className="mr-2 h-4 w-4" />}
+                        {isPremium ? "Try the AI Trainer" : "Upgrade to Premium"}
+                    </Link>
+                </Button>
             </div>
           </CardHeader>
           <CardContent>
@@ -95,15 +96,15 @@ export default function Home() {
                     <UtensilsCrossed className="h-10 w-10 text-primary flex-shrink-0" />
                     <div>
                         <CardTitle className="font-headline text-2xl">AI Calorie Calculator</CardTitle>
-                        <CardDescription>Estimate your daily needs and look up food calories.</CardDescription>
+                        <CardDescription>Estimate your daily needs and look up food calories. (Premium Feature)</CardDescription>
                     </div>
                 </div>
                 <Button asChild className="w-full md:w-auto">
-                  <Link href="/calculator">
-                      <Sparkles className="mr-2 h-4 w-4" />
-                      Try the AI Calculator
-                  </Link>
-              </Button>
+                   <Link href={isPremium ? "/calculator" : "/subscription"}>
+                        {isPremium ? <Sparkles className="mr-2 h-4 w-4" /> : <Star className="mr-2 h-4 w-4" />}
+                        {isPremium ? "Try the AI Calculator" : "Upgrade to Premium"}
+                    </Link>
+                </Button>
             </div>
           </CardHeader>
           <CardContent>
