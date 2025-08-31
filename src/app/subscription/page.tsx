@@ -38,10 +38,10 @@ export default function SubscriptionPage() {
 
     const options = {
         key: "rzp_test_rGblwDRrYkZvOp", // Replace with your key
-        amount: "9900", // amount in the smallest currency unit (99 INR)
+        amount: "900", // amount in the smallest currency unit (9 INR)
         currency: "INR",
         name: "HomeFit Premium",
-        description: "One-Time Payment for Lifetime Access",
+        description: "Monthly Subscription",
         image: "/logo.png", // Replace with your logo URL
         handler: function (response: any) {
             console.log("Payment successful", response);
@@ -126,7 +126,7 @@ export default function SubscriptionPage() {
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="text-left space-y-4">
-                    <p className="text-4xl font-bold text-center">₹99 <span className="text-lg font-normal text-muted-foreground">/ lifetime</span></p>
+                    <p className="text-4xl font-bold text-center">₹9 <span className="text-lg font-normal text-muted-foreground">/ month</span></p>
                     <ul className="space-y-3 text-muted-foreground">
                         <li className="flex items-center gap-2">
                             <CheckCircle className="w-5 h-5 text-green-500" />
@@ -146,7 +146,7 @@ export default function SubscriptionPage() {
                         </li>
                          <li className="flex items-center gap-2">
                             <CheckCircle className="w-5 h-5 text-green-500" />
-                            <span><span className="font-semibold text-foreground">One-Time Payment:</span> No recurring subscriptions.</span>
+                            <span><span className="font-semibold text-foreground">Billed Monthly:</span> No long-term commitment.</span>
                         </li>
                     </ul>
                 </CardContent>
