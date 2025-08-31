@@ -4,10 +4,9 @@
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useUserSession } from "@/hooks/use-user-session";
 import { Button } from "@/components/ui/button";
-import { HeartPulse, User, RefreshCw, UtensilsCrossed, Flame, Sparkles, Bot } from "lucide-react";
+import { HeartPulse, User, RefreshCw, UtensilsCrossed, Bot } from "lucide-react";
 import { ThemeToggleButton } from "@/components/theme/ThemeToggleButton";
 import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
 
 export function Header() {
     const { user } = useUserSession();
@@ -31,7 +30,7 @@ export function Header() {
       </div>
 
       <div className="flex-1 flex items-center justify-center gap-2">
-        {user?.plan === 'premium' && (
+        {user && (
           <>
              <Button asChild className="bg-accent hover:bg-accent/90 text-accent-foreground">
                 <Link href="/ai-trainer">

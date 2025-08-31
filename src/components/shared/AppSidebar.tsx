@@ -23,7 +23,6 @@ import {
   Bot,
   LifeBuoy,
   UtensilsCrossed,
-  Sparkles
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -34,8 +33,8 @@ const menuItems = [
   { href: "/", label: "Dashboard", icon: Home },
   { href: "/workouts", label: "Workouts", icon: Dumbbell },
   { href: "/progress", label: "Progress", icon: LineChart },
-  { href: "/calculator", label: "Calculator", icon: UtensilsCrossed, premiumOnly: true },
-  { href: "/ai-trainer", label: "AI Trainer", icon: Bot, premiumOnly: true },
+  { href: "/calculator", label: "Calculator", icon: UtensilsCrossed },
+  { href: "/ai-trainer", label: "AI Trainer", icon: Bot },
   { href: "/music", label: "Music", icon: Music },
   { href: "/profile", label: "Profile", icon: User },
   { href: "/support", label: "Support", icon: LifeBuoy },
@@ -60,7 +59,6 @@ export function AppSidebar() {
   const visibleMenuItems = menuItems.filter(item => {
     if (loading || !user) return false;
     if (item.adminOnly) return isAdmin;
-    if (item.premiumOnly) return user.plan === 'premium';
     return true;
   });
 
@@ -93,21 +91,6 @@ export function AppSidebar() {
               </SidebarMenuButton>
             </SidebarMenuItem>
           ))}
-          {user && user.plan !== 'premium' && (
-             <SidebarMenuItem>
-                <SidebarMenuButton 
-                    as={Link} 
-                    href="/subscription" 
-                    isActive={isActive('/subscription')} 
-                    tooltip="Upgrade Plan" 
-                    size="lg"
-                    className="flex-col h-auto py-3 bg-accent hover:bg-accent/90 text-accent-foreground"
-                >
-                    <Sparkles />
-                    <span className="font-bold">Upgrade</span>
-                </SidebarMenuButton>
-            </SidebarMenuItem>
-          )}
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter className="p-2 border-t border-sidebar-border">

@@ -20,7 +20,7 @@ export default function Home() {
           width={1200}
           height={400}
           className="w-full object-cover aspect-[3/1]"
-          data-ai-hint="dumbbells"
+          data-ai-hint="dumbbells fitness"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
         <div className="absolute bottom-0 left-0 p-8">
@@ -83,7 +83,7 @@ export default function Home() {
           </CardHeader>
           <CardContent>
               <p className="text-muted-foreground text-sm">
-                Our most advanced feature, available for premium members. Let AI create your perfect 7-day workout schedule based on your unique goals and available equipment. It's like having a personal trainer in your pocket.
+                Let AI create your perfect 7-day workout schedule based on your unique goals and available equipment. It's like having a personal trainer in your pocket.
               </p>
           </CardContent>
       </Card>
@@ -108,7 +108,7 @@ export default function Home() {
           </CardHeader>
           <CardContent>
               <p className="text-muted-foreground text-sm">
-                Another premium feature to help you achieve your diet goals. Estimate your daily calorie needs and use our AI-powered food lookup to get nutritional information from just a photo or description.
+                Achieve your diet goals. Estimate your daily calorie needs and use our AI-powered food lookup to get nutritional information from just a photo or description.
               </p>
           </CardContent>
       </Card>

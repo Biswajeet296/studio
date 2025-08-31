@@ -23,7 +23,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Pencil, Trash2, PlusCircle, Loader2, ShieldAlert, Users, Activity, CheckCircle, Star } from "lucide-react";
+import { Pencil, Trash2, PlusCircle, Loader2, ShieldAlert, Users, Activity } from "lucide-react";
 import { EditExerciseDialog } from "@/components/admin/EditExerciseDialog";
 import { useToast } from "@/hooks/use-toast";
 
@@ -143,7 +143,6 @@ export default function AdminPage() {
                         <TableRow>
                             <TableHead>Name</TableHead>
                             <TableHead>Email</TableHead>
-                            <TableHead>Subscription</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -152,17 +151,11 @@ export default function AdminPage() {
                                 <TableRow key={u.email}>
                                     <TableCell className="font-medium">{u.name || 'N/A'}</TableCell>
                                     <TableCell>{u.email}</TableCell>
-                                    <TableCell>
-                                        <Badge variant={u.plan === 'premium' ? 'default' : 'outline'} className={u.plan === 'premium' ? 'bg-green-500/20 text-green-700 border-green-500/50' : ''}>
-                                            {u.plan === 'premium' ? <Star className="mr-2 h-4 w-4" /> : <CheckCircle className="mr-2 h-4 w-4"/>}
-                                            {u.plan}
-                                        </Badge>
-                                    </TableCell>
                                 </TableRow>
                             ))
                         ) : (
                            <TableRow>
-                                <TableCell colSpan={3} className="text-center text-muted-foreground py-8">
+                                <TableCell colSpan={2} className="text-center text-muted-foreground py-8">
                                     No customer data found. New users will appear here after they sign up.
                                 </TableCell>
                             </TableRow>

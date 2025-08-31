@@ -95,7 +95,7 @@ export default function SignUpPage() {
     if (!loggedInUser.gender) {
        setShowGenderDialog(true);
     } else {
-        router.replace("/subscription");
+        router.replace("/");
     }
   };
   
@@ -105,7 +105,7 @@ export default function SignUpPage() {
 
     if (updatedUser) {
         manageAllUsers(updatedUser);
-        router.replace("/subscription");
+        router.replace("/");
     } else {
       router.replace("/"); // Fallback
     }
@@ -132,7 +132,7 @@ export default function SignUpPage() {
         age: parseInt(age) || undefined, 
         weight: parseInt(weight) || undefined, 
         height: parseInt(height) || undefined,
-        plan: 'free',
+        plan: 'premium',
         equipment: ['bodyweight']
       } as Partial<User>;
       
