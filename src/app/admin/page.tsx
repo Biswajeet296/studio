@@ -43,28 +43,30 @@ export default function AdminPage() {
   const [allUsers, setAllUsers] = useState<User[]>([]);
   const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [dataLoadError, setDataLoadError] = useState<string | null>(null);
   
   useEffect(() => {
-    // This effect runs on the client when the component mounts or the user session changes.
-    // It ensures we have the latest user data after login.
     if (isAdmin) {
         try {
-            // Load exercises from localStorage or use defaults
             const storedExercises = localStorage.getItem('exercises');
             setExercises(storedExercises ? JSON.parse(storedExercises) : defaultExercises);
 
-            // Load all users from localStorage
             const storedUsers = localStorage.getItem('homefit_users');
             setAllUsers(storedUsers ? JSON.parse(storedUsers) : []);
-
         } catch (error) {
             console.error("Failed to parse data from localStorage", error);
             setExercises(defaultExercises);
             setAllUsers([]);
-            toast({ variant: "destructive", title: "Error", description: "Could not load app data." });
+            setDataLoadError("Could not load app data from localStorage. It might be corrupted.");
         }
     }
-  }, [isAdmin, user, toast]); // Re-run when `user` changes to get latest data after login
+  }, [isAdmin, user]); 
+
+  useEffect(() => {
+    if (dataLoadError) {
+        toast({ variant: "destructive", title: "Error", description: dataLoadError });
+    }
+  }, [dataLoadError, toast]);
   
   const handleEditClick = (exercise: Exercise) => {
     setSelectedExercise(exercise);
