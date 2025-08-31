@@ -153,30 +153,7 @@ export default function SignUpPage() {
 
   const handleSocialLogin = (provider: 'google' | 'apple') => {
       setIsLoading(true);
-      let socialEmail: string, socialName: string;
-
-      if (provider === 'google') {
-          socialEmail = 'user@gmail.com';
-          socialName = 'Google User';
-      } else {
-          socialEmail = 'user@icloud.com';
-          socialName = 'Apple User';
-      }
-
-      setTimeout(() => {
-          const result = login(socialEmail, { name: socialName, plan: 'free', equipment: ['bodyweight'] });
-          setIsLoading(false);
-
-          if (result.success && result.user) {
-            handleSuccessfulSignUp(result.user);
-          } else {
-             toast({
-              variant: "destructive",
-              title: "Sign up Failed",
-              description: `Could not sign you up with ${provider}. Please try again.`,
-            });
-          }
-      }, 1000);
+      router.push(`/auth/verify?provider=${provider}&isSignUp=true`);
   }
 
   if (loading || user) {
