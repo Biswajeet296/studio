@@ -26,9 +26,24 @@ export default function DailyWorkoutPage() {
   const [workout, setWorkout] = useState<DailyWorkout | null>(null);
   const [completedExercises, setCompletedExercises] = useState<string[]>([]);
   const [currentExerciseIndex, setCurrentExerciseIndex] = useState(0);
+  const [exercises, setExercises] = useState<Exercise[]>([]);
+
 
   useEffect(() => {
-    if (user && day > 0 && day <= 30) {
+    // Load exercises from localStorage, with a fallback to default data
+    let loadedExercises: Exercise[] = [];
+    try {
+      const fromStorage = localStorage.getItem('exercises');
+      loadedExercises = fromStorage ? JSON.parse(fromStorage) : allExercises;
+    } catch (e) {
+      console.error("Could not parse exercises from localStorage, using defaults.", e);
+      loadedExercises = allExercises;
+    }
+    setExercises(loadedExercises);
+  }, []);
+
+  useEffect(() => {
+    if (user && day > 0 && day <= 30 && exercises.length > 0) {
       const dailyWorkout = generatePlanForDay(day, user);
       setWorkout(dailyWorkout);
       
@@ -44,7 +59,7 @@ export default function DailyWorkoutPage() {
         console.error("Failed to load progress from localStorage", error);
       }
     }
-  }, [user, day]);
+  }, [user, day, exercises]);
   
   const handleCompleteExercise = () => {
     if (!workout) return;
@@ -73,15 +88,8 @@ export default function DailyWorkoutPage() {
   }
   
   const getExerciseDetails = (name: string): Exercise | undefined => {
-      let storedExercises: Exercise[] = [];
-      try {
-        const fromStorage = localStorage.getItem('exercises');
-        storedExercises = fromStorage ? JSON.parse(fromStorage) : allExercises;
-      } catch (e) {
-        console.error("Could not parse exercises from localStorage, using defaults.", e);
-        storedExercises = allExercises;
-      }
-      return storedExercises.find(ex => ex.name === name);
+      // Use the state which holds exercises from localStorage
+      return exercises.find(ex => ex.name === name);
   }
   
   const handleFinishDay = () => {
