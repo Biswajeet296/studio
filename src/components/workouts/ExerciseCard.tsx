@@ -2,6 +2,10 @@ import type { Exercise } from "@/lib/types";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import Image from "next/image";
+import Link from "next/link";
+import { titleToSlug } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { ArrowRight } from "lucide-react";
 
 type ExerciseCardProps = {
   exercise: Exercise;
@@ -37,7 +41,7 @@ export function ExerciseCard({ exercise }: ExerciseCardProps) {
           />
         )}
         <p className="text-muted-foreground mb-4 text-sm flex-grow">{exercise.description}</p>
-        <Accordion type="single" collapsible>
+        <Accordion type="single" collapsible className="mb-4">
           <AccordionItem value="instructions">
             <AccordionTrigger>Instructions</AccordionTrigger>
             <AccordionContent>
@@ -49,6 +53,12 @@ export function ExerciseCard({ exercise }: ExerciseCardProps) {
             </AccordionContent>
           </AccordionItem>
         </Accordion>
+        
+        <Button asChild className="mt-auto">
+            <Link href={`/workouts/${titleToSlug(exercise.name)}`}>
+                Start Workout <ArrowRight className="ml-2"/>
+            </Link>
+        </Button>
       </CardContent>
     </Card>
   );
