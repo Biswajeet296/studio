@@ -1,21 +1,34 @@
 
 "use client";
 
-import { useState } from "react";
-import { exercises } from "@/lib/data";
+import { useState, useEffect } from "react";
+import { exercises as defaultExercises } from "@/lib/data";
 import { ExerciseCard } from "@/components/workouts/ExerciseCard";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search, ChevronRight } from "lucide-react";
-import { Separator } from "@/components/ui/separator";
-
-const categories = [
-  ...Array.from(new Set(exercises.map((e) => e.category))),
-];
+import type { Exercise } from "@/lib/types";
 
 export default function WorkoutsPage() {
+  const [exercises, setExercises] = useState<Exercise[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
+
+  useEffect(() => {
+    let loadedExercises: Exercise[] = [];
+    try {
+      const fromStorage = localStorage.getItem('exercises');
+      loadedExercises = fromStorage ? JSON.parse(fromStorage) : defaultExercises;
+    } catch (e) {
+      console.error("Could not parse exercises from localStorage, using defaults.", e);
+      loadedExercises = defaultExercises;
+    }
+    setExercises(loadedExercises);
+  }, []);
+
+  const categories = [
+    ...Array.from(new Set(exercises.map((e) => e.category))),
+  ];
 
   const filteredExercises = exercises.filter((exercise) => {
     return exercise.name

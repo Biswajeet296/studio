@@ -4,14 +4,16 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useParams } from "next/navigation";
-import { exercises } from "@/lib/data";
+import { exercises as defaultExercises } from "@/lib/data";
 import type { Exercise } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Timer, Play, Pause, RefreshCw, Check, Repeat } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
-import { slugToTitle, titleToSlug } from "@/lib/utils";
+import { slugToTitle } from "@/lib/utils";
+import { Loader2 } from "lucide-react";
+import Image from "next/image";
 
 
 export default function ExercisePage() {
@@ -19,6 +21,7 @@ export default function ExercisePage() {
   const router = useRouter();
   const { toast } = useToast();
   const [exercise, setExercise] = useState<Exercise | null>(null);
+  const [loading, setLoading] = useState(true);
 
   const [timeLeft, setTimeLeft] = useState(0);
   const [isActive, setIsActive] = useState(false);
@@ -29,6 +32,15 @@ export default function ExercisePage() {
   useEffect(() => {
     if (params.slug) {
         const exerciseName = slugToTitle(params.slug as string);
+        let exercises: Exercise[] = [];
+        try {
+          const fromStorage = localStorage.getItem('exercises');
+          exercises = fromStorage ? JSON.parse(fromStorage) : defaultExercises;
+        } catch (e) {
+          console.error("Could not parse exercises from localStorage, using defaults.", e);
+          exercises = defaultExercises;
+        }
+
         const foundExercise = exercises.find(
             (ex) => ex.name.toLowerCase() === exerciseName.toLowerCase()
         );
@@ -36,6 +48,7 @@ export default function ExercisePage() {
         if (foundExercise?.type === 'timed') {
             setTimeLeft(foundExercise.duration || 30);
         }
+        setLoading(false);
     }
   }, [params.slug]);
 
@@ -102,6 +115,14 @@ export default function ExercisePage() {
       }
   }
 
+  if (loading) {
+    return (
+        <div className="flex justify-center items-center h-full">
+            <Loader2 className="h-16 w-16 animate-spin text-primary" />
+        </div>
+    );
+  }
+
   if (!exercise) {
     return <div className="text-center py-10">Exercise not found.</div>;
   }
@@ -120,6 +141,7 @@ export default function ExercisePage() {
                 {exercise.media.type === 'video' ? (
                     <video
                         src={exercise.media.url}
+                        key={exercise.media.url}
                         autoPlay
                         loop
                         muted
@@ -129,10 +151,11 @@ export default function ExercisePage() {
                     />
                 ) : (
                     <div className="relative aspect-video w-full mb-4 rounded-lg overflow-hidden">
-                        <img
+                        <Image
                             src={exercise.media.url}
                             alt={exercise.name}
-                            className="object-cover w-full h-full"
+                            fill
+                            className="object-cover"
                             data-ai-hint={exercise.media.aiHint}
                         />
                     </div>
