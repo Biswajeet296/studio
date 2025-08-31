@@ -101,7 +101,7 @@ export function AppSidebar() {
                     isActive={isActive('/subscription')} 
                     tooltip="Upgrade Plan" 
                     size="lg"
-                    className="flex-col h-auto py-3 bg-primary/10 hover:bg-primary/20 text-primary"
+                    className="flex-col h-auto py-3 bg-accent hover:bg-accent/90 text-accent-foreground"
                 >
                     <Sparkles />
                     <span className="font-bold">Upgrade</span>
