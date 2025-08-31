@@ -113,6 +113,9 @@ export function ProgressClientPage() {
       
       <div>
         <h2 className="font-headline text-3xl mb-4">Log Your Workout</h2>
+        <p className="text-muted-foreground mb-4">
+          Use the checkboxes below to manually mark exercises as complete.
+        </p>
         <Accordion type="multiple" className="w-full space-y-2">
           {categories.map((category) => (
             <AccordionItem value={category} key={category}>
