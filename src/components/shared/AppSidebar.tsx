@@ -36,7 +36,6 @@ const menuItems = [
   { href: "/progress", label: "Progress", icon: LineChart },
   { href: "/calculator", label: "Calculator", icon: UtensilsCrossed, premium: true },
   { href: "/ai-trainer", label: "AI Trainer", icon: Bot, premium: true },
-  { href: "/subscription", label: "Upgrade", icon: Star, premium: false },
   { href: "/music", label: "Music", icon: Music },
   { href: "/profile", label: "Profile", icon: User },
   { href: "/support", label: "Support", icon: LifeBuoy },
@@ -76,12 +75,7 @@ export function AppSidebar() {
         <SidebarMenu>
           {user && menuItems.map(({ href, label, icon: Icon, adminOnly, premium }) => {
             if (adminOnly && !isAdmin) return null;
-
-            // Handle premium features
-            if (premium === true && user.plan !== 'premium') return null;
-            
-            // Handle upgrade link
-            if (premium === false && user.plan === 'premium') return null; // Hide upgrade if already premium
+            if (premium && user.plan !== 'premium') return null;
 
             return (
               <SidebarMenuItem key={href}>
@@ -96,7 +90,20 @@ export function AppSidebar() {
                 </SidebarMenuButton>
               </SidebarMenuItem>
             );
-          }).filter(Boolean)}
+          })}
+           {user && user.plan !== 'premium' && (
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  as={Link}
+                  href="/subscription"
+                  isActive={isActive("/subscription")}
+                  tooltip="Upgrade"
+                >
+                  <Star />
+                  <span>Upgrade</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            )}
         </SidebarMenu>
       </SidebarContent>
       <SidebarFooter className="p-2 border-t border-sidebar-border">
