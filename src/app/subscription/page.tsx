@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -12,10 +13,12 @@ import {
   CardTitle,
   CardFooter
 } from "@/components/ui/card";
-import { PartyPopper, Sparkles, Loader2, CheckCircle, Star, XCircle } from "lucide-react";
+import { PartyPopper, Sparkles, Loader2, CheckCircle, Star, XCircle, AlertCircle } from "lucide-react";
 import Link from "next/link";
 import Script from "next/script";
 import { useToast } from "@/hooks/use-toast";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+
 
 declare const Razorpay: any;
 
@@ -192,13 +195,16 @@ export default function SubscriptionPage() {
                             </li>
                         </ul>
                     </CardContent>
-                    <CardFooter className="flex-col gap-2">
+                    <CardFooter className="flex-col gap-4">
                         <Button size="lg" className="w-full" onClick={handlePayment} disabled={isProcessing}>
                             {isProcessing ? <Loader2 className="animate-spin" /> : "Upgrade Now"}
                         </Button>
-                         <p className="text-xs text-muted-foreground mt-2 text-center">
-                            Please do not make payments using the QR code. Use other payment methods for a successful transaction.
-                        </p>
+                         <Alert variant="destructive" className="bg-yellow-100 dark:bg-yellow-900/50 border-yellow-500/50 text-yellow-900 dark:text-yellow-200">
+                            <AlertCircle className="h-4 w-4 text-yellow-600 dark:text-yellow-200" />
+                            <AlertDescription className="text-xs">
+                                Please do not make payments using the QR code. Use other payment methods for a successful transaction.
+                            </AlertDescription>
+                        </Alert>
                     </CardFooter>
                 </Card>
             </div>
