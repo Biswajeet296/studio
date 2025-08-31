@@ -15,6 +15,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4', type: 'video', aiHint: 'squat exercise' },
     category: 'Legs',
+    type: 'reps',
+    reps: '12-15',
   },
   {
     name: 'Lunges',
@@ -28,6 +30,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'lunge fitness' },
     category: 'Legs',
+    type: 'reps',
+    reps: '10-12 per leg',
   },
   {
     name: 'Calf Raises',
@@ -40,6 +44,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'calf raise' },
     category: 'Legs',
+    type: 'reps',
+    reps: '20-25',
   },
   {
     name: 'Glute Bridges',
@@ -53,6 +59,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'glute bridge' },
     category: 'Legs',
+    type: 'reps',
+    reps: '15-20',
   },
   {
     name: 'Goblet Squats',
@@ -65,6 +73,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'goblet squat' },
     category: 'Legs',
+    type: 'reps',
+    reps: '10-12',
   },
     {
     name: 'Jumping Jacks',
@@ -77,6 +87,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4', type: 'video', aiHint: 'jumping jacks' },
     category: 'Legs',
+    type: 'timed',
+    duration: 60,
   },
 
   // Abs
@@ -91,6 +103,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'ab crunches' },
     category: 'Abs',
+    type: 'reps',
+    reps: '15-20',
   },
   {
     name: 'Plank',
@@ -103,6 +117,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'plank exercise' },
     category: 'Abs',
+    type: 'timed',
+    duration: 60,
   },
   {
     name: 'Leg Raises',
@@ -115,6 +131,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'leg raises' },
     category: 'Abs',
+    type: 'reps',
+    reps: '15-20',
   },
   {
     name: 'Russian Twists',
@@ -127,6 +145,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'russian twist' },
     category: 'Abs',
+    type: 'reps',
+    reps: '20-30 twists',
   },
   {
     name: 'Bicycle Crunches',
@@ -139,6 +159,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'bicycle crunch' },
     category: 'Abs',
+    type: 'reps',
+    reps: '20-30 total',
   },
   {
     name: 'Mountain Climbers',
@@ -151,6 +173,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4', type: 'video', aiHint: 'mountain climbers' },
     category: 'Abs',
+    type: 'timed',
+    duration: 45,
   },
 
   // Biceps
@@ -165,6 +189,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'dumbbell curl' },
     category: 'Biceps',
+    type: 'reps',
+    reps: '10-12 per arm',
   },
   {
     name: 'Hammer Curls',
@@ -177,6 +203,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'hammer curl' },
     category: 'Biceps',
+    type: 'reps',
+    reps: '10-12 per arm',
   },
   {
     name: 'Chin-Ups',
@@ -189,6 +217,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'chin up' },
     category: 'Biceps',
+    type: 'reps',
+    reps: 'As many as possible',
   },
   {
     name: 'Concentration Curls',
@@ -201,6 +231,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'concentration curl' },
     category: 'Biceps',
+    type: 'reps',
+    reps: '10-12 per arm',
   },
     {
     name: 'Resistance Band Curls',
@@ -213,6 +245,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'band curl' },
     category: 'Biceps',
+    type: 'reps',
+    reps: '15-20',
   },
 
   // Triceps
@@ -228,6 +262,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'tricep dips' },
     category: 'Triceps',
+    type: 'reps',
+    reps: '12-15',
   },
   {
     name: 'Overhead Tricep Extensions',
@@ -240,6 +276,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'tricep extension' },
     category: 'Triceps',
+    type: 'reps',
+    reps: '10-12',
   },
   {
     name: 'Diamond Push-Ups',
@@ -251,6 +289,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'diamond pushup' },
     category: 'Triceps',
+    type: 'reps',
+    reps: 'As many as possible',
   },
   {
     name: 'Tricep Kickbacks',
@@ -263,6 +303,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'tricep kickback' },
     category: 'Triceps',
+    type: 'reps',
+    reps: '12-15 per arm',
   },
   {
     name: 'Band Pushdowns',
@@ -275,6 +317,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'band pushdown' },
     category: 'Triceps',
+    type: 'reps',
+    reps: '15-20',
   },
 
   // Back
@@ -290,6 +334,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'pull up' },
     category: 'Back',
+    type: 'reps',
+    reps: 'As many as possible',
   },
   {
     name: 'Dumbbell Rows',
@@ -303,6 +349,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'dumbbell row' },
     category: 'Back',
+    type: 'reps',
+    reps: '10-12 per arm',
   },
   {
     name: 'Superman',
@@ -315,6 +363,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'superman exercise' },
     category: 'Back',
+    type: 'timed',
+    duration: 30,
   },
   {
     name: 'Bent-Over Dumbbell Rows',
@@ -327,6 +377,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'bent over row' },
     category: 'Back',
+    type: 'reps',
+    reps: '10-12',
   },
     {
     name: 'Good Mornings',
@@ -338,6 +390,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'good morning' },
     category: 'Back',
+    type: 'reps',
+    reps: '12-15',
   },
 
   // Shoulders
@@ -352,6 +406,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'shoulder press' },
     category: 'Shoulders',
+    type: 'reps',
+    reps: '10-12',
   },
   {
     name: 'Lateral Raises',
@@ -364,6 +420,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'lateral raise' },
     category: 'Shoulders',
+    type: 'reps',
+    reps: '12-15',
   },
   {
     name: 'Front Raises',
@@ -376,6 +434,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'front raise' },
     category: 'Shoulders',
+    type: 'reps',
+    reps: '10-12 per arm',
   },
   {
     name: 'Upright Rows',
@@ -388,6 +448,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'upright row' },
     category: 'Shoulders',
+    type: 'reps',
+    reps: '12-15',
   },
   {
     name: 'Pike Push-Ups',
@@ -399,6 +461,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'pike pushup' },
     category: 'Shoulders',
+    type: 'reps',
+    reps: '10-15',
   },
 
   // Chest
@@ -413,6 +477,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'push up' },
     category: 'Chest',
+    type: 'reps',
+    reps: 'As many as possible',
   },
   {
     name: 'Dumbbell Bench Press',
@@ -426,6 +492,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'bench press' },
     category: 'Chest',
+    type: 'reps',
+    reps: '10-12',
   },
   {
     name: 'Incline Dumbbell Press',
@@ -438,6 +506,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'incline press' },
     category: 'Chest',
+    type: 'reps',
+    reps: '10-12',
   },
   {
     name: 'Decline Push-Ups',
@@ -450,6 +520,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'decline pushup' },
     category: 'Chest',
+    type: 'reps',
+    reps: 'As many as possible',
   },
   {
     name: 'Dumbbell Flyes',
@@ -462,6 +534,8 @@ export const exercises: Exercise[] = [
     ],
     media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'dumbbell flye' },
     category: 'Chest',
+    type: 'reps',
+    reps: '12-15',
   },
 ];
 

@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useEffect, useRef } from "react";
@@ -7,7 +8,7 @@ import { exercises } from "@/lib/data";
 import type { Exercise } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Timer, Play, Pause, RefreshCw, Check } from "lucide-react";
+import { Timer, Play, Pause, RefreshCw, Check, Repeat } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 import { slugToTitle, titleToSlug } from "@/lib/utils";
@@ -19,7 +20,7 @@ export default function ExercisePage() {
   const { toast } = useToast();
   const [exercise, setExercise] = useState<Exercise | null>(null);
 
-  const [timeLeft, setTimeLeft] = useState(30);
+  const [timeLeft, setTimeLeft] = useState(0);
   const [isActive, setIsActive] = useState(false);
   
   const tickSoundRef = useRef<HTMLAudioElement>(null);
@@ -32,11 +33,15 @@ export default function ExercisePage() {
             (ex) => ex.name.toLowerCase() === exerciseName.toLowerCase()
         );
         setExercise(foundExercise || null);
+        if (foundExercise?.type === 'timed') {
+            setTimeLeft(foundExercise.duration || 30);
+        }
     }
   }, [params.slug]);
 
   useEffect(() => {
     let interval: NodeJS.Timeout | null = null;
+    if (!exercise || exercise.type !== 'timed') return;
 
     if (isActive && timeLeft > 0) {
       interval = setInterval(() => {
@@ -56,7 +61,7 @@ export default function ExercisePage() {
         clearInterval(interval);
       }
     };
-  }, [isActive, timeLeft]);
+  }, [isActive, timeLeft, exercise]);
 
   const toggleTimer = () => {
     setIsActive(!isActive);
@@ -64,7 +69,9 @@ export default function ExercisePage() {
 
   const resetTimer = () => {
     setIsActive(false);
-    setTimeLeft(30);
+    if(exercise && exercise.type === 'timed') {
+      setTimeLeft(exercise.duration || 30);
+    }
   };
   
   const handleFinishWorkout = () => {
@@ -101,8 +108,12 @@ export default function ExercisePage() {
 
   return (
     <div className="container mx-auto max-w-4xl">
-        <audio ref={tickSoundRef} src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" preload="auto" />
-        <audio ref={finishSoundRef} src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg" preload="auto" />
+        {exercise.type === 'timed' && (
+            <>
+                <audio ref={tickSoundRef} src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" preload="auto" />
+                <audio ref={finishSoundRef} src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg" preload="auto" />
+            </>
+        )}
         <Card>
             <CardHeader>
                 <CardTitle className="font-headline text-4xl text-center mb-4">{exercise.name}</CardTitle>
@@ -128,26 +139,39 @@ export default function ExercisePage() {
                 )}
             </CardHeader>
             <CardContent className="space-y-8">
-                <Card className="bg-primary/5">
-                    <CardHeader>
-                        <CardTitle className="font-headline flex items-center gap-2"><Timer />Workout Timer</CardTitle>
-                    </CardHeader>
-                    <CardContent className="flex flex-col items-center gap-6">
-                        <div className="text-8xl font-bold font-mono text-primary">
-                            {`${String(Math.floor(timeLeft / 60)).padStart(2, '0')}:${String(timeLeft % 60).padStart(2, '0')}`}
-                        </div>
-                        <div className="flex gap-4">
-                            <Button onClick={toggleTimer} size="lg">
-                                {isActive ? <Pause className="mr-2"/> : <Play className="mr-2" />}
-                                {isActive ? 'Pause' : 'Start'}
-                            </Button>
-                             <Button onClick={resetTimer} variant="outline" size="lg">
-                                <RefreshCw className="mr-2"/>
-                                Reset
-                            </Button>
-                        </div>
-                    </CardContent>
-                </Card>
+                {exercise.type === 'timed' ? (
+                     <Card className="bg-primary/5">
+                        <CardHeader>
+                            <CardTitle className="font-headline flex items-center gap-2"><Timer />Workout Timer</CardTitle>
+                        </CardHeader>
+                        <CardContent className="flex flex-col items-center gap-6">
+                            <div className="text-8xl font-bold font-mono text-primary">
+                                {`${String(Math.floor(timeLeft / 60)).padStart(2, '0')}:${String(timeLeft % 60).padStart(2, '0')}`}
+                            </div>
+                            <div className="flex gap-4">
+                                <Button onClick={toggleTimer} size="lg">
+                                    {isActive ? <Pause className="mr-2"/> : <Play className="mr-2" />}
+                                    {isActive ? 'Pause' : 'Start'}
+                                </Button>
+                                <Button onClick={resetTimer} variant="outline" size="lg">
+                                    <RefreshCw className="mr-2"/>
+                                    Reset
+                                </Button>
+                            </div>
+                        </CardContent>
+                    </Card>
+                ) : (
+                    <Card className="bg-primary/5">
+                        <CardHeader>
+                            <CardTitle className="font-headline flex items-center gap-2"><Repeat />Target Reps</CardTitle>
+                        </CardHeader>
+                        <CardContent className="flex flex-col items-center gap-6">
+                            <div className="text-8xl font-bold font-mono text-primary">
+                                {exercise.reps}
+                            </div>
+                        </CardContent>
+                    </Card>
+                )}
 
                 <div>
                     <h3 className="font-headline text-2xl mb-4">Instructions</h3>

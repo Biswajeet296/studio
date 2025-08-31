@@ -1,14 +1,18 @@
 
+
 export type Exercise = {
   name: string;
   description: string;
   instructions: string[];
   media: {
-    url: string;
+    url:string;
     type: 'image' | 'video';
     aiHint: string;
   };
   category: string;
+  type: 'timed' | 'reps';
+  duration?: number; // for timed exercises (in seconds)
+  reps?: string; // for rep-based exercises (e.g., "12-15")
 };
 
 export type WorkoutCategory = {
