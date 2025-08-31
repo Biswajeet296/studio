@@ -14,6 +14,7 @@ import { ArrowLeft, Check, Dumbbell, ArrowRight, PartyPopper } from "lucide-reac
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 import { titleToSlug } from "@/lib/utils";
+import Image from "next/image";
 
 export default function DailyWorkoutPage() {
   const { user } = useUserSession();
@@ -36,7 +37,6 @@ export default function DailyWorkoutPage() {
         const completed = storedProgress ? JSON.parse(storedProgress) : [];
         setCompletedExercises(completed);
         
-        // Find the first uncompleted exercise
         const firstUncompletedIndex = dailyWorkout.exercises.findIndex(ex => !completed.includes(ex.name));
         setCurrentExerciseIndex(firstUncompletedIndex === -1 ? dailyWorkout.exercises.length : firstUncompletedIndex);
 
@@ -68,13 +68,20 @@ export default function DailyWorkoutPage() {
     if (currentExerciseIndex < workout.exercises.length - 1) {
       setCurrentExerciseIndex(prev => prev + 1);
     } else {
-        // Last exercise completed
         handleFinishDay();
     }
   }
   
   const getExerciseDetails = (name: string): Exercise | undefined => {
-      return allExercises.find(ex => ex.name === name);
+      let storedExercises: Exercise[] = [];
+      try {
+        const fromStorage = localStorage.getItem('exercises');
+        storedExercises = fromStorage ? JSON.parse(fromStorage) : allExercises;
+      } catch (e) {
+        console.error("Could not parse exercises from localStorage, using defaults.", e);
+        storedExercises = allExercises;
+      }
+      return storedExercises.find(ex => ex.name === name);
   }
   
   const handleFinishDay = () => {
@@ -129,6 +136,30 @@ export default function DailyWorkoutPage() {
                 </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4 text-center">
+                 {details?.media && (
+                    <div className="relative aspect-video w-full mb-4 rounded-lg overflow-hidden">
+                        {details.media.type === 'video' ? (
+                             <video
+                                src={details.media.url}
+                                key={details.media.url}
+                                autoPlay
+                                loop
+                                muted
+                                playsInline
+                                className="w-full h-full object-cover"
+                                data-ai-hint={details.media.aiHint}
+                            />
+                        ) : (
+                            <Image
+                                src={details.media.url}
+                                alt={details.name}
+                                fill
+                                className="object-cover"
+                                data-ai-hint={details.media.aiHint}
+                            />
+                        )}
+                    </div>
+                )}
                  <div className="text-6xl font-bold text-primary">
                     {currentExercise?.reps ? currentExercise.reps : `${currentExercise?.duration}s`}
                 </div>

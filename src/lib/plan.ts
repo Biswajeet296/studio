@@ -1,6 +1,6 @@
 
 import type { User, Exercise } from './types';
-import { exercises as allExercises } from './data';
+import { exercises as defaultExercises } from './data';
 
 export type DailyExercise = {
   name: string;
@@ -62,32 +62,48 @@ function getIntensityModifier(user: User): number {
 }
 
 export function generatePlanForDay(day: number, user: User): DailyWorkout {
+  let allExercises: Exercise[] = [];
+  try {
+    const fromStorage = localStorage.getItem('exercises');
+    allExercises = fromStorage ? JSON.parse(fromStorage) : defaultExercises;
+  } catch(e) {
+      console.error("Could not parse exercises from localStorage, using defaults.", e);
+      allExercises = defaultExercises;
+  }
+
   const structureIndex = (day - 1) % planStructure.length;
   const dayStructure = planStructure[structureIndex];
   const intensity = getIntensityModifier(user);
   
-  // Progressive overload factor
-  const progressFactor = 1 + (day / 30) * 0.5; // Up to 50% harder by day 30
+  const progressFactor = 1 + (day / 30) * 0.5;
 
-  // Determine sets based on day
-  let sets = 2;
+  let sets: number;
   if (day > 20) {
     sets = 4;
   } else if (day > 10) {
     sets = 3;
+  } else {
+    sets = 2;
   }
 
   if (dayStructure.focus === 'Rest') {
     return { day, focus: 'Rest Day', exercises: [] };
   }
   
-  const targetExercises = Math.round(8 + (day - 1) * (8 / 29)); // Ramps from 8 to 16 over 30 days
+  const targetExercises = Math.round(8 + ((day - 1) / 29) * (16 - 8));
   const workoutExercises: DailyExercise[] = [];
   const selectedNames = new Set<string>();
 
-  const availableExercises = dayStructure.categories.flatMap(category => 
+  let availableExercises = dayStructure.categories.flatMap(category => 
     allExercises.filter(ex => ex.category === category)
   );
+
+  // Add a Cobra Stretch and Plank to most workouts for core and flexibility
+  const cobraStretch = allExercises.find(ex => ex.name === 'Cobra Stretch');
+  const plank = allExercises.find(ex => ex.name === 'Plank');
+
+  if (cobraStretch && availableExercises.every(ex => ex.name !== 'Cobra Stretch')) availableExercises.push(cobraStretch);
+  if (plank && availableExercises.every(ex => ex.name !== 'Plank')) availableExercises.push(plank);
 
   while(workoutExercises.length < targetExercises && availableExercises.length > 0) {
       const exerciseIndex = Math.floor(Math.random() * availableExercises.length);
@@ -97,7 +113,7 @@ export function generatePlanForDay(day: number, user: User): DailyWorkout {
         let dailyExercise: DailyExercise;
         if (exercise.type === 'timed') {
             const baseDuration = exercise.duration || 30;
-            const newDuration = Math.round(baseDuration * intensity * progressFactor / 5) * 5; // Round to nearest 5s
+            const newDuration = Math.round(baseDuration * intensity * progressFactor / 5) * 5;
             dailyExercise = { name: exercise.name, sets, duration: newDuration };
         } else {
              const repRange = exercise.reps ? exercise.reps.split('-').map(Number) : [8, 12];
@@ -107,10 +123,8 @@ export function generatePlanForDay(day: number, user: User): DailyWorkout {
         }
         workoutExercises.push(dailyExercise);
         selectedNames.add(exercise.name);
-        // Remove the selected exercise to avoid picking it again
         availableExercises.splice(exerciseIndex, 1);
       } else {
-        // If we picked a duplicate (unlikely with splice but safe), or exercise is null, remove it
         availableExercises.splice(exerciseIndex, 1);
       }
   }
