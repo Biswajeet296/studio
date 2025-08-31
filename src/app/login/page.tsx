@@ -137,8 +137,8 @@ export default function LoginPage() {
                     {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     Log In
                 </Button>
-                <Button variant="link" className="w-full" type="button" disabled={isLoading}>
-                    Forgot password?
+                <Button variant="link" asChild className="w-full" type="button" disabled={isLoading}>
+                    <Link href="/auth/forgot-password">Forgot password?</Link>
                 </Button>
             </form>
             <Separator className="my-6" />
