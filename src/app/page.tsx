@@ -109,7 +109,7 @@ export default function Home() {
           </CardHeader>
           <CardContent>
               <p className="text-muted-foreground text-sm">
-                Achieve your diet goals. Estimate your daily calorie needs and use our AI-powered food lookup to get nutritional information from just a photo or description.
+                Achieve your diet goals. All advanced AI features, including the food lookup, are part of our premium package.
               </p>
           </CardContent>
       </Card>

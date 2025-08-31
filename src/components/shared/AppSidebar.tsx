@@ -47,6 +47,7 @@ export function AppSidebar() {
   const router = useRouter();
   const { state } = useSidebar();
   const { user, logout, isAdmin, loading } = useUserSession();
+  const isPremium = user?.plan === 'premium';
 
   const isActive = (href: string) => {
     return pathname === href;
@@ -75,7 +76,7 @@ export function AppSidebar() {
         <SidebarMenu>
           {user && menuItems.map(({ href, label, icon: Icon, adminOnly, premium }) => {
             if (adminOnly && !isAdmin) return null;
-            if (premium && user.plan !== 'premium') return null;
+            if (premium && !isPremium) return null;
 
             return (
               <SidebarMenuItem key={href}>
@@ -91,13 +92,14 @@ export function AppSidebar() {
               </SidebarMenuItem>
             );
           })}
-           {user && user.plan !== 'premium' && (
+           {user && !isPremium && (
               <SidebarMenuItem>
                 <SidebarMenuButton
                   as={Link}
                   href="/subscription"
                   isActive={isActive("/subscription")}
                   tooltip="Upgrade"
+                  className="!bg-accent/20 !text-accent-foreground hover:!bg-accent/30"
                 >
                   <Star />
                   <span>Upgrade</span>
