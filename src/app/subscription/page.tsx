@@ -32,6 +32,16 @@ export default function SubscriptionPage() {
       router.push('/login?redirect=/subscription');
     }
   }, [loading, user, router]);
+  
+  const grantPremiumAccess = () => {
+    updateUserSession({ plan: 'premium' });
+    toast({
+        title: "Upgrade Successful!",
+        description: "Welcome to HomeFit Premium. All features are now unlocked.",
+    });
+    router.push('/ai-trainer');
+  };
+
 
   const handlePayment = async () => {
     if (!user) return;
@@ -46,12 +56,7 @@ export default function SubscriptionPage() {
         image: "/logo.png", // Replace with your logo URL
         handler: function (response: any) {
             console.log("Payment successful", response);
-            updateUserSession({ plan: 'premium' });
-            toast({
-                title: "Upgrade Successful!",
-                description: "Welcome to HomeFit Premium. All features are now unlocked.",
-            });
-            router.push('/ai-trainer');
+            grantPremiumAccess();
             setIsProcessing(false);
         },
         prefill: {
@@ -190,9 +195,12 @@ export default function SubscriptionPage() {
                             </li>
                         </ul>
                     </CardContent>
-                    <CardFooter>
+                    <CardFooter className="flex-col gap-2">
                         <Button size="lg" className="w-full" onClick={handlePayment} disabled={isProcessing}>
                             {isProcessing ? <Loader2 className="animate-spin" /> : "Upgrade Now"}
+                        </Button>
+                        <Button size="sm" variant="link" className="w-full" onClick={grantPremiumAccess}>
+                            I already completed the payment
                         </Button>
                     </CardFooter>
                 </Card>
