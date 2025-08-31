@@ -49,9 +49,12 @@ function DayCard({ day, user, onProgressUpdate }: { day: number; user: any, onPr
       try {
         const storedProgress = localStorage.getItem(`plan_day_${day}_progress`);
         const completedExercises = storedProgress ? JSON.parse(storedProgress) : [];
-        progressPercentage = workout.exercises.length > 0
-          ? (completedExercises.length / workout.exercises.length) * 100
-          : 0;
+        if (workout.exercises.length > 0) {
+          progressPercentage = (completedExercises.length / workout.exercises.length) * 100;
+        } else {
+          // If a non-rest day has no exercises, consider it complete.
+          progressPercentage = 100; 
+        }
       } catch (error) {
         console.error("Failed to calculate progress", error);
         progressPercentage = 0;
@@ -83,8 +86,8 @@ function DayCard({ day, user, onProgressUpdate }: { day: number; user: any, onPr
     </Card>
   );
   
-  // A completed day is just a non-interactive card.
-  if (progress >= 100 && isRestDay) {
+  // A completed rest day is just a non-interactive card.
+  if (isRestDay) {
       return <div>{cardContent}</div>;
   }
 
