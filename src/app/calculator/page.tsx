@@ -161,9 +161,6 @@ export default function CalculatorPage() {
     }
   }
   
-  const isPremium = user?.plan === 'premium';
-
-
   if (loading) {
     return (
       <div className="flex justify-center items-center h-full">
@@ -175,6 +172,30 @@ export default function CalculatorPage() {
   if (!user) {
     return null; // Redirect is handled by the useEffect hook
   }
+  
+  if (user.plan !== 'premium') {
+    return (
+        <Card className="text-center">
+            <CardHeader>
+                <div className="mx-auto bg-primary/10 text-primary p-4 rounded-full w-fit mb-4">
+                    <Star className="h-10 w-10" />
+                </div>
+                <CardTitle className="font-headline text-3xl">Upgrade to Premium</CardTitle>
+                <CardDescription>
+                    The AI Calorie Calculator is a premium feature. Unlock it by upgrading your account.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <Button asChild>
+                    <Link href="/subscription">
+                        <Sparkles className="mr-2 h-4 w-4" />
+                        Upgrade Now
+                    </Link>
+                </Button>
+            </CardContent>
+        </Card>
+    )
+  }
 
   return (
     <div className="container mx-auto max-w-2xl space-y-8">
@@ -185,7 +206,7 @@ export default function CalculatorPage() {
             Daily Calorie Calculator
           </CardTitle>
           <CardDescription>
-            Estimate your daily calorie needs to maintain your current weight. This feature is free for all users.
+            Estimate your daily calorie needs to maintain your current weight.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -330,72 +351,58 @@ export default function CalculatorPage() {
             AI Food Calorie Lookup
           </CardTitle>
           <CardDescription>
-            {isPremium ? 
-                "Use AI to get calorie information for a specific food item by text or photo." :
-                "Upgrade to Premium to get calorie information from a photo or text."
-            }
+            Use AI to get calorie information for a specific food item by text or photo.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-            {!isPremium ? (
-                 <div className="rounded-lg border border-dashed border-yellow-500 bg-yellow-500/10 p-6 text-center">
-                    <div className="mx-auto w-fit rounded-full bg-primary/20 p-3 text-primary"><Star className="h-8 w-8" /></div>
-                    <h3 className="mt-4 text-lg font-semibold">This is a Premium Feature</h3>
-                    <p className="mt-2 text-sm text-muted-foreground">Unlock the AI Food Calorie Lookup by upgrading your plan.</p>
-                    <Button asChild className="mt-4">
-                        <Link href="/subscription">Upgrade Now</Link>
+            <>
+            {foodImagePreview && (
+                <div className="relative w-full aspect-video rounded-lg overflow-hidden border">
+                    <Image src={foodImagePreview} alt="Food preview" fill className="object-cover" />
+                    <Button
+                        variant="destructive"
+                        size="icon"
+                        className="absolute top-2 right-2 h-7 w-7 rounded-full"
+                        onClick={handleRemoveImage}
+                    >
+                        <X className="h-4 w-4" />
+                        <span className="sr-only">Remove image</span>
                     </Button>
                 </div>
-            ) : (
-                <>
-                {foodImagePreview && (
-                    <div className="relative w-full aspect-video rounded-lg overflow-hidden border">
-                        <Image src={foodImagePreview} alt="Food preview" fill className="object-cover" />
-                        <Button
-                            variant="destructive"
-                            size="icon"
-                            className="absolute top-2 right-2 h-7 w-7 rounded-full"
-                            onClick={handleRemoveImage}
-                        >
-                            <X className="h-4 w-4" />
-                            <span className="sr-only">Remove image</span>
-                        </Button>
-                    </div>
-                )}
-                <div className="flex gap-2">
-                  <Input 
-                    placeholder="e.g., '2 slices of pizza' or 'bowl of salad'"
-                    value={foodQuery}
-                    onChange={(e) => setFoodQuery(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleFoodLookup()}
-                    disabled={isFetchingFood}
-                  />
-                  <Button variant="outline" size="icon" onClick={() => fileInputRef.current?.click()} disabled={isFetchingFood}>
-                      <Camera />
-                      <span className="sr-only">Upload Image</span>
-                  </Button>
-                  <Input
-                    type="file"
-                    ref={fileInputRef}
-                    onChange={handleFileChange}
-                    className="hidden"
-                    accept="image/*"
-                  />
-
-                  <Button onClick={handleFoodLookup} disabled={isFetchingFood || (!foodQuery.trim() && !foodImage)}>
-                    {isFetchingFood ? <Loader2 className="animate-spin"/> : <Sparkles />}
-                    <span className="sr-only">Get Calories</span>
-                  </Button>
-                </div>
-                </>
             )}
+            <div className="flex gap-2">
+              <Input 
+                placeholder="e.g., '2 slices of pizza' or 'bowl of salad'"
+                value={foodQuery}
+                onChange={(e) => setFoodQuery(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleFoodLookup()}
+                disabled={isFetchingFood}
+              />
+              <Button variant="outline" size="icon" onClick={() => fileInputRef.current?.click()} disabled={isFetchingFood}>
+                  <Camera />
+                  <span className="sr-only">Upload Image</span>
+              </Button>
+              <Input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleFileChange}
+                className="hidden"
+                accept="image/*"
+              />
+
+              <Button onClick={handleFoodLookup} disabled={isFetchingFood || (!foodQuery.trim() && !foodImage)}>
+                {isFetchingFood ? <Loader2 className="animate-spin"/> : <Sparkles />}
+                <span className="sr-only">Get Calories</span>
+              </Button>
+            </div>
+            </>
         </CardContent>
-        {isPremium && isFetchingFood && (
+        {isFetchingFood && (
             <div className="flex justify-center items-center p-6">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
         )}
-        {isPremium && foodError && (
+        {foodError && (
           <CardFooter>
             <Card className="w-full border-destructive">
               <CardHeader className="flex-row items-center gap-2">
@@ -408,7 +415,7 @@ export default function CalculatorPage() {
             </Card>
           </CardFooter>
         )}
-        {isPremium && foodResult && (
+        {foodResult && (
           <CardFooter className="flex-col items-start animate-in fade-in-50">
               <h3 className="font-headline text-xl capitalize">{foodResult.foodName} ({foodResult.quantity})</h3>
               <p className="text-4xl font-bold text-primary my-2">{foodResult.calories} kcal</p>
