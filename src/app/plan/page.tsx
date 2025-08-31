@@ -11,9 +11,12 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 
 function DayProgressIndicator({ progress }: { progress: number }) {
-  if (progress >= 100) {
+  const roundedProgress = Math.round(progress);
+
+  if (roundedProgress >= 100) {
     return <CheckCircle className="h-6 w-6 text-green-500" />;
   }
+
   return (
     <div className="relative h-8 w-8">
       <svg className="h-full w-full" width="36" height="36" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
@@ -22,11 +25,14 @@ function DayProgressIndicator({ progress }: { progress: number }) {
           cx="18" cy="18" r="16" fill="none"
           className="stroke-current text-primary"
           strokeWidth="4"
-          strokeDasharray={`${progress}, 100`}
+          strokeDasharray={`${roundedProgress}, 100`}
           strokeLinecap="round"
           transform="rotate(-90 18 18)"
         ></circle>
       </svg>
+      <div className="absolute inset-0 flex items-center justify-center">
+        <span className="text-xs font-bold text-primary">{roundedProgress}%</span>
+      </div>
     </div>
   );
 }
