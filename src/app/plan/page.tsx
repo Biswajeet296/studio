@@ -3,38 +3,13 @@
 
 import { useUserSession } from "@/hooks/use-user-session";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import Link from "next/link";
 import { generatePlanForDay } from "@/lib/plan";
 import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
-
-function DayProgressIndicator({ day, user }: { day: number, user: any }) {
-    const [progress, setProgress] = useState(0);
-
-    useEffect(() => {
-        const workout = generatePlanForDay(day, user);
-        if (workout.focus === 'Rest') {
-            // For simplicity, we can mark rest days as 100% complete if desired, or just show 0.
-            // Let's show 0 unless we want a different logic for "completing" a rest day.
-            setProgress(0);
-            return;
-        }
-
-        try {
-            const storedProgress = localStorage.getItem(`plan_day_${day}_progress`);
-            const completedExercises = storedProgress ? JSON.parse(storedProgress) : [];
-            const progressPercentage = (completedExercises.length / workout.exercises.length) * 100;
-            // Ensure progress doesn't exceed 100%
-            setProgress(Math.min(100, progressPercentage));
-        } catch (error) {
-            console.error("Failed to calculate progress", error);
-            setProgress(0); // Default to 0 on error
-        }
-    }, [day, user]);
-
+function DayProgressIndicator({ progress }: { progress: number }) {
     return (
         <div className="relative h-20 w-20">
              <svg className="h-full w-full" width="36" height="36" viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
@@ -54,6 +29,55 @@ function DayProgressIndicator({ day, user }: { day: number, user: any }) {
         </div>
     );
 }
+
+function DayCard({ day, user }: { day: number; user: any }) {
+  const [progress, setProgress] = useState(0);
+  const workout = generatePlanForDay(day, user);
+
+  useEffect(() => {
+    if (workout.focus === 'Rest') {
+      setProgress(0);
+      return;
+    }
+
+    try {
+      const storedProgress = localStorage.getItem(`plan_day_${day}_progress`);
+      const completedExercises = storedProgress ? JSON.parse(storedProgress) : [];
+      const progressPercentage = workout.exercises.length > 0
+        ? (completedExercises.length / workout.exercises.length) * 100
+        : 0;
+      setProgress(Math.min(100, progressPercentage));
+    } catch (error) {
+      console.error("Failed to calculate progress", error);
+      setProgress(0);
+    }
+  }, [day, user, workout]);
+
+  const isComplete = progress >= 100;
+
+  const cardContent = (
+    <Card className={`text-center transition-all ${isComplete ? 'opacity-70' : 'hover:border-primary hover:shadow-lg'}`}>
+      <CardHeader>
+        <CardTitle>Day {day}</CardTitle>
+        <CardDescription>{workout.focus}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex justify-center items-center">
+        <DayProgressIndicator progress={progress} />
+      </CardContent>
+    </Card>
+  );
+
+  if (isComplete || workout.focus === 'Rest') {
+    return <div className="cursor-not-allowed">{cardContent}</div>;
+  }
+
+  return (
+    <Link href={`/plan/${day}`} key={day}>
+        {cardContent}
+    </Link>
+  );
+}
+
 
 export default function PlanPage() {
     const { user, loading } = useUserSession();
@@ -79,27 +103,14 @@ export default function PlanPage() {
             <div>
                 <h1 className="font-headline text-4xl">Your 30-Day Plan</h1>
                 <p className="text-muted-foreground">
-                    A personalized plan to get you stronger. Click a day to see your workout.
+                    A personalized plan to get you stronger. Click a day to see your workout. Completed days are not clickable.
                 </p>
             </div>
             
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-                {days.map(day => {
-                     const workout = generatePlanForDay(day, user);
-                     return (
-                        <Link href={`/plan/${day}`} key={day}>
-                            <Card className="hover:border-primary hover:shadow-lg transition-all text-center">
-                                <CardHeader>
-                                    <CardTitle>Day {day}</CardTitle>
-                                    <CardDescription>{workout.focus}</CardDescription>
-                                </CardHeader>
-                                <CardContent className="flex justify-center items-center">
-                                    <DayProgressIndicator day={day} user={user} />
-                                </CardContent>
-                            </Card>
-                        </Link>
-                     )
-                })}
+                {days.map(day => (
+                    <DayCard key={day} day={day} user={user} />
+                ))}
             </div>
         </div>
     );
