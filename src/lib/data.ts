@@ -42,7 +42,7 @@ export const exercises: Exercise[] = [
       'Lower yourself back to the starting position.',
       'Hold onto a wall or chair for balance if needed.',
     ],
-    media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'calf raise' },
+    media: { url: 'https://picsum.photos/seed/goat/600/400', type: 'image', aiHint: 'mountain goat' },
     category: 'Legs',
     type: 'reps',
     reps: '20-25',
