@@ -22,8 +22,7 @@ const manageAllUsers = (userToAdd: User) => {
             allUsers.push(userToAdd);
         }
         localStorage.setItem(ALL_USERS_KEY, JSON.stringify(allUsers));
-    } catch (error) {
-        console.error("Failed to update all users list in localStorage", error);
+    } catch (error)         console.error("Failed to update all users list in localStorage", error);
     }
 };
 
@@ -92,5 +91,3 @@ export default function AuthCallbackPage() {
         </Suspense>
     )
 }
-
-    
