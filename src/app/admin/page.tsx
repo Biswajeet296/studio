@@ -44,6 +44,7 @@ export default function AdminPage() {
   const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(null);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [dataLoadError, setDataLoadError] = useState<string | null>(null);
+  const [updateSuccess, setUpdateSuccess] = useState(false);
   
   useEffect(() => {
     if (isAdmin) {
@@ -68,6 +69,13 @@ export default function AdminPage() {
     }
   }, [dataLoadError, toast]);
   
+    useEffect(() => {
+        if (updateSuccess) {
+            toast({ title: "Success", description: "Exercise updated successfully." });
+            setUpdateSuccess(false); // Reset after showing toast
+        }
+    }, [updateSuccess, toast]);
+
   const handleEditClick = (exercise: Exercise) => {
     setSelectedExercise(exercise);
     setIsEditDialogOpen(true);
@@ -78,7 +86,7 @@ export default function AdminPage() {
         const newExercises = prev.map(ex => ex.name === selectedExercise?.name ? updatedExercise : ex);
         try {
             localStorage.setItem('exercises', JSON.stringify(newExercises));
-            toast({ title: "Success", description: "Exercise updated successfully." });
+            setUpdateSuccess(true);
         } catch (error) {
             console.error("Failed to save exercises to localStorage", error);
             toast({ variant: "destructive", title: "Error", description: "Could not save changes." });
