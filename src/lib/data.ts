@@ -13,7 +13,7 @@ export const exercises: Exercise[] = [
       'Strive to eventually reach parallel, meaning your hips are in line with your knees.',
       'Press into your heels and straighten your legs to return to a standing upright position.',
     ],
-    media: { url: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4', type: 'video', aiHint: 'squat exercise' },
+    media: { url: 'https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4', type: 'video', aiHint: 'squat exercise' },
     category: 'Legs',
     type: 'reps',
     reps: '12-15',
@@ -556,3 +556,4 @@ export const exercises: Exercise[] = [
     
 
     
+
