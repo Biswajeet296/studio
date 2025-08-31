@@ -135,6 +135,7 @@ export default function SignUpPage() {
         plan: 'free',
         equipment: ['bodyweight'],
         createdAt: new Date().toISOString(),
+        planStartDate: new Date().toISOString(),
       } as Partial<User>;
       
       const result = login(email, userDetails);

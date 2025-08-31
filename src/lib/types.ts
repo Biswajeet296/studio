@@ -35,4 +35,5 @@ export type User = {
   streak?: number;
   lastLogin?: string; // YYYY-MM-DD
   createdAt?: string; // ISO 8601 date string
+  planStartDate?: string; // ISO 8601 date string
 };

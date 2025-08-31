@@ -66,12 +66,15 @@ export function useUserSession() {
       }
     }
 
+    const isSignUp = Object.keys(details || {}).length > 0;
+
     const userData: User = { 
         ...existingUser,
         email, 
         isAdmin, 
         plan: existingUser?.plan || 'free',
         equipment: ['bodyweight'],
+        planStartDate: existingUser?.planStartDate || (isSignUp ? new Date().toISOString() : undefined),
         ...details,
         streak,
         lastLogin: todayStr,

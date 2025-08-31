@@ -1,14 +1,16 @@
+
 "use client";
 
 import { useUserSession } from "@/hooks/use-user-session";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
-import { generatePlanForDay, type DailyWorkout } from "@/lib/plan";
+import { generatePlanForDay } from "@/lib/plan";
 import { useEffect, useState, useMemo, useCallback } from "react";
-import { Loader2, CheckCircle, ArrowLeft, ArrowRight } from "lucide-react";
+import { Loader2, CheckCircle, ArrowLeft, ArrowRight, Lock } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { differenceInCalendarDays, parseISO } from "date-fns";
 
 function DayProgressIndicator({ progress }: { progress: number }) {
   const roundedProgress = Math.round(progress);
@@ -37,7 +39,7 @@ function DayProgressIndicator({ progress }: { progress: number }) {
   );
 }
 
-function DayCard({ day, user, onProgressUpdate }: { day: number; user: any, onProgressUpdate: (day: number, progress: number) => void }) {
+function DayCard({ day, user, onProgressUpdate, isLocked, isToday }: { day: number; user: any, onProgressUpdate: (day: number, progress: number) => void, isLocked: boolean, isToday: boolean }) {
   const [progress, setProgress] = useState(0);
   const workout = useMemo(() => generatePlanForDay(day, user), [day, user]);
 
@@ -52,7 +54,6 @@ function DayCard({ day, user, onProgressUpdate }: { day: number; user: any, onPr
         if (workout.exercises.length > 0) {
           progressPercentage = (completedExercises.length / workout.exercises.length) * 100;
         } else {
-          // If a non-rest day has no exercises, consider it complete.
           progressPercentage = 100; 
         }
       } catch (error) {
@@ -70,18 +71,20 @@ function DayCard({ day, user, onProgressUpdate }: { day: number; user: any, onPr
 
   const cardContent = (
      <Card className={cn(
-        "text-center transition-all",
-        !isComplete && "hover:shadow-lg hover:-translate-y-1",
-        isComplete && "bg-card/60 opacity-70"
+        "text-center transition-all h-full flex flex-col",
+        !isComplete && !isLocked && "hover:shadow-lg hover:-translate-y-1",
+        isComplete && !isToday && "bg-card/60 opacity-70",
+        isLocked && "bg-muted/50 opacity-50 cursor-not-allowed",
+        isToday && !isComplete && "border-2 border-primary"
       )}>
         <CardHeader>
             <div className="flex justify-between items-center">
                 <CardTitle>Day {day}</CardTitle>
-                <DayProgressIndicator progress={progress} />
+                {isLocked ? <Lock className="h-6 w-6 text-muted-foreground" /> : <DayProgressIndicator progress={progress} />}
             </div>
             <CardDescription>{workout.focus}</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="flex-grow flex items-center justify-center">
              {isRestDay ? (
                 <p className="text-muted-foreground text-sm">Take a well-deserved break.</p>
              ) : (
@@ -91,7 +94,7 @@ function DayCard({ day, user, onProgressUpdate }: { day: number; user: any, onPr
     </Card>
   );
   
-  if (isRestDay || isComplete) {
+  if (isLocked || isRestDay || (isComplete && !isToday)) {
       return <div>{cardContent}</div>;
   }
 
@@ -120,10 +123,24 @@ export default function PlanPage() {
         });
     }, []);
 
+    const daysUnlocked = useMemo(() => {
+        if (!user?.planStartDate) return 0;
+        try {
+            const startDate = parseISO(user.planStartDate);
+            const today = new Date();
+            // Add 1 because difference is 0 on the first day
+            return differenceInCalendarDays(today, startDate) + 1;
+        } catch (e) {
+            console.error("Error parsing plan start date", e);
+            return 0;
+        }
+    }, [user?.planStartDate]);
+
+
     const canGoToNextPage = useMemo(() => {
-        // Allow moving to the next page if the last day of the current page is complete.
-        return (progressMap[endDay] ?? 0) >= 100;
-    }, [endDay, progressMap]);
+        // All days in the current page must be 100% complete
+        return days.every(day => (progressMap[day] ?? 0) >= 100);
+    }, [days, progressMap]);
 
 
     if (loading) {
@@ -144,7 +161,7 @@ export default function PlanPage() {
             <div>
                 <h1 className="font-headline text-4xl">Your Continuous Plan</h1>
                  <p className="text-muted-foreground">
-                    Showing Days {startDay} - {endDay}. Your fitness journey never ends!
+                    Showing Days {startDay} - {endDay}. A new day unlocks at midnight!
                 </p>
             </div>
             
@@ -158,9 +175,20 @@ export default function PlanPage() {
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
-                {days.map(day => (
-                    <DayCard key={day} day={day} user={user} onProgressUpdate={handleProgressUpdate}/>
-                ))}
+                {days.map(day => {
+                    const isLocked = day > daysUnlocked;
+                    const isToday = day === daysUnlocked;
+                    return (
+                        <DayCard 
+                            key={day} 
+                            day={day} 
+                            user={user} 
+                            onProgressUpdate={handleProgressUpdate}
+                            isLocked={isLocked}
+                            isToday={isToday}
+                        />
+                    )
+                })}
             </div>
         </div>
     );
