@@ -17,9 +17,6 @@ import { PartyPopper, Sparkles, Loader2, CheckCircle, Star, XCircle } from "luci
 import Link from "next/link";
 import Script from "next/script";
 import { useToast } from "@/hooks/use-toast";
-import { cn } from "@/lib/utils";
-import { TransactionIdDialog } from "@/components/subscription/TransactionIdDialog";
-
 
 declare const Razorpay: any;
 
@@ -28,7 +25,6 @@ export default function SubscriptionPage() {
   const router = useRouter();
   const { toast } = useToast();
   const [isProcessing, setIsProcessing] = useState(false);
-  const [showTransactionDialog, setShowTransactionDialog] = useState(false);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -85,16 +81,6 @@ export default function SubscriptionPage() {
     rzp.open();
   }
   
-  const handleTransactionIdSubmit = (transactionId: string) => {
-    if (transactionId) {
-        // In a real app, you'd verify this ID with your payment gateway.
-        // For this demo, we'll grant access directly.
-        grantPremiumAccess();
-    }
-    setShowTransactionDialog(false);
-  }
-
-
   if (loading || !user) {
       return (
         <div className="flex justify-center items-center h-full">
@@ -211,18 +197,10 @@ export default function SubscriptionPage() {
                         <Button size="lg" className="w-full" onClick={handlePayment} disabled={isProcessing}>
                             {isProcessing ? <Loader2 className="animate-spin" /> : "Upgrade Now"}
                         </Button>
-                        <Button size="sm" variant="link" className="w-full" onClick={() => setShowTransactionDialog(true)}>
-                            I already completed the payment
-                        </Button>
                     </CardFooter>
                 </Card>
             </div>
         </div>
-        <TransactionIdDialog 
-            isOpen={showTransactionDialog}
-            onOpenChange={setShowTransactionDialog}
-            onSubmit={handleTransactionIdSubmit}
-        />
         </>
     )
 }
