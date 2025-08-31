@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams } from "next/navigation";
 import { exercises } from "@/lib/data";
 import type { Exercise } from "@/lib/types";
@@ -21,6 +21,9 @@ export default function ExercisePage() {
 
   const [timeLeft, setTimeLeft] = useState(30);
   const [isActive, setIsActive] = useState(false);
+  
+  const tickSoundRef = useRef<HTMLAudioElement>(null);
+  const finishSoundRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
     if (params.slug) {
@@ -39,8 +42,13 @@ export default function ExercisePage() {
       interval = setInterval(() => {
         setTimeLeft((time) => time - 1);
       }, 1000);
-    } else if (timeLeft === 0) {
+    } else if (isActive && timeLeft === 0) {
         setIsActive(false);
+        finishSoundRef.current?.play().catch(e => console.error("Error playing finish sound:", e));
+    }
+    
+    if(isActive && timeLeft > 0 && timeLeft <= 4) {
+        tickSoundRef.current?.play().catch(e => console.error("Error playing tick sound:", e));
     }
 
     return () => {
@@ -93,6 +101,8 @@ export default function ExercisePage() {
 
   return (
     <div className="container mx-auto max-w-4xl">
+        <audio ref={tickSoundRef} src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" preload="auto" />
+        <audio ref={finishSoundRef} src="https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg" preload="auto" />
         <Card>
             <CardHeader>
                 <CardTitle className="font-headline text-4xl text-center mb-4">{exercise.name}</CardTitle>
