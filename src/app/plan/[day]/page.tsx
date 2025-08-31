@@ -101,7 +101,9 @@ export default function DailyWorkoutPage() {
                 />
                 <div className="flex-grow">
                     <label htmlFor={ex.name} className="font-bold text-lg">{ex.name}</label>
-                    <p className="text-muted-foreground">{ex.reps || `${ex.duration}s`}</p>
+                    <p className="text-muted-foreground">
+                        {ex.sets} sets of {ex.reps || `${ex.duration}s`}
+                    </p>
                 </div>
                 {details && (
                     <Button variant="ghost" size="sm" asChild>

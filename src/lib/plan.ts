@@ -4,6 +4,7 @@ import { exercises as allExercises } from './data';
 
 export type DailyExercise = {
   name: string;
+  sets: number;
   reps?: string;
   duration?: number;
 };
@@ -68,6 +69,14 @@ export function generatePlanForDay(day: number, user: User): DailyWorkout {
   // Progressive overload factor
   const progressFactor = 1 + (day / 30) * 0.5; // Up to 50% harder by day 30
 
+  // Determine sets based on day
+  let sets = 2;
+  if (day > 20) {
+    sets = 4;
+  } else if (day > 10) {
+    sets = 3;
+  }
+
   if (dayStructure.focus === 'Rest') {
     return { day, focus: 'Rest Day', exercises: [] };
   }
@@ -86,12 +95,12 @@ export function generatePlanForDay(day: number, user: User): DailyWorkout {
             if (exercise.type === 'timed') {
                 const baseDuration = exercise.duration || 30;
                 const newDuration = Math.round(baseDuration * intensity * progressFactor / 5) * 5; // Round to nearest 5s
-                dailyExercise = { name: exercise.name, duration: newDuration };
+                dailyExercise = { name: exercise.name, sets, duration: newDuration };
             } else {
                  const repRange = exercise.reps ? exercise.reps.split('-').map(Number) : [8, 12];
                  const baseReps = repRange.length > 1 ? repRange[0] : repRange[0] || 8;
                  const newReps = Math.round(baseReps * intensity * progressFactor);
-                 dailyExercise = { name: exercise.name, reps: `${newReps}-${newReps + 3}` };
+                 dailyExercise = { name: exercise.name, sets, reps: `${newReps}-${newReps + 3}` };
             }
             workoutExercises.push(dailyExercise);
             selectedNames.add(exercise.name);
@@ -108,15 +117,19 @@ export function generatePlanForDay(day: number, user: User): DailyWorkout {
   if (!selectedNames.has('Plank')) {
     workoutExercises.push({
       name: 'Plank',
+      sets: 1, // Special case for a single long hold
       duration: progressiveHoldTime,
     });
+    selectedNames.add('Plank');
   }
 
   if (!selectedNames.has('Cobra Stretch')) {
     workoutExercises.push({
       name: 'Cobra Stretch',
+      sets: 1, // Special case for a single long hold
       duration: progressiveHoldTime,
     });
+    selectedNames.add('Cobra Stretch');
   }
 
   return {
