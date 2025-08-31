@@ -53,7 +53,7 @@ export default function SubscriptionPage() {
      setIsUpgrading(true);
 
       const options = {
-        key: "rzp_test_YourKeyHere", // We will not use a real key for this prototype
+        key: "rzp_test_YourKeyHere", // TODO: Replace with your actual Razorpay Key ID
         amount: "100", // amount in the smallest currency unit (100 paise = 1 INR)
         currency: "INR",
         name: "HomeFit Premium",
