@@ -4,9 +4,9 @@
 import { useUserSession } from "@/hooks/use-user-session";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
-import { generatePlanForDay } from "@/lib/plan";
-import { useEffect, useState } from "react";
-import { Loader2, CheckCircle, Lock, ArrowLeft, ArrowRight } from "lucide-react";
+import { generatePlanForDay, type DailyWorkout } from "@/lib/plan";
+import { useEffect, useState, useMemo } from "react";
+import { Loader2, CheckCircle, ArrowLeft, ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 
@@ -37,29 +37,31 @@ function DayProgressIndicator({ progress }: { progress: number }) {
   );
 }
 
-function DayCard({ day, user }: { day: number; user: any }) {
+function DayCard({ day, user, onProgressUpdate }: { day: number; user: any, onProgressUpdate: (day: number, progress: number) => void }) {
   const [progress, setProgress] = useState(0);
-  const workout = generatePlanForDay(day, user);
+  const workout = useMemo(() => generatePlanForDay(day, user), [day, user]);
 
   useEffect(() => {
+    let progressPercentage = 0;
     if (workout.focus === 'Rest') {
-      setProgress(100); // Rest days are considered 'complete'
-      return;
+      progressPercentage = 100;
+    } else {
+      try {
+        const storedProgress = localStorage.getItem(`plan_day_${day}_progress`);
+        const completedExercises = storedProgress ? JSON.parse(storedProgress) : [];
+        progressPercentage = workout.exercises.length > 0
+          ? (completedExercises.length / workout.exercises.length) * 100
+          : 0;
+      } catch (error) {
+        console.error("Failed to calculate progress", error);
+        progressPercentage = 0;
+      }
     }
-    try {
-      const storedProgress = localStorage.getItem(`plan_day_${day}_progress`);
-      const completedExercises = storedProgress ? JSON.parse(storedProgress) : [];
-      const progressPercentage = workout.exercises.length > 0
-        ? (completedExercises.length / workout.exercises.length) * 100
-        : 0;
-      setProgress(Math.min(100, progressPercentage));
-    } catch (error) {
-      console.error("Failed to calculate progress", error);
-      setProgress(0);
-    }
-  }, [day, user, workout]);
-
-  const isComplete = progress >= 100;
+    const finalProgress = Math.min(100, progressPercentage);
+    setProgress(finalProgress);
+    onProgressUpdate(day, finalProgress);
+  }, [day, user, workout, onProgressUpdate]);
+  
   const isRestDay = workout.focus === 'Rest';
 
   const cardContent = (
@@ -67,7 +69,7 @@ function DayCard({ day, user }: { day: number; user: any }) {
         <CardHeader>
             <div className="flex justify-between items-center">
                 <CardTitle>Day {day}</CardTitle>
-                {isRestDay ? <CheckCircle className="h-6 w-6 text-green-500" /> : <DayProgressIndicator progress={progress} />}
+                <DayProgressIndicator progress={progress} />
             </div>
             <CardDescription>{workout.focus}</CardDescription>
         </CardHeader>
@@ -80,13 +82,10 @@ function DayCard({ day, user }: { day: number; user: any }) {
         </CardContent>
     </Card>
   );
-
-  if (isRestDay) {
-      return <div>{cardContent}</div>;
-  }
   
-  if (isComplete) {
-    return <div className="cursor-not-allowed opacity-60">{cardContent}</div>;
+  // A completed day is just a non-interactive card.
+  if (progress >= 100) {
+      return <div>{cardContent}</div>;
   }
 
   return (
@@ -101,6 +100,19 @@ export default function PlanPage() {
     const { user, loading } = useUserSession();
     const router = useRouter();
     const [page, setPage] = useState(0);
+    const [progressMap, setProgressMap] = useState<Record<number, number>>({});
+
+    const startDay = useMemo(() => page * 30 + 1, [page]);
+    const days = useMemo(() => Array.from({ length: 30 }, (_, i) => startDay + i), [startDay]);
+
+    const handleProgressUpdate = (day: number, progress: number) => {
+        setProgressMap(prev => ({ ...prev, [day]: progress }));
+    };
+
+    const isCurrentPageComplete = useMemo(() => {
+        return days.every(day => (progressMap[day] ?? 0) >= 100);
+    }, [days, progressMap]);
+
 
     if (loading) {
         return (
@@ -115,9 +127,7 @@ export default function PlanPage() {
         return null;
     }
     
-    const startDay = page * 30 + 1;
     const endDay = startDay + 29;
-    const days = Array.from({ length: 30 }, (_, i) => startDay + i);
 
     return (
         <div className="space-y-8">
@@ -132,14 +142,14 @@ export default function PlanPage() {
                 <Button onClick={() => setPage(p => Math.max(0, p - 1))} disabled={page === 0}>
                     <ArrowLeft className="mr-2 h-4 w-4"/> Previous 30 Days
                 </Button>
-                <Button onClick={() => setPage(p => p + 1)}>
+                <Button onClick={() => setPage(p => p + 1)} disabled={!isCurrentPageComplete}>
                     Next 30 Days <ArrowRight className="ml-2 h-4 w-4"/>
                 </Button>
             </div>
 
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
                 {days.map(day => (
-                    <DayCard key={day} day={day} user={user} />
+                    <DayCard key={day} day={day} user={user} onProgressUpdate={handleProgressUpdate}/>
                 ))}
             </div>
         </div>
