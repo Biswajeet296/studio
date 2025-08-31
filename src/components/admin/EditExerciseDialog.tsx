@@ -43,7 +43,9 @@ export function EditExerciseDialog({ isOpen, onOpenChange, exercise, onSave }: E
       const url = URL.createObjectURL(mediaFile);
       setMediaPreview(url);
       setMediaType(mediaFile.type.startsWith('image') ? 'image' : 'video');
-      return () => URL.revokeObjectURL(url);
+      
+      const revokeUrl = () => URL.revokeObjectURL(url);
+      return revokeUrl;
     }
   }, [mediaFile]);
 
@@ -60,9 +62,9 @@ export function EditExerciseDialog({ isOpen, onOpenChange, exercise, onSave }: E
       description,
       instructions: instructions.split('\n').filter(line => line.trim() !== ''),
       media: {
-        url: mediaPreview,
+        ...exercise.media,
+        url: mediaPreview, // The preview URL (a blob URL) becomes the new source
         type: mediaType,
-        aiHint: exercise.media.aiHint // This remains unchanged for simplicity
       }
     };
     onSave(updatedExercise);
@@ -74,10 +76,10 @@ export function EditExerciseDialog({ isOpen, onOpenChange, exercise, onSave }: E
         <DialogHeader>
           <DialogTitle>Edit Exercise</DialogTitle>
           <DialogDescription>
-            Make changes to the exercise details and media.
+            Make changes to the exercise details and media. Click save when you're done.
           </DialogDescription>
         </DialogHeader>
-        <div className="grid gap-4 py-4">
+        <div className="grid gap-4 py-4 max-h-[70vh] overflow-y-auto pr-4">
             <div className="grid grid-cols-4 items-center gap-4">
                 <Label htmlFor="name" className="text-right">Name</Label>
                 <Input id="name" value={name} onChange={(e) => setName(e.target.value)} className="col-span-3" />
@@ -90,12 +92,13 @@ export function EditExerciseDialog({ isOpen, onOpenChange, exercise, onSave }: E
                 <Label htmlFor="instructions" className="text-right">Instructions</Label>
                 <Textarea id="instructions" value={instructions} onChange={(e) => setInstructions(e.target.value)} className="col-span-3" rows={5} placeholder="One instruction per line" />
             </div>
-            <div className="grid grid-cols-4 items-center gap-4">
-                 <Label htmlFor="media" className="text-right">Media</Label>
+            <div className="grid grid-cols-4 items-start gap-4">
+                 <Label htmlFor="media" className="text-right pt-2">Media</Label>
                 <div className="col-span-3">
-                    <Input id="media" type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*,video/*" className="mb-2"/>
+                    <Button variant="outline" onClick={() => fileInputRef.current?.click()}>Change Media</Button>
+                    <Input id="media" type="file" ref={fileInputRef} onChange={handleFileChange} accept="image/*,video/*" className="hidden"/>
                     {mediaPreview && (
-                        <div className="relative aspect-video w-full rounded-lg overflow-hidden border">
+                        <div className="relative aspect-video w-full rounded-lg overflow-hidden border mt-2">
                         {mediaType === 'image' ? (
                             <Image src={mediaPreview} alt="Media preview" fill className="object-cover"/>
                         ) : (
@@ -108,7 +111,7 @@ export function EditExerciseDialog({ isOpen, onOpenChange, exercise, onSave }: E
         </div>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button type="button" onClick={handleSave}>Save Changes</Button>
+          <Button type="button" onClick={handleSave}>Save changes</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

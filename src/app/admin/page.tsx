@@ -72,7 +72,7 @@ export default function AdminPage() {
   
   const handleSaveChanges = (updatedExercise: Exercise) => {
     setExercises(prev => {
-        const newExercises = prev.map(ex => ex.name === updatedExercise.name ? updatedExercise : ex);
+        const newExercises = prev.map(ex => ex.name === selectedExercise?.name ? updatedExercise : ex);
         try {
             localStorage.setItem('exercises', JSON.stringify(newExercises));
             toast({ title: "Success", description: "Exercise updated successfully." });
@@ -83,6 +83,7 @@ export default function AdminPage() {
         return newExercises;
     });
     setIsEditDialogOpen(false);
+    setSelectedExercise(null);
   };
 
   // Let the root layout handle the main loading spinner.
