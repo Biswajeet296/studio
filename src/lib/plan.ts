@@ -99,9 +99,28 @@ export function generatePlanForDay(day: number, user: User): DailyWorkout {
     }
   });
 
+  // Add progressive Plank and Cobra Stretch
+  const baseHoldTime = 30; // 30 seconds
+  // Increase by 5 seconds each day, but slower in the first week.
+  const timeIncrease = Math.floor((day - 1) * 5); 
+  const progressiveHoldTime = Math.min(baseHoldTime + timeIncrease, 180); // Cap at 3 minutes (180s)
+
+  workoutExercises.push({
+    name: 'Plank',
+    duration: progressiveHoldTime,
+  });
+
+  workoutExercises.push({
+    name: 'Cobra Stretch',
+    duration: progressiveHoldTime,
+  });
+
+
   return {
     day,
     focus: dayStructure.focus,
     exercises: workoutExercises,
   };
 }
+
+    

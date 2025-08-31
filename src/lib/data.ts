@@ -366,6 +366,20 @@ export const exercises: Exercise[] = [
     type: 'timed',
     duration: 30,
   },
+    {
+    name: 'Cobra Stretch',
+    description: 'A gentle backbend that stretches the abdominal muscles and increases spinal flexibility.',
+    instructions: [
+      'Lie face down on the floor with your hands under your shoulders, palms flat.',
+      'Keep your hips on the floor and slowly push your upper body up, keeping your elbows slightly bent.',
+      'Hold the stretch, looking straight ahead, for the designated time.',
+      'Slowly lower back down.',
+    ],
+    media: { url: 'https://picsum.photos/600/400', type: 'image', aiHint: 'cobra stretch yoga' },
+    category: 'Back',
+    type: 'timed',
+    duration: 30,
+  },
   {
     name: 'Bent-Over Dumbbell Rows',
     description: 'A compound exercise that targets the major muscles of the back with both arms working simultaneously.',
@@ -538,5 +552,7 @@ export const exercises: Exercise[] = [
     reps: '12-15',
   },
 ];
+
+    
 
     
