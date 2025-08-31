@@ -13,10 +13,11 @@ import {
   CardTitle,
   CardFooter
 } from "@/components/ui/card";
-import { PartyPopper, Sparkles, Loader2, CheckCircle, Star } from "lucide-react";
+import { PartyPopper, Sparkles, Loader2, CheckCircle, Star, XCircle } from "lucide-react";
 import Link from "next/link";
 import Script from "next/script";
 import { useToast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 declare const Razorpay: any;
 
@@ -114,48 +115,88 @@ export default function SubscriptionPage() {
     return (
         <>
         <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
-        <div className="container mx-auto max-w-2xl py-12">
-             <Card className="shadow-2xl">
-                <CardHeader className="text-center">
-                    <div className="mx-auto bg-primary text-primary-foreground p-4 rounded-full w-fit mb-4">
-                        <Star className="h-10 w-10" />
-                    </div>
-                    <CardTitle className="font-headline text-4xl">HomeFit Premium</CardTitle>
-                    <CardDescription className="text-lg">
-                       Unlock your full potential with our AI-powered features.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent className="text-left space-y-4">
-                    <p className="text-4xl font-bold text-center">₹9 <span className="text-lg font-normal text-muted-foreground">/ month</span></p>
-                    <ul className="space-y-3 text-muted-foreground">
-                        <li className="flex items-center gap-2">
-                            <CheckCircle className="w-5 h-5 text-green-500" />
-                            <span><span className="font-semibold text-foreground">AI Personal Trainer:</span> Get custom 7-day workout plans.</span>
-                        </li>
-                         <li className="flex items-center gap-2">
-                            <CheckCircle className="w-5 h-5 text-green-500" />
-                            <span><span className="font-semibold text-foreground">Calorie Calculator:</span> Advanced tracking and food lookup.</span>
-                        </li>
-                        <li className="flex items-center gap-2">
-                            <CheckCircle className="w-5 h-5 text-green-500" />
-                            <span><span className="font-semibold text-foreground">Advanced Analytics:</span> Deeper insights into your progress.</span>
-                        </li>
-                        <li className="flex items-center gap-2">
-                            <CheckCircle className="w-5 h-5 text-green-500" />
-                            <span><span className="font-semibold text-foreground">Priority Support:</span> Get faster help when you need it.</span>
-                        </li>
-                         <li className="flex items-center gap-2">
-                            <CheckCircle className="w-5 h-5 text-green-500" />
-                            <span><span className="font-semibold text-foreground">Billed Monthly:</span> No long-term commitment.</span>
-                        </li>
-                    </ul>
-                </CardContent>
-                 <CardFooter>
-                    <Button size="lg" className="w-full" onClick={handlePayment} disabled={isProcessing}>
-                        {isProcessing ? <Loader2 className="animate-spin" /> : "Upgrade Now & Unlock All Features"}
-                    </Button>
-                </CardFooter>
-            </Card>
+        <div className="container mx-auto max-w-4xl py-12">
+            <div className="text-center mb-12">
+                <h1 className="font-headline text-4xl font-bold">Choose Your Plan</h1>
+                <p className="text-muted-foreground mt-2">Upgrade to unlock the full power of AI-driven fitness.</p>
+            </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                 <Card>
+                    <CardHeader className="text-center">
+                        <CardTitle className="font-headline text-3xl">Free</CardTitle>
+                        <CardDescription>
+                        Get started with the essentials.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="text-left space-y-4">
+                        <p className="text-4xl font-bold text-center">₹0 <span className="text-lg font-normal text-muted-foreground">/ month</span></p>
+                        <ul className="space-y-3 text-muted-foreground">
+                            <li className="flex items-center gap-2">
+                                <CheckCircle className="w-5 h-5 text-green-500" />
+                                <span>Access to all workout categories</span>
+                            </li>
+                            <li className="flex items-center gap-2">
+                                <CheckCircle className="w-5 h-5 text-green-500" />
+                                <span>Track your progress</span>
+                            </li>
+                             <li className="flex items-center gap-2">
+                                <CheckCircle className="w-5 h-5 text-green-500" />
+                                <span>Profile customization</span>
+                            </li>
+                            <li className="flex items-center gap-2">
+                                <XCircle className="w-5 h-5 text-destructive" />
+                                <span>AI Personal Trainer</span>
+                            </li>
+                            <li className="flex items-center gap-2">
+                                <XCircle className="w-5 h-5 text-destructive" />
+                                <span>Calorie Calculator & Food Lookup</span>
+                            </li>
+                        </ul>
+                    </CardContent>
+                     <CardFooter>
+                        <Button size="lg" className="w-full" disabled>
+                            Your Current Plan
+                        </Button>
+                    </CardFooter>
+                </Card>
+                 <Card className="shadow-2xl border-primary border-2">
+                    <CardHeader className="text-center">
+                        <div className="mx-auto bg-primary text-primary-foreground p-3 rounded-full w-fit mb-4">
+                            <Star className="h-8 w-8" />
+                        </div>
+                        <CardTitle className="font-headline text-3xl">Premium</CardTitle>
+                        <CardDescription>
+                        Unlock your full potential.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="text-left space-y-4">
+                        <p className="text-4xl font-bold text-center">₹9 <span className="text-lg font-normal text-muted-foreground">/ month</span></p>
+                        <ul className="space-y-3 text-muted-foreground">
+                             <li className="flex items-center gap-2">
+                                <CheckCircle className="w-5 h-5 text-green-500" />
+                                <span>All features from the Free plan</span>
+                            </li>
+                            <li className="flex items-center gap-2">
+                                <CheckCircle className="w-5 h-5 text-green-500" />
+                                <span><span className="font-semibold text-foreground">AI Personal Trainer:</span> Get custom 7-day workout plans.</span>
+                            </li>
+                            <li className="flex items-center gap-2">
+                                <CheckCircle className="w-5 h-5 text-green-500" />
+                                <span><span className="font-semibold text-foreground">Calorie Calculator:</span> Advanced tracking and food lookup.</span>
+                            </li>
+                             <li className="flex items-center gap-2">
+                                <CheckCircle className="w-5 h-5 text-green-500" />
+                                <span>Priority Support</span>
+                            </li>
+                        </ul>
+                    </CardContent>
+                    <CardFooter>
+                        <Button size="lg" className="w-full" onClick={handlePayment} disabled={isProcessing}>
+                            {isProcessing ? <Loader2 className="animate-spin" /> : "Upgrade Now"}
+                        </Button>
+                    </CardFooter>
+                </Card>
+            </div>
         </div>
         </>
     )
