@@ -17,9 +17,12 @@ const manageAllUsers = (userToAdd: User) => {
         const userIndex = allUsers.findIndex(u => u.email === userToAdd.email);
 
         if (userIndex > -1) {
-            allUsers[userIndex] = { ...allUsers[userIndex], ...userToAdd };
+            // If user exists, don't overwrite their createdAt time
+            const existingUser = allUsers[userIndex];
+            allUsers[userIndex] = { ...existingUser, ...userToAdd };
         } else {
-            allUsers.push(userToAdd);
+            // New user, add createdAt time
+            allUsers.push({ ...userToAdd, createdAt: new Date().toISOString() });
         }
         localStorage.setItem(ALL_USERS_KEY, JSON.stringify(allUsers));
     } catch (error) {

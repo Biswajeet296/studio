@@ -26,6 +26,7 @@ import { Badge } from "@/components/ui/badge";
 import { Pencil, Trash2, PlusCircle, Loader2, ShieldAlert, Users, Activity } from "lucide-react";
 import { EditExerciseDialog } from "@/components/admin/EditExerciseDialog";
 import { useToast } from "@/hooks/use-toast";
+import { format } from 'date-fns';
 
 // Mock data for active users - replace with actual data fetching later
 const mockStats = {
@@ -143,6 +144,7 @@ export default function AdminPage() {
                         <TableRow>
                             <TableHead>Name</TableHead>
                             <TableHead>Email</TableHead>
+                            <TableHead>Sign Up Date</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -151,11 +153,14 @@ export default function AdminPage() {
                                 <TableRow key={u.email}>
                                     <TableCell className="font-medium">{u.name || 'N/A'}</TableCell>
                                     <TableCell>{u.email}</TableCell>
+                                    <TableCell>
+                                        {u.createdAt ? format(new Date(u.createdAt), 'PPp') : 'N/A'}
+                                    </TableCell>
                                 </TableRow>
                             ))
                         ) : (
                            <TableRow>
-                                <TableCell colSpan={2} className="text-center text-muted-foreground py-8">
+                                <TableCell colSpan={3} className="text-center text-muted-foreground py-8">
                                     No customer data found. New users will appear here after they sign up.
                                 </TableCell>
                             </TableRow>

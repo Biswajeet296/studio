@@ -133,7 +133,8 @@ export default function SignUpPage() {
         weight: parseInt(weight) || undefined, 
         height: parseInt(height) || undefined,
         plan: 'premium',
-        equipment: ['bodyweight']
+        equipment: ['bodyweight'],
+        createdAt: new Date().toISOString(),
       } as Partial<User>;
       
       const result = login(email, userDetails);

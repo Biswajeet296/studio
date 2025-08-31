@@ -30,4 +30,5 @@ export type User = {
   avatarUrl?: string;
   streak?: number;
   lastLogin?: string; // YYYY-MM-DD
+  createdAt?: string; // ISO 8601 date string
 };
