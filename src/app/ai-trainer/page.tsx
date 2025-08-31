@@ -106,7 +106,7 @@ export default function AITrainerPage() {
                 </Button>
             </CardContent>
         </Card>
-    )
+    );
   }
   
   return (
@@ -134,7 +134,7 @@ export default function AITrainerPage() {
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select your fitness level" />
-                        </SelectTrigger>
+                        </Trigger>
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="beginner">Beginner</SelectItem>
