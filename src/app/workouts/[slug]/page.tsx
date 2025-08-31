@@ -47,7 +47,7 @@ export default function ExercisePage() {
         finishSoundRef.current?.play().catch(e => console.error("Error playing finish sound:", e));
     }
     
-    if(isActive && timeLeft > 0 && timeLeft <= 4) {
+    if(isActive && timeLeft > 0 && timeLeft <= 3) {
         tickSoundRef.current?.play().catch(e => console.error("Error playing tick sound:", e));
     }
 
