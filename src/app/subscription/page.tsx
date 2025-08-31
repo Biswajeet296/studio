@@ -53,7 +53,7 @@ export default function SubscriptionPage() {
      setIsUpgrading(true);
 
       const options = {
-        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_YourKeyHere", // Using your live key from .env
+        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "rzp_test_RBzAMss0nQ09cs", // Using your live key from .env
         amount: "100", // amount in the smallest currency unit (100 paise = 1 INR)
         currency: "INR",
         name: "HomeFit Premium",
