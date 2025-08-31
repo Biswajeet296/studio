@@ -3,7 +3,7 @@
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dumbbell, LineChart, Bot, Sparkles } from "lucide-react";
+import { Dumbbell, LineChart, Bot, Sparkles, UtensilsCrossed } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useUserSession } from "@/hooks/use-user-session";
@@ -84,6 +84,31 @@ export default function Home() {
           <CardContent>
               <p className="text-muted-foreground text-sm">
                 Our most advanced feature, available for premium members. Let AI create your perfect 7-day workout schedule based on your unique goals and available equipment. It's like having a personal trainer in your pocket.
+              </p>
+          </CardContent>
+      </Card>
+      
+      <Card className="hover:shadow-lg transition-shadow bg-primary/5 border-primary/20">
+          <CardHeader>
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                    <UtensilsCrossed className="h-10 w-10 text-primary flex-shrink-0" />
+                    <div>
+                        <CardTitle className="font-headline text-2xl">AI Calorie Calculator</CardTitle>
+                        <CardDescription>Estimate your daily needs and look up food calories.</CardDescription>
+                    </div>
+                </div>
+                <Button asChild className="w-full md:w-auto">
+                  <Link href="/calculator">
+                      <Sparkles className="mr-2 h-4 w-4" />
+                      Try the AI Calculator
+                  </Link>
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent>
+              <p className="text-muted-foreground text-sm">
+                Another premium feature to help you achieve your diet goals. Estimate your daily calorie needs and use our AI-powered food lookup to get nutritional information from just a photo or description.
               </p>
           </CardContent>
       </Card>
