@@ -44,7 +44,7 @@ function AppInitializer({ children }: { children: React.ReactNode }) {
 
 
   return (
-    <SidebarProvider>
+    <>
       <AppSidebar />
       <SidebarInset>
         <Header />
@@ -52,7 +52,7 @@ function AppInitializer({ children }: { children: React.ReactNode }) {
           {children}
         </main>
       </SidebarInset>
-    </SidebarProvider>
+    </>
   );
 }
 
@@ -79,9 +79,11 @@ export default function RootLayout({
             enableSystem
             disableTransitionOnChange
         >
-          <AppInitializer>
-            {children}
-          </AppInitializer>
+          <SidebarProvider>
+            <AppInitializer>
+              {children}
+            </AppInitializer>
+          </SidebarProvider>
           <Toaster />
         </ThemeProvider>
       </body>
