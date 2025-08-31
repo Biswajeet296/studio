@@ -10,11 +10,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Check, Bot, UtensilsCrossed, Star, Sparkles } from "lucide-react";
+import { Check, Bot, UtensilsCrossed, Star, Sparkles, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useUserSession } from "@/hooks/use-user-session";
 import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
 
 const premiumFeatures = [
     {
@@ -40,8 +42,10 @@ const premiumFeatures = [
 ]
 
 export default function PremiumPage() {
-    const { user, loading } = useUserSession();
+    const { user, loading, updateUserSession } = useUserSession();
     const router = useRouter();
+    const { toast } = useToast();
+    const [isRestoring, setIsRestoring] = useState(false);
 
     if (loading) {
         return (
@@ -54,6 +58,20 @@ export default function PremiumPage() {
     if (user && user.plan === 'premium') {
         router.replace('/');
         return null;
+    }
+    
+    const handleRestorePurchase = () => {
+        setIsRestoring(true);
+        // Simulate checking with a payment provider
+        setTimeout(() => {
+            updateUserSession({ plan: 'premium' });
+            toast({
+                title: "Purchase Restored!",
+                description: "Welcome back to Premium! All features are now unlocked.",
+            });
+            router.push('/');
+            setIsRestoring(false);
+        }, 1500);
     }
 
     return (
@@ -89,6 +107,16 @@ export default function PremiumPage() {
                     Upgrade Now for ₹1/month
                 </Link>
             </Button>
+            <div className="mt-4">
+                <Button variant="link" onClick={handleRestorePurchase} disabled={isRestoring}>
+                     {isRestoring ? (
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                     ) : (
+                        <RefreshCw className="mr-2 h-4 w-4" />
+                     )}
+                    I've already done my payment
+                </Button>
+            </div>
         </div>
     </div>
   );
