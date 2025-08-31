@@ -16,13 +16,22 @@ function DayProgressIndicator({ day, user }: { day: number, user: any }) {
 
     useEffect(() => {
         const workout = generatePlanForDay(day, user);
+        if (workout.focus === 'Rest') {
+            // For simplicity, we can mark rest days as 100% complete if desired, or just show 0.
+            // Let's show 0 unless we want a different logic for "completing" a rest day.
+            setProgress(0);
+            return;
+        }
+
         try {
             const storedProgress = localStorage.getItem(`plan_day_${day}_progress`);
             const completedExercises = storedProgress ? JSON.parse(storedProgress) : [];
             const progressPercentage = (completedExercises.length / workout.exercises.length) * 100;
-            setProgress(progressPercentage);
+            // Ensure progress doesn't exceed 100%
+            setProgress(Math.min(100, progressPercentage));
         } catch (error) {
             console.error("Failed to calculate progress", error);
+            setProgress(0); // Default to 0 on error
         }
     }, [day, user]);
 
