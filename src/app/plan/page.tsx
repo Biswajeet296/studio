@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useUserSession } from "@/hooks/use-user-session";
@@ -9,6 +8,7 @@ import { useEffect, useState, useMemo, useCallback } from "react";
 import { Loader2, CheckCircle, ArrowLeft, ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 function DayProgressIndicator({ progress }: { progress: number }) {
   const roundedProgress = Math.round(progress);
@@ -66,9 +66,14 @@ function DayCard({ day, user, onProgressUpdate }: { day: number; user: any, onPr
   }, [day, user, workout, onProgressUpdate]);
   
   const isRestDay = workout.focus === 'Rest';
+  const isComplete = progress >= 100;
 
   const cardContent = (
-     <Card className="text-center transition-all hover:shadow-lg hover:-translate-y-1">
+     <Card className={cn(
+        "text-center transition-all",
+        !isComplete && "hover:shadow-lg hover:-translate-y-1",
+        isComplete && "bg-card/60 opacity-70"
+      )}>
         <CardHeader>
             <div className="flex justify-between items-center">
                 <CardTitle>Day {day}</CardTitle>
@@ -86,8 +91,7 @@ function DayCard({ day, user, onProgressUpdate }: { day: number; user: any, onPr
     </Card>
   );
   
-  // A completed rest day is just a non-interactive card.
-  if (isRestDay) {
+  if (isRestDay || isComplete) {
       return <div>{cardContent}</div>;
   }
 
