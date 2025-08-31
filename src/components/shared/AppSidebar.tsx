@@ -95,9 +95,16 @@ export function AppSidebar() {
           ))}
           {user && user.plan !== 'premium' && (
              <SidebarMenuItem>
-                <SidebarMenuButton as={Link} href="/subscription" isActive={isActive('/subscription')} tooltip="Upgrade Plan" size="sm">
+                <SidebarMenuButton 
+                    as={Link} 
+                    href="/subscription" 
+                    isActive={isActive('/subscription')} 
+                    tooltip="Upgrade Plan" 
+                    size="lg"
+                    className="flex-col h-auto py-3 bg-primary/10 hover:bg-primary/20 text-primary"
+                >
                     <Sparkles />
-                    <span>Upgrade Plan</span>
+                    <span className="font-bold">Upgrade</span>
                 </SidebarMenuButton>
             </SidebarMenuItem>
           )}
@@ -123,4 +130,3 @@ export function AppSidebar() {
     </Sidebar>
   );
 }
-
