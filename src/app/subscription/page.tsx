@@ -38,7 +38,7 @@ export default function SubscriptionPage() {
     setIsProcessing(true);
 
     const options = {
-        key: "rzp_test_rGblwDRrYkZvOp", // Replace with your key
+        key: "rzp_live_RBeH8WFXws3ZBE", // Your new live key ID
         amount: "900", // amount in the smallest currency unit (9 INR)
         currency: "INR",
         name: "HomeFit Premium",
