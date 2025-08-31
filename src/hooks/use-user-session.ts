@@ -49,15 +49,20 @@ export function useUserSession() {
 
     let streak = 1;
     if (existingUser?.lastLogin) {
-      const lastLoginDate = parseISO(existingUser.lastLogin);
-      const yesterday = subDays(today, 1);
-      
-      if (isSameDay(lastLoginDate, today)) {
-        streak = existingUser.streak || 1; // Already logged in today, streak doesn't change
-      } else if (isSameDay(lastLoginDate, yesterday)) {
-        streak = (existingUser.streak || 0) + 1; // Logged in yesterday, increment streak
-      } else {
-        streak = 1; // Missed a day, reset streak
+      try {
+        const lastLoginDate = parseISO(existingUser.lastLogin);
+        const yesterday = subDays(today, 1);
+        
+        if (isSameDay(lastLoginDate, today)) {
+          streak = existingUser.streak || 1; // Already logged in today, streak doesn't change
+        } else if (isSameDay(lastLoginDate, yesterday)) {
+          streak = (existingUser.streak || 0) + 1; // Logged in yesterday, increment streak
+        } else {
+          streak = 1; // Missed a day, reset streak
+        }
+      } catch (e) {
+          console.error("Error parsing lastLogin date, resetting streak", e);
+          streak = 1;
       }
     }
 

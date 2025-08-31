@@ -4,9 +4,10 @@
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { useUserSession } from "@/hooks/use-user-session";
 import { Button } from "@/components/ui/button";
-import { HeartPulse, User, RefreshCw, Star } from "lucide-react";
+import { HeartPulse, User, RefreshCw, Star, Flame } from "lucide-react";
 import { ThemeToggleButton } from "@/components/theme/ThemeToggleButton";
 import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
 
 export function Header() {
     const { user } = useUserSession();
@@ -41,7 +42,13 @@ export function Header() {
         )}
       </div>
 
-      <div className="ml-4 flex items-center gap-2">
+      <div className="ml-4 flex items-center gap-4">
+        {user && user.streak && user.streak > 0 && (
+            <div className="flex items-center gap-1.5 bg-secondary text-secondary-foreground font-semibold py-1.5 px-3 rounded-full text-sm">
+                <Flame className="w-5 h-5 text-orange-500" />
+                <span>{user.streak}</span>
+            </div>
+        )}
         <ThemeToggleButton />
         {user && (
           <Button variant="outline" size="icon" asChild>
