@@ -95,7 +95,7 @@ export function AppSidebar() {
           ))}
           {user && user.plan !== 'premium' && (
              <SidebarMenuItem>
-                <SidebarMenuButton as={Link} href="/subscription" isActive={isActive('/subscription')} tooltip="Upgrade Plan">
+                <SidebarMenuButton as={Link} href="/subscription" isActive={isActive('/subscription')} tooltip="Upgrade Plan" size="sm">
                     <Sparkles />
                     <span>Upgrade Plan</span>
                 </SidebarMenuButton>
@@ -123,3 +123,4 @@ export function AppSidebar() {
     </Sidebar>
   );
 }
+
